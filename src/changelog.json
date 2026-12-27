@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.30.0",
+    "date": "2026-12-27",
+    "title": "Francuskie jednorącz i lepsze szukanie",
+    "changes": [
+      "Wyciskanie francuskie hantlem jednorącz ma teraz dwa ćwiczenia: stojąc i siedząc, każde z opisem.",
+      "Szukanie: gdy nie ma dokładnie takiej nazwy, lista pokazuje najbliższe ćwiczenia, także przy innej końcówce słowa."
+    ]
+  },
+  {
     "version": "3.29.0",
     "date": "2026-12-27",
     "title": "Logo GF w każdym motywie",

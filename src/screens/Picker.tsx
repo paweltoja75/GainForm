@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { ExThumb } from '../ui/Stickman';
 import { useStore, update, uid, allExercises, finishedWorkouts } from '../store';
-import { EQUIP_LABEL, MUSCLE_LABEL, equipLabel, isBasic, searchScore, styleOf, usesEquip, type Equip, type Exercise, type Kind, type Muscle, type Style } from '../data/exercises';
+import { EQUIP_LABEL, MUSCLE_LABEL, equipLabel, isBasic, nearScore, searchScore, styleOf, usesEquip, type Equip, type Exercise, type Kind, type Muscle, type Style } from '../data/exercises';
 import { howTo } from '../data/exerciseHow';
 import { I, Sheet, toast } from '../ui/common';
 
@@ -21,13 +21,15 @@ export default function Picker({ onPick, onClose, muscle, title = 'Wybierz ćwic
   const [sel, setSel] = useState<string[]>([]);
   const [info, setInfo] = useState('');
   const [creating, setCreating] = useState(false);
-  const list = useMemo(() => {
+  const { list, near } = useMemo(() => {
     const used = new Map<string, number>();
     finishedWorkouts().forEach(w => w.exercises.forEach(e => used.set(e.exerciseId, (used.get(e.exerciseId) || 0) + 1)));
-    return all.filter(e => (!m || e.muscle === m || e.secondary.includes(m)) && (!eq || usesEquip(e, eq)) && (!style || styleOf(e.equip) === style))
-      .map(e => ({ e, hit: searchScore(e, q), n: used.get(e.id) || 0 })).filter(x => x.hit)
+    const pool = all.filter(e => (!m || e.muscle === m || e.secondary.includes(m)) && (!eq || usesEquip(e, eq)) && (!style || styleOf(e.equip) === style));
+    const rank = (score: typeof searchScore) => pool.map(e => ({ e, hit: score(e, q), n: used.get(e.id) || 0 })).filter(x => x.hit)
       .sort((a, b) => b.hit - a.hit || (m ? Number(b.e.muscle === m) - Number(a.e.muscle === m) : 0) || b.n - a.n || Number(isBasic(b.e)) - Number(isBasic(a.e)) || a.e.level - b.e.level || Number(b.e.compound) - Number(a.e.compound) || a.e.name.localeCompare(b.e.name, 'pl'))
       .map(x => x.e);
+    const exact = rank(searchScore);
+    return exact.length ? { list: exact, near: false } : { list: rank(nearScore), near: true };
   }, [all, q, m, eq, style]);
   useEffect(() => setLimit(PAGE), [q, m, eq, style]);
 
@@ -54,6 +56,7 @@ export default function Picker({ onPick, onClose, muscle, title = 'Wybierz ćwic
         {(Object.keys(EQUIP_LABEL) as Equip[]).filter(k => !style || styleOf(k) === style).map(k => <button key={k} className={'pill' + (eq === k ? ' on' : '')} onClick={() => setEq(k)}>{EQUIP_LABEL[k]}</button>)}
       </div>
       <button className="btn block mb8" onClick={() => setCreating(true)}>+ Własne ćwiczenie{q ? ': „' + q + '”' : ''}</button>
+      {near && list.length > 0 && <div className="muted small mb8">Nie ma dokładnie takiej nazwy. Najbliższe:</div>}
       {list.slice(0, limit).map(e => (
         <Fragment key={e.id}><div className="li" onClick={() => pick(e.id)} style={sel.includes(e.id) ? { borderColor: 'var(--or)' } : undefined}>
           <ExThumb ex={e} />
