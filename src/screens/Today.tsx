@@ -22,6 +22,8 @@ import CreatineDose from '../ui/CreatineDose';
 import { MUSCLE_LABEL } from '../data/exercises';
 import { IdeaRow, IdeasSheet } from './Ideas';
 import { HealthScreen, ReadinessCard } from './Health';
+import Ranks from './Ranks';
+import RankBadge from '../ui/RankBadge';
 import { FeastCards } from './Feasts';
 
 const QUEST_ART: Record<string, [string, string]> = {
@@ -49,6 +51,7 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
   const [light, setLight] = useState(false);
   const [upd, setUpd] = useState<UpdateInfo | null>(null);
   const [hist, setHist] = useState<string | null>(null);
+  const [ranksOpen, setRanksOpen] = useState(false);
   const [ideasOpen, setIdeasOpen] = useState(false);
   const [timeOpen, setTimeOpen] = useState(false);
   useEffect(() => {
@@ -104,12 +107,14 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
         <div className="mono tiny muted">{hello}</div>
         <div className="hero-name display">{st.profile.name || 'Zawodnik'}</div>
         <div className="hero-lv display"><b>LV</b><span>{g.level}</span></div>
+        <button className="rank-row" onClick={e => { e.stopPropagation(); setRanksOpen(true); }} aria-label="Stopnie"><RankBadge rank={g.rank} size={40} /><span><b>{g.rank.name}</b><small>{g.rank.nick} ›</small></span></button>
         <Segs value={g.xpInLevel} max={g.xpNeed} className="half" />
         <div className="tiny muted mt8">{g.xpInLevel} / {g.xpNeed} XP do poziomu {g.level + 1}</div>
         <div className="career">Kariera: {g.sessions} treningów · {fmtTon(g.totalTonnage)} · {g.prs} rekordów</div>
         <div className="hero-stats">{g.attrs.map(a => <span key={a.key}>{STAT_ICON[a.key]}<b>{a.value}</b><small>{a.key}</small></span>)}</div>
       </div>
 
+      {ranksOpen && <Ranks onClose={() => setRanksOpen(false)} />}
       {isNewer(upd) && <div className="arc" style={{ borderColor: 'var(--or)' }} onClick={() => window.open(APK_URL, '_blank')}>
         <span style={{ fontSize: 22 }}>⬇️</span>
         <div className="grow"><div className="t">NOWA WERSJA GAINFORM</div><div className="s">Wersja {upd!.version || 'nowa'} (build {upd!.build}) jest gotowa. Dotknij, aby pobrać i zainstalować na obecną wersję. Dane zostają. Co nowego: Profil → Co nowego.</div></div>

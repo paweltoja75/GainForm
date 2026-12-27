@@ -431,6 +431,13 @@ button.chip.or { color: var(--or2); }
 .idea-notes { margin: 8px 0; padding-left: 18px; }
 .idea-notes li { margin-bottom: 4px; }
 
+/* stopnie */
+.rank-badge { flex-shrink: 0; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+.rank-row { position: relative; display: flex; align-items: center; gap: 9px; margin: 8px 0 10px; padding: 0; background: none; border: 0; color: var(--text); text-align: left; }
+.rank-row b { display: block; font-size: 15px; font-weight: 900; line-height: 1.15; }
+.rank-row small { font-size: 12px; font-weight: 700; color: var(--or2, var(--or)); }
+.rank-up { margin: 14px 0; } .rank-up .lvlup { margin: 12px 0 8px; }
+.rank-thumb { width: 58px; flex-shrink: 0; } .rank-thumb .theme-thumb { height: 74px; } .rank-thumb .theme-thumb > * { display: none; }
 /* wyzwanie na święto (src/screens/Feasts.tsx): zdjęcie i kolory motywu święta, niezależnie od motywu aplikacji */
 .feast { position: relative; display: flex; align-items: flex-end; gap: 10px; min-height: 124px; margin: 10px 0; padding: 12px 14px; border-radius: 16px; overflow: hidden; border: 1px solid var(--or-line); color: var(--text); cursor: pointer; background: linear-gradient(0deg, var(--hero-veil) 12%, transparent 85%), linear-gradient(90deg, var(--hero-veil), transparent 90%), var(--art) center 38% / cover no-repeat, var(--bg); box-shadow: 0 0 18px var(--glow); }
 .feast h3 { margin: 3px 0 2px; font-family: var(--display); font-size: 21px; line-height: 1.15; color: var(--or2); text-shadow: 0 1px 5px var(--bg), 0 0 2px var(--bg); }

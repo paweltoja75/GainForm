@@ -2,6 +2,7 @@ import { missionXp } from './missions';
 import type { AppState, SetEntry, Workout } from '../types';
 import { finishedWorkouts, getExercise, parseDate, todayStr } from '../store';
 import { BADGES, badgeState, type BadgeState } from '../data/badges';
+import { rankFor, type Rank } from '../data/ranks';
 import { lifeStats, type Stats } from './stats';
 import { bestSets, best1RM, setScore, workoutTonnage, isCounted } from './training';
 
@@ -47,7 +48,6 @@ export function workoutXp(f: WorkoutFacts): number {
 
 /** Każdy kolejny poziom wymaga więcej: ok. 25 treningów do LV 10, ok. 100 do LV 25. */
 export const xpForLevel = (lvl: number) => 400 + (lvl - 1) * 100;
-export const RANKS = ['Nowicjusz', 'Brąz', 'Srebro', 'Złoto', 'Platyna', 'Diament', 'Mistrz', 'Legenda'];
 
 // ---------- seria dni (ognik) ----------
 export type DayState = 'done' | 'rest' | 'freeze' | 'miss' | 'future' | 'risk' | 'none';
@@ -168,7 +168,7 @@ export function attributes(st: AppState, facts: WorkoutFacts[], streak: Streak):
 }
 
 export interface GameSummary {
-  xp: number; level: number; xpInLevel: number; xpNeed: number; rank: string; rankTier: number;
+  xp: number; level: number; xpInLevel: number; xpNeed: number; rank: Rank;
   facts: WorkoutFacts[]; streak: Streak; attrs: Attr[]; cls: PlayerClass; badges: BadgeState[]; stats: Stats;
   totalTonnage: number; sessions: number; prs: number; season: Season; missionsDone: number; prsByWorkout: Map<string, number>;
 }
@@ -209,9 +209,8 @@ export function computeGame(st: AppState, now = new Date()): GameSummary {
     sessions: new Set(monthFacts.map(f => f.workout.date)).size, goal: streak.target * 4, xp: seasonXp,
     tier: tiers.filter(t => seasonXp >= t[0]).pop()![1]
   };
-  const rankTier = 5 - ((level - 1) % 5);
   return {
-    xp, level, xpInLevel: rest, xpNeed: xpForLevel(level), rank: RANKS[Math.min(RANKS.length - 1, Math.floor((level - 1) / 5))], rankTier,
+    xp, level, xpInLevel: rest, xpNeed: xpForLevel(level), rank: rankFor(level),
     facts, streak, attrs: attributes(st, facts, streak), cls: playerClass(st), badges, stats,
     totalTonnage: stats.tonnage, sessions: facts.length, prs: stats.prs, season, missionsDone: mis.done, prsByWorkout
   };

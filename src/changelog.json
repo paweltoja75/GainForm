@@ -1,5 +1,17 @@
 [
   {
+    "version": "3.33.0",
+    "date": "2026-12-27",
+    "title": "Stopnie wojskowe, motywy za poziom i nowe odznaki",
+    "changes": [
+      "Poziomy mają teraz stopnie: od Szeregowego (LV 1) przez Sierżanta (LV 10), Kapitana (LV 28) i Generała brygady (LV 40) do Marszałka Polski (LV 60). Każdy ma swoje dystynkcje i ksywę.",
+      "Stopień widać na ekranie Dziś i w lidze ze znajomymi. Dotknij go na Dziś, a zobaczysz całą drabinkę i ile treningów brakuje do awansu.",
+      "Po treningu, który daje nowy stopień, pojawia się ekran awansu.",
+      "6 motywów wojskowych za stopień: Poligon (LV 4), Komandos (LV 10), Pancerny (LV 20), Myśliwiec (LV 28), Sztab generalny (LV 40) i Marszałek (LV 60).",
+      "12 nowych odznak: Nie omijam nóg, Tydzień z piekła, Spalony, Najcięższy kawałek, Klub setki, Ciężka piątka, Dzień rekordów, Nad drążkiem, Z balastem, Weteran, Pełny przegląd i Kolekcjoner. Liczą się też stare treningi."
+    ]
+  },
+  {
     "version": "3.32.0",
     "date": "2026-12-27",
     "title": "Polskie święta i wyzwania ze znajomym",

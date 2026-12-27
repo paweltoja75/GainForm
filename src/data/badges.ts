@@ -40,6 +40,9 @@ export const BADGES: Badge[] = [
   b('trening', 'failure', '💀', 'Do odcięcia', 'serie do upadku (U)', 'serii', [1, 10, 30, 75, 150, 300, 600], s => s.failure),
   b('trening', 'drops', '📉', 'Zrzutka', 'drop sety (D)', 'serii', [1, 10, 30, 75, 150, 300, 600], s => s.drops),
   b('trening', 'supersets', '⛓️', 'Bez przerwy', 'treningi z superserią', 'treningów', [1, 5, 15, 30, 60, 120, 250], s => s.supersets),
+  b('trening', 'legday', '🦿', 'Nie omijam nóg', 'treningi z co najmniej 6 seriami na nogi', 'treningów', [1, 5, 15, 40, 80, 150, 300], s => s.legDays),
+  b('trening', 'bestweek', '🌋', 'Tydzień z piekła', 'najwięcej ton w jednym tygodniu', 't', [8, 15, 22, 30, 40, 55, 75], s => s.maxWeekTon / 1000, false),
+  b('trening', 'burn', '♨️', 'Spalony', 'serie po co najmniej 15 powtórzeń', 'serii', [10, 40, 100, 250, 500, 1000, 2000], s => s.highReps),
   // siła
   b('sila', 'prs', '🚀', 'Łowca rekordów', 'pobite rekordy', 'rekordów', [1, 10, 25, 50, 100, 200, 400], s => s.prs),
   b('sila', 'squat', '🦵', 'Król przysiadu', '1RM przysiadu względem masy ciała', RATIO_UNIT, [.5, .75, 1, 1.25, 1.5, 2, 2.5], s => s.ratio.squat, false),
@@ -48,6 +51,10 @@ export const BADGES: Badge[] = [
   b('sila', 'ohp', '🗿', 'Barki ze stali', '1RM wyciskania nad głowę względem masy ciała', RATIO_UNIT, [.3, .4, .5, .6, .7, .85, 1], s => s.ratio.ohp, false),
   b('sila', 'big3', '👑', 'Trójboista', 'suma 1RM: przysiad, wyciskanie, martwy ciąg', 'kg', [150, 250, 350, 450, 550, 650, 800], s => s.big3, false),
   b('sila', 'maxtests', '💥', 'Próba ognia', 'udane testy maksa (M)', 'prób', [1, 5, 15, 30, 60, 100, 200], s => s.maxTests),
+  b('sila', 'heaviest', '🐘', 'Najcięższy kawałek', 'największy ciężar w jednej serii', 'kg', [40, 60, 80, 100, 140, 180, 220], s => s.heaviest, false),
+  b('sila', 'club100', '💯', 'Klub setki', 'serie z co najmniej 100 kg', 'serii', [1, 10, 30, 75, 200, 500, 1000], s => s.club100),
+  b('sila', 'lowreps', '🧨', 'Ciężka piątka', 'serie siłowe po 1–5 powtórzeń z ciężarem', 'serii', [5, 25, 75, 200, 400, 800, 1500], s => s.lowReps),
+  b('sila', 'prday', '⚡', 'Dzień rekordów', 'najwięcej rekordów w jednym treningu', 'rekordów', [1, 2, 3, 4, 5, 7, 10], s => s.maxPrs, false),
   // mięśnie
   muscle('klatka', '🛡️', 'Pancerz', 'klatkę'), muscle('plecy', '🦅', 'Skrzydła', 'plecy'), muscle('barki', '🪨', 'Barki jak głazy', 'barki'),
   muscle('biceps', '💪', 'Działa', 'biceps'), muscle('triceps', '🐎', 'Podkowa', 'triceps'), muscle('przedramiona', '🦀', 'Imadło', 'przedramiona', [10, 40, 100, 250, 500, 1000, 2000]),
@@ -60,6 +67,8 @@ export const BADGES: Badge[] = [
   b('cialo', 'calisthenics', '🤸', 'Kalistenik', 'serie z masą ciała', 'serii', [10, 50, 150, 400, 800, 1600, 3000], s => s.bwSets),
   b('cialo', 'hold', '🧱', 'Niewzruszony', 'minuty w ćwiczeniach na czas (plank, zwis…)', 'min', [5, 20, 60, 150, 300, 600, 1200], s => s.holdMin),
   b('cialo', 'cardio', '🏃', 'Silnik', 'kilometry w cardio', 'km', [5, 25, 75, 200, 500, 1000, 2500], s => s.cardioKm),
+  b('cialo', 'muscleup', '🚁', 'Nad drążkiem', 'pełne muscle-upy', 'powtórzeń', [1, 5, 15, 40, 100, 250, 500], s => s.muscleUps),
+  b('cialo', 'ballast', '🎒', 'Z balastem', 'serie z dodatkowym ciężarem na pasie', 'serii', [1, 15, 50, 120, 300, 600, 1200], s => s.ballast),
   // regularność
   b('seria', 'streak', '🔥', 'Żywy ogień', 'rekord dni z rzędu w planie', 'dni', [7, 30, 60, 90, 180, 365, 730], s => s.bestStreak, false),
   b('seria', 'perfect', '📅', 'Perfekcjonista', 'tygodnie z wykonanym celem treningów', 'tygodni', [1, 4, 10, 20, 40, 80, 150], s => s.perfectWeeks),
@@ -67,6 +76,9 @@ export const BADGES: Badge[] = [
   b('seria', 'season', '🏟️', 'Gwiazda sezonu', 'najlepszy wynik XP w jednym miesiącu', 'XP', [400, 800, 1800, 3200, 5000, 6500, 8000], s => s.bestSeason, false),
   b('seria', 'months', '🗓️', 'Na dłuższą metę', 'miesiące, w których trenowałeś', 'miesięcy', [1, 3, 6, 12, 24, 36, 60], s => s.months),
   b('seria', 'friends', '🤝', 'Ekipa', 'znajomi w lidze', 'osób', [1, 2, 3, 5, 8, 12, 20], s => s.friends, false),
+  b('seria', 'tenure', '🎖️', 'Weteran', 'dni od pierwszego treningu', 'dni', [7, 30, 100, 182, 365, 730, 1825], s => s.tenure),
+  b('seria', 'allround', '🔭', 'Pełny przegląd', 'tygodnie z co najmniej 8 różnymi partiami', 'tygodni', [1, 4, 10, 20, 40, 80, 150], s => s.fullWeeks),
+  b('seria', 'themes', '🎨', 'Kolekcjoner', 'odblokowane motywy aplikacji', 'motywów', [3, 8, 15, 25, 35, 45, 60], s => s.themes, false),
   // charakter
   b('charakter', 'rain', '🌧️', 'Deszcz mi niestraszny', 'treningi w deszczowy dzień', 'treningów', [1, 3, 5, 10, 25, 50, 100], s => s.tags.rain),
   b('charakter', 'weak', '🌫️', 'Mimo wszystko', 'treningi zrobione w słabszy dzień', 'treningów', [1, 3, 7, 15, 30, 60, 120], s => s.tags.weak),
