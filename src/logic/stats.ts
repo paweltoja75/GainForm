@@ -17,7 +17,7 @@ export interface Stats {
   proteinDays: number; meals: number; fullMealDays: number; weighIns: number; creatineDays: number;
   questDays: number; extras: number; extra: Record<string, number>;
   events: Record<string, string>; // święta, w które otwarto aplikację
-  feasts: number; donuts: number; nnn: number; // zaliczone wyzwania świąteczne, pączki z tłustych czwartków, wygrane No Nut November
+  feasts: number; donuts: number; nnn: number; duets: number; // zaliczone wyzwania świąteczne, pączki z tłustych czwartków, wygrane No Nut November, wyzwania zaliczone razem ze znajomym
   bigDays: number; muscleUps: number; autumn: number;
   legDays: number; maxWeekTon: number; highReps: number; heaviest: number; club100: number; lowReps: number; maxPrs: number; ballast: number; tenure: number; fullWeeks: number; themes: number;
   gold: number; diamond: number; legend: number; // ile odznak ma co najmniej ten poziom (dolicza computeGame)
@@ -59,7 +59,7 @@ export function lifeStats(st: AppState, base: Base): Stats {
     waterDays: 0, liters: 0, waterRun: 0, sleepNights: 0, sleepRun: 0, steps: 0, steps10: 0, stepsBest: 0,
     tool: { meditate: 0, breath: 0, focus: 0, stretch: 0 }, journalDays: 0, calmRun: 0,
     proteinDays: 0, meals: 0, fullMealDays: 0, weighIns: new Set(st.body.map(x => x.date)).size, creatineDays: 0, questDays: 0, extras: 0, extra: {},
-    events: st.game.events || {}, feasts: 0, donuts: 0, nnn: 0, bigDays: 0, muscleUps: 0, autumn: 0,
+    events: st.game.events || {}, feasts: 0, donuts: 0, nnn: 0, duets: 0, bigDays: 0, muscleUps: 0, autumn: 0,
     legDays: 0, maxWeekTon: 0, highReps: 0, heaviest: 0, club100: 0, lowReps: 0, maxPrs: Math.max(0, ...facts.map(f => f.prs.length)), ballast: 0, tenure: 0, fullWeeks: 0, themes: st.game.themes?.length || 0,
     gold: 0, diamond: 0, legend: 0
   };
@@ -127,6 +127,7 @@ export function lifeStats(st: AppState, base: Base): Stats {
   // wyzwania na święta
   Object.entries(st.game.feasts || {}).forEach(([k, f]) => {
     if (f.done) s.feasts++;
+    if (f.done && Object.values(st.game.mates?.[k] || {}).some(m => m.done)) s.duets++;
     if (k.startsWith('paczek-')) s.donuts += f.n;
     if (k.startsWith('nnn-') && f.done) s.nnn++;
   });

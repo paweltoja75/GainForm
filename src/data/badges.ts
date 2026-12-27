@@ -121,6 +121,7 @@ export const BADGES: Badge[] = [
   // święta: wyzwania z src/data/feasts.ts
   b('swieta', 'feasts', '🎉', 'Dusza towarzystwa', 'zaliczone wyzwania na święta', 'wyzwań', [1, 3, 6, 10, 15, 30, 50], s => s.feasts),
   b('swieta', 'donuts', '🍩', 'Pączek mocy', 'pączki zjedzone w tłuste czwartki', 'pączków', [1, 3, 6, 10, 15, 25, 40], s => s.donuts),
+  b('swieta', 'duets', '🤜', 'Duet', 'wyzwania zaliczone razem ze znajomym', 'wyzwań', [1, 2, 4, 7, 12, 20, 35], s => s.duets),
   b('swieta', 'nnn', '🥜', 'Wola ze stali', 'wygrane No Nut November', 'razy', [1, 2, 3, 4, 5, 6, 7], s => s.nnn),
   // ukryte
   b('ukryte', 'early', '🌅', 'Ranny ptaszek', 'treningi zaczęte przed 7:00', 'treningów', [1, 5, 15, 30, 60, 120, 250], s => s.early),

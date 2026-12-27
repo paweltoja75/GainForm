@@ -14,6 +14,7 @@ import { Share } from '@capacitor/share';
 import type { FriendCard } from '../types';
 import { ExerciseHistory } from './Progress';
 import BadgeWall from './BadgeWall';
+import { noteMate } from '../logic/feasts';
 import { ThemesRow } from './Themes';
 import RankBadge from '../ui/RankBadge';
 
@@ -118,14 +119,14 @@ function show(c: FriendCard, m: Metric, stale: boolean): string {
   return String(val(c, m, false));
 }
 
-function AddFriend({ onClose, myId }: { onClose: () => void; myId: string }) {
+export function AddFriend({ onClose, myId }: { onClose: () => void; myId: string }) {
   const [text, setText] = useState('');
   const add = () => {
     const c = decodeCard(text);
     if (!c) { toast('Nie rozpoznano kodu. Wklej całą wiadomość od znajomego.'); return; }
     if (c.id === myId) { toast('To Twój własny kod 🙂'); return; }
-    update(s => { s.friends = s.friends.filter(f => f.card.id !== c.id); s.friends.push({ card: c, importedAt: Date.now() }); });
-    toast(c.name + ' dołączył do Twojej ligi!');
+    update(s => { s.friends = s.friends.filter(f => f.card.id !== c.id); s.friends.push({ card: c, importedAt: Date.now() }); noteMate(s, c); });
+    toast(c.feast ? `Wynik wyzwania dodany: ${c.name}` : 'Dodano do ligi: ' + c.name);
     onClose();
   };
   return (

@@ -137,6 +137,7 @@ export interface Settings {
 }
 
 /** Wyzwanie na święto: ile zrobione, kiedy zaliczone, ukryte na ten rok, dzień porażki (tylko No Nut November). */
+export interface FeastMate { name: string; n: number; done?: boolean; lost?: boolean }
 export interface FeastLog { n: number; done?: string; off?: boolean; lost?: string }
 
 export interface GameState {
@@ -148,6 +149,7 @@ export interface GameState {
   themes?: string[];                  // odblokowane motywy, zostają na zawsze
   events?: Record<string, string>;    // święta, w które otwarto aplikację: id → data pierwszego wejścia
   feasts?: Record<string, FeastLog>;  // wyzwania na święta: „paczek-2027” → postęp
+  mates?: Record<string, Record<string, FeastMate>>; // to samo wyzwanie u znajomych: klucz → id znajomego → wynik z kodu
 }
 
 export interface AppState {
@@ -200,6 +202,7 @@ export interface FriendCard {
   level: number; xp: number; weekXp: number; weekSessions: number; weekTonnage: number;
   streak: number; sessions: number; prs: number; tonnage: number; cls: string;
   best: Record<string, number>; strength?: number;
+  feast?: { key: string; n: number; done?: boolean; lost?: boolean }; // tylko w kodzie wysłanym z karty wyzwania
 }
 export interface Friend { card: FriendCard; importedAt: number }
 

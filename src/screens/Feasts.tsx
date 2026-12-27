@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { todayStr, useStore } from '../store';
-import { addFeast, feastCalendar, feastsNow, setFeast, NNN_DAYS, type FeastNow } from '../logic/feasts';
+import { getState, todayStr, useStore } from '../store';
+import { addFeast, feastCalendar, feastsNow, matesOf, omen, setFeast, NNN_DAYS, type FeastNow } from '../logic/feasts';
 import { spanLabel } from '../logic/events';
-import { haptic } from '../native';
+import { copyText, haptic, isNative } from '../native';
+import { Share } from '@capacitor/share';
+import { encodeCard, myCard } from '../logic/ranking';
+import { AddFriend } from './Badges';
 import { Sheet, toast } from '../ui/common';
 
 const kcal = (x: FeastNow) => x.feast.kcal && x.log.n ? ` · ok. ${(x.log.n * x.feast.kcal).toLocaleString('pl-PL')} kcal` : '';
@@ -29,7 +32,7 @@ export function FeastCards() {
       {list.map(x => {
         const done = !!x.log.done, tap = x.feast.id !== 'nnn' && (!done || !!x.feast.unit), pct = x.day ? x.day / NNN_DAYS : x.log.n / x.feast.goal;
         return (
-          <div key={x.key} className="feast" data-theme={x.feast.look || x.feast.id} onClick={() => setOpen(x.key)}>
+          <div key={x.key} className="feast" data-theme={x.feast.id} onClick={() => setOpen(x.key)}>
             <div className="grow">
               <div className="feast-tag">{x.feast.icon} {x.feast.name === x.feast.title ? 'Wyzwanie miesiąca' : x.feast.name}</div>
               <h3>{x.feast.title}</h3>
@@ -46,11 +49,12 @@ export function FeastCards() {
 }
 
 function FeastSheet({ x, onAdd, onClose }: { x: FeastNow; onAdd: () => void; onClose: () => void }) {
-  const { feast: f, log } = x, done = !!log.done;
+  const { feast: f, log } = x, done = !!log.done, name = useStore(s => s.profile.name);
+  const [adding, setAdding] = useState(false);
   const hide = () => { setFeast(x.key, l => { l.off = true; }); onClose(); toast('Ukryte. Wróci za rok.'); };
-  return (
+  return (<>
     <Sheet onClose={onClose} title={`${f.icon} ${f.title}`}>
-      <div className="feast-pic" data-theme={f.look || f.id} />
+      <div className="feast-pic" data-theme={f.id} />
       <p>{f.text}</p>
       {f.id === 'nnn' ? <>
         <div className="center display" style={{ fontSize: 26 }}>{status(x)}</div>
@@ -65,13 +69,37 @@ function FeastSheet({ x, onAdd, onClose }: { x: FeastNow; onAdd: () => void; onC
       </> : <>
         {f.unit && <div className="center display" style={{ fontSize: 34 }}>{log.n} / {f.goal} {f.unit}</div>}
         {!!kcal(x) && <div className="center small muted">{kcal(x).slice(3)}, orientacyjnie</div>}
-        {(!done || f.unit) && <button className="btn or block big mt12" onClick={onAdd}>{f.unit ? '+1' : '✓ Zrobione'}</button>}
+        {(!done || f.unit) && <button className="btn or block big mt12" onClick={onAdd}>{f.unit ? '+1' : f.omens ? '🔑 Przelej wosk' : '✓ Zrobione'}</button>}
         {log.n > 0 && <button className="btn ghost block mt8" onClick={() => addFeast(x, -1)}>↺ Cofnij</button>}
       </>}
       {done && <p className="center small" style={{ color: 'var(--green)', fontWeight: 800 }}>✓ {f.done}</p>}
+      {done && f.omens && <div className="card center pop" style={{ fontWeight: 800 }}>🔮 {omen(x, name)}</div>}
+      {(f.id !== 'nnn' || !!x.day) && <Mates x={x} onPaste={() => setAdding(true)} />}
       {!done && !log.lost && !(f.id === 'nnn' && x.day) && <button className="btn ghost block mt8 muted" onClick={hide}>Ukryj w tym roku</button>}
       <p className="tiny muted center">Zaliczone wyzwania dają odznaki w Lidze, w dziale Święta.</p>
     </Sheet>
+    {adding && <AddFriend onClose={() => setAdding(false)} myId={myCard(getState()).id} />}
+  </>);
+}
+
+/** To samo wyzwanie u znajomych. Wyniki przychodzą w kodach, które wysyłacie sobie w dowolnym komunikatorze. */
+function Mates({ x, onPaste }: { x: FeastNow; onPaste: () => void }) {
+  const st = useStore(s => s), mates = matesOf(st, x.key), { feast: f, log } = x;
+  const how = (n: number, done?: boolean, lost?: boolean) => lost ? 'odpada' : f.unit ? `${n} / ${f.goal} ${f.unit}${done ? ' ✓' : ''}` : done ? '✓ zaliczone' : 'w trakcie';
+  const send = async () => {
+    const code = encodeCard({ ...myCard(st), feast: { key: x.key, n: log.n, done: !!log.done, lost: !!log.lost } });
+    const text = `${f.icon} ${f.name}: ${f.title}. Mój wynik: ${how(log.n, !!log.done, !!log.lost)}. Dasz radę? Otwórz to wyzwanie w GainForm, wybierz „Wklej kod znajomego” i wklej całą wiadomość:\n${code}`;
+    if (isNative()) { try { await Share.share({ text, dialogTitle: 'Wyślij wyzwanie znajomemu' }); return; } catch { return; } }
+    await copyText(text); toast('Skopiowano wyzwanie. Wyślij je znajomemu.');
+  };
+  return (
+    <div className="card tight mt12">
+      <b className="small">🤜🤛 Ze znajomym</b>
+      {mates.map((m, i) => <div key={i} className="between small mt8"><span>{m.name}</span><b>{how(m.n, m.done, m.lost)}</b></div>)}
+      {!!mates.length && !!f.unit && <div className="between small mt8"><span className="muted">Razem z Tobą ({f.unit})</span><b className="or">{log.n + mates.reduce((a, m) => a + m.n, 0)}</b></div>}
+      {!mates.length && <div className="tiny muted mt8">Wyślij wyzwanie, a znajomy odeśle Ci swój kod. Gdy zaliczycie oboje, rośnie odznaka Duet.</div>}
+      <div className="row mt8"><button className="btn grow" onClick={send}>Wyślij wyzwanie</button><button className="btn grow" onClick={onPaste}>Wklej kod znajomego</button></div>
+    </div>
   );
 }
 
@@ -85,7 +113,7 @@ export function FeastList() {
       <div className="card tight small muted">W dniu święta karta wyzwania pojawia się na ekranie Dziś.</div>
       {list.map(({ feast: f, next, wins }) => (
         <div key={f.id} className="li">
-          <div className="ico feast-ico" data-theme={f.look || f.id}>{f.icon}</div>
+          <div className="ico feast-ico" data-theme={f.id}>{f.icon}</div>
           <div className="grow"><div className="t">{f.title}</div><div className="s">{f.name !== f.title && f.name + ' · '}{spanLabel(next)}</div></div>
           {wins > 0 && <b className="small" style={{ color: 'var(--green)' }}>✓{wins > 1 ? ' ×' + wins : ''}</b>}
         </div>

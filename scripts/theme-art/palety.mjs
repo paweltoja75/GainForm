@@ -72,7 +72,20 @@ const T = {
   listopad11: ['#110406', '#d61d35', '#f4f4f6', 'Cinzel', 8],
   dziekczynienie: ['#120a05', '#d9802b', '#ffcb86', 'Medieval', 14],
   mikolajki: ['#120506', '#db2b31', '#ffd59a', 'Kaushan', 16],
-  swieta: ['#040d0a', '#d9a441', '#ffe3a6', 'Lobster', 14, { cool: '#1f6b45' }]
+  swieta: ['#040d0a', '#d9a441', '#ffe3a6', 'Lobster', 14, { cool: '#1f6b45' }],
+  babcia: ['#120b06', '#d98f3c', '#ffd9a0', 'Pacifico', 18],
+  pizza: ['#120704', '#e8501e', '#ffc65a', 'Righteous', 16],
+  smigus: ['#031426', '#2aa4f4', '#a8e6ff', 'Righteous', 18],
+  kupala: ['#0a0d08', '#f0812a', '#d8ec8e', 'Medieval', 14, { cool: '#4a7a3c' }],
+  ojciec: ['#0f0b08', '#c9773a', '#e6c8a2', 'SairaStencil', 6, { cool: '#6d6a68' }],
+  pies: ['#100b06', '#d99432', '#ffdc9c', 'Russo', 14],
+  przyjazn: ['#0a0d12', '#f07a32', '#7fdcd6', 'Unbounded', 14, { cool: '#1f7f86' }],
+  wojsko: ['#0a0d07', '#8fa23c', '#e0dca0', 'SairaStencil', 4],
+  chlopak: ['#060a14', '#3a82f6', '#a9d0ff', 'Strike', 8],
+  kawa: ['#0f0906', '#c47f42', '#f3d2a6', 'Lobster', 16],
+  andrzejki: ['#0d0714', '#b06cf0', '#ffd27a', 'Metamorphous', 12, { logo: 'hue-rotate(262deg) saturate(1.2) brightness(1.2)' }],
+  barborka: ['#090807', '#e8b020', '#ffe59a', 'SairaStencil', 6, { cool: '#5a564e' }],
+  nnn: ['#070b11', '#6fa8d8', '#dcecff', 'Russo', 6]
 };
 
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
