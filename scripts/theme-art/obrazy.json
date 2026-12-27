@@ -1083,8 +1083,8 @@
  {
   "id": "poligon",
   "seed": 11,
-  "neg": ", people",
-  "prompt": "muddy military training ground at rainy dawn, obstacle course with barbed wire and camouflage net, wet mud, olive green tones, fog, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+  "neg": ", gun, barbed wire, fence",
+  "prompt": "soldier in camouflage uniform with heavy backpack running through deep mud and rain, seen from behind, wet pine forest, mud splashes, olive green tones, fog, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
  },
  {
   "id": "t-poligon",
@@ -1116,9 +1116,9 @@
  },
  {
   "id": "pancerny",
-  "seed": 11,
+  "seed": 32,
   "neg": ", people",
-  "prompt": "modern main battle tank driving straight at the camera, dust cloud, sunset, huge steel armor, low angle, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+  "prompt": "front view of a massive modern main battle tank filling the whole frame, cannon barrel above, thick scratched steel armor, headlights glowing through dust, sunset, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
  },
  {
   "id": "t-pancerny",
@@ -1133,8 +1133,9 @@
  },
  {
   "id": "mysliwiec",
-  "seed": 11,
-  "prompt": "fighter jet flying up through dark storm clouds, orange afterburner flames, vapor trails, seen from behind, sunset, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+  "seed": 21,
+  "prompt": "close-up portrait of a fighter jet pilot sitting in the cockpit, helmet with orange mirrored visor reflecting sunset clouds, oxygen mask, dark blue stormy sky behind the canopy, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography",
+  "neg": ", two people"
  },
  {
   "id": "t-mysliwiec",
