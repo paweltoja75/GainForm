@@ -295,7 +295,7 @@ const lerp = (a: P, b: P, t: number): P => [a[0] + (b[0] - a[0]) * t, a[1] + (b[
 const ease = (t: number) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 
 /** Animacja w prawym górnym rogu karty ćwiczenia: ruch w górę i w dół w tempie ok. 2,4 s. */
-export default function Stickman({ ex, size = 96, onlyVisible = false, thick = false }: { ex: Exercise; size?: number; onlyVisible?: boolean; thick?: boolean }) {
+export default function Stickman({ ex, size = 96, onlyVisible = false, thick = false, solid = false }: { ex: Exercise; size?: number; onlyVisible?: boolean; thick?: boolean; solid?: boolean }) {
   const ref = useRef<SVGSVGElement>(null);
   const key = patternFor(ex);
   useEffect(() => {
@@ -373,10 +373,14 @@ export default function Stickman({ ex, size = 96, onlyVisible = false, thick = f
 
   const p = PATTERNS[key];
   const gear = gearFor(ex, p);
-  const S = { stroke: '#f3e9dc', strokeWidth: thick ? 7.5 : 5, strokeLinecap: 'round' as const };
+  // solid = pełna sylwetka na karcie treningu: masywny tułów, uda i ramiona zamiast równych kresek.
+  const W = solid ? { sn: 8, th: 12, torso: 18, shl: 13, neck: 7, ua: 9.5, fa: 7, head: 8 } : { sn: thick ? 7.5 : 5, th: thick ? 7.5 : 5, torso: thick ? 10 : 7, shl: thick ? 8 : 6, neck: thick ? 7.5 : 5, ua: thick ? 7.5 : 5, fa: thick ? 7.5 : 5, head: thick ? 8.5 : 7 };
+  thick ||= solid;
+  const S = { style: { stroke: 'var(--fig, #f3e9dc)' }, strokeLinecap: 'round' as const };
+  const back = { ...S, opacity: solid ? 1 : .55 };
   return (
     <svg ref={ref} viewBox="-4 -8 108 108" width={size} height={size} className="stickman" aria-label={'Animacja: ' + ex.name}>
-      <line x1="0" y1="96" x2="100" y2="96" stroke="#3a3a40" strokeWidth="2" />
+      {!solid && <line x1="0" y1="96" x2="100" y2="96" stroke="#3a3a40" strokeWidth="2" />}
       {gear.includes('bench') && <rect x="30" y="68" width="56" height="5" rx="2" fill="#4a4a52" />}
       {gear.includes('bench') && <line x1="40" y1="73" x2="40" y2="95" stroke="#4a4a52" strokeWidth="3" />}
       {gear.includes('bench') && <line x1="78" y1="73" x2="78" y2="95" stroke="#4a4a52" strokeWidth="3" />}
@@ -387,12 +391,12 @@ export default function Stickman({ ex, size = 96, onlyVisible = false, thick = f
       <line id="rl1" stroke="#8e8a85" strokeWidth="1.5" /><line id="rl2" stroke="#8e8a85" strokeWidth="1.5" />
       <circle id="r1" r="5" fill="none" style={{ stroke: 'var(--or)' }} strokeWidth="2.5" /><circle id="r2" r="5" fill="none" style={{ stroke: 'var(--or)' }} strokeWidth="2.5" />
       <line id="cab" stroke="#8e8a85" strokeWidth="1.5" strokeDasharray="2 2" />
-      <line id="sn2" {...S} opacity=".55" /><line id="th2" {...S} opacity=".55" />
-      <line id="ua2" {...S} opacity=".55" /><line id="fa2" {...S} opacity=".55" />
-      <line id="sn" {...S} /><line id="th" {...S} />
-      <line id="torso" {...S} strokeWidth={thick ? 10 : 7} /><line id="shl" {...S} strokeWidth={thick ? 8 : 6} /><line id="neck" {...S} />
-      <line id="ua" {...S} /><line id="fa" {...S} />
-      <circle id="head" r={thick ? 8.5 : 7} fill="#f3e9dc" />
+      <line id="sn2" {...back} strokeWidth={W.sn} /><line id="th2" {...back} strokeWidth={W.th} />
+      <line id="ua2" {...back} strokeWidth={W.ua} /><line id="fa2" {...back} strokeWidth={W.fa} />
+      <line id="sn" {...S} strokeWidth={W.sn} /><line id="th" {...S} strokeWidth={W.th} />
+      <line id="torso" {...S} strokeWidth={W.torso} /><line id="shl" {...S} strokeWidth={W.shl} /><line id="neck" {...S} strokeWidth={W.neck} />
+      <line id="ua" {...S} strokeWidth={W.ua} /><line id="fa" {...S} strokeWidth={W.fa} />
+      <circle id="head" r={W.head} style={{ fill: 'var(--fig, #f3e9dc)' }} />
       <line id="bar" style={{ stroke: 'var(--or)' }} strokeWidth={thick ? 4.5 : 3} strokeLinecap="round" />
       <rect id="p1" rx="1.5" style={{ fill: 'var(--or)' }} /><rect id="p2" rx="1.5" style={{ fill: 'var(--or)' }} />
       <rect id="d1" rx="1.5" style={{ fill: 'var(--or)' }} /><rect id="d2" rx="1.5" style={{ fill: 'var(--or)' }} />

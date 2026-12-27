@@ -16,10 +16,12 @@ export interface Theme {
   hint?: string;      // ukryty motyw: do odblokowania widać tylko tę wskazówkę
   stages?: number[];  // ewoluujący motyw: progi kolejnych wersji tła, pierwszy to odblokowanie
   stageNames?: string[];
+  event?: boolean;    // motyw za otwarcie aplikacji w święto; daty: src/logic/events.ts, id takie samo
 }
 export type Fx = 'bubble' | 'ember' | 'lava' | 'glow' | 'star' | 'snow' | 'petal' | 'leaf' | 'feather' | 'rain' | 'storm' | 'aurora';
 export const RARITY = ['', 'Zwykły', 'Rzadki', 'Epicki', 'Legendarny', 'Mityczny'];
 const league = (id: string, name: string, tier: string, goal: number, rare: Theme['rare']): Theme => ({ id, rare, name, how: `Zdobądź ligę ${tier} w dowolnym sezonie`, why: 'Kolor za ligę sezonu.', unit: 'XP w miesiącu', goal, value: s => s.bestSeason });
+const event = (id: string, name: string, why: string, fx?: Fx): Theme => ({ id, rare: 3, name, fx, full: true, event: true, how: 'Otwórz aplikację w tym dniu', why, unit: '', goal: 1, value: s => s.events[id] ? 1 : 0 });
 
 export const THEMES: Theme[] = [
   { id: 'classic', name: 'GainForm', rare: 1, how: 'Zawsze dostępny', why: 'Oryginalny wygląd aplikacji.', unit: '', goal: 0, value: () => 0 },
@@ -60,6 +62,35 @@ export const THEMES: Theme[] = [
   { id: 'smok', name: 'Dusza smoka', rare: 5, fx: 'ember', full: true, hint: 'Budzi się, gdy ktoś staje się legendą.', how: 'Zdobądź pierwszą odznakę na poziomie legendy', why: 'Smok otworzył oko, bo wreszcie jest na kogo patrzeć.', unit: 'legenda', goal: 1, value: s => s.legend },
   { id: 'dziura', name: 'Czarna dziura', rare: 5, fx: 'star', full: true, hint: 'Gdy zbierzesz dość masy, ugnie się nawet światło.', how: 'Podnieś łącznie 500 ton', why: 'Tyle masy zagina czasoprzestrzeń.', unit: 't', goal: 500, value: s => s.tonnage / 1000 },
   { id: 'kod', name: 'Kod źródłowy', rare: 5, fx: 'rain', full: true, hint: 'Na odpowiednim poziomie zobaczysz, z czego to wszystko jest zrobione.', how: 'Osiągnij 30 poziom', why: 'Widzisz już, jak działa ten system.', unit: 'LV', goal: 30, value: s => s.level },
+  { id: 'cyborg', name: 'Cyborg', rare: 2, fx: 'ember', full: true, how: 'Zważ się w 30 różnych dniach', why: 'Maszyna zna swoje parametry co do dziesiątej części.', unit: 'dni', goal: 30, value: s => s.weighIns },
+  { id: 'ulica', name: 'Ulica', rare: 2, full: true, how: 'Zrób 200 dipów', why: 'Poręcze, dachy i miasto nocą. Siłownia jest wszędzie.', unit: 'powtórzeń', goal: 200, value: s => s.dipReps },
+  { id: 'ninja', name: 'Cień', rare: 2, full: true, how: 'Zrób 10 treningów przed 7 rano albo po 22', why: 'Trenujesz, kiedy nikt nie patrzy.', unit: 'treningów', goal: 10, value: s => s.early + s.night },
+  { id: 'krysztal', name: 'Kryształ', rare: 3, fx: 'glow', full: true, how: 'Wypij cel wody 14 dni z rzędu', why: 'Kryształy rosną tam, gdzie woda płynie bez przerwy.', unit: 'dni z rzędu', goal: 14, value: s => s.waterRun },
+  { id: 'las', name: 'Nocny las', rare: 2, fx: 'glow', full: true, how: 'Zrób 30 dodatkowych zadań', why: 'Poza ścieżką dzieje się najwięcej.', unit: 'zadań', goal: 30, value: s => s.extras },
+  { id: 'pustynia', name: 'Pustynia', rare: 2, full: true, how: 'Zrób 5 treningów w upał', why: 'Żar z nieba, a Ty dalej idziesz. Upał zaznaczysz po treningu.', unit: 'treningów', goal: 5, value: s => s.tags.heat },
+  { id: 'ksiezyc', name: 'Srebrny księżyc', rare: 3, fx: 'star', full: true, how: 'Prześpij 60 nocy po co najmniej 7 godzin', why: 'Dwa pełne obiegi Księżyca dobrego snu.', unit: 'nocy', goal: 60, value: s => s.sleepNights },
+  { id: 'bestia', name: 'Bestia', rare: 3, fx: 'ember', full: true, how: 'Zrób 50 serii do upadku', why: 'Łańcuchy trzymają do czasu.', unit: 'serii', goal: 50, value: s => s.failure },
+  { id: 'arcade', name: 'Salon gier', rare: 1, full: true, how: 'Dodaj znajomego do ligi', why: 'Najlepiej gra się we dwóch.', unit: 'znajomy', goal: 1, value: s => s.friends },
+  event('sylwester', 'Sylwester', 'Szampan i złote iskry na koniec dobrego roku.', 'star'),
+  event('nowyrok', 'Nowy Rok', 'Pierwszy dzień roku i już jesteś.', 'star'),
+  event('krolowie', 'Trzej Królowie', 'Za gwiazdą, przez pustynię, do celu.', 'star'),
+  event('walentynki', 'Walentynki', 'Serce to też mięsień.', 'ember'),
+  event('paczek', 'Tłusty czwartek', 'Pączek z lukrem. Raz w roku kalorie się nie liczą.'),
+  event('kobiety', 'Dzień Kobiet', 'Dla wszystkich silnych kobiet.', 'petal'),
+  event('mezczyzn', 'Dzień Mężczyzn', 'Skóra, stal i ciężar.'),
+  event('patryk', 'Dzień św. Patryka', 'Szczęście sprzyja tym, którzy przychodzą.', 'glow'),
+  event('wiosna', 'Pierwszy dzień wiosny', 'Wszystko rusza od nowa.', 'petal'),
+  event('prima', 'Prima aprilis', 'To nie żart, motyw jest Twój.', 'ember'),
+  event('wielkanoc', 'Wielkanoc', 'Świąteczny stół, a potem trening.', 'petal'),
+  event('maj3', '3 maja', 'Święto Konstytucji, biało-czerwona na wietrze.'),
+  event('matki', 'Dzień Matki', 'Zadzwoń do mamy.', 'petal'),
+  event('dziecko', 'Dzień Dziecka', 'Balony i zero powagi.'),
+  event('lato', 'Początek lata', 'Plaża, palmy i forma, na którą był czas cały rok.'),
+  event('halloween', 'Halloween', 'Strasznie dobra forma.', 'ember'),
+  event('listopad11', '11 listopada', 'Święto Niepodległości i orzeł w koronie.', 'ember'),
+  event('dziekczynienie', 'Święto Dziękczynienia', 'Pełny stół i wdzięczność za zdrowie.', 'leaf'),
+  event('mikolajki', 'Mikołajki', 'Za rok uczciwego treningu należy się prezent.', 'snow'),
+  event('swieta', 'Boże Narodzenie', 'Choinka, śnieg i chwila spokoju.', 'snow'),
   league('stal', 'Stal', 'Srebro', 800, 1), league('zloto', 'Złoto', 'Złoto', 1800, 2), league('lod', 'Lód', 'Platyna', 3200, 3), league('ametyst', 'Ametyst', 'Diament', 5000, 4)
 ];
 export const themeById = (id?: string) => THEMES.find(t => t.id === id) || THEMES[0];

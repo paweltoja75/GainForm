@@ -21,6 +21,7 @@ import { applyTheme, themeById, themeStage } from './logic/themes';
 import { computeGame } from './logic/game';
 import { ThemeFx } from './ui/ThemeFx';
 import { refreshUpdate } from './logic/update';
+import { noteVisit } from './logic/events';
 import { loadFeed } from './logic/experts';
 import { PullRefresh } from './ui/PullRefresh';
 
@@ -126,6 +127,12 @@ export default function App() {
   // Etap liczy się tylko dla motywu, który ewoluuje.
   const stage = useStore(s => { const t = themeById(s.settings.theme); return t.stages ? themeStage(t, computeGame(s).stats) : 0; });
   useEffect(() => { applyTheme(theme, stage); }, [theme, stage]);
+  // Motyw świąteczny za wejście w danym dniu. Co minutę, żeby złapać też północ w Sylwestra.
+  useEffect(() => {
+    const check = () => { if (!document.hidden) noteVisit(); }, every = setInterval(check, 60000);
+    check(); document.addEventListener('visibilitychange', check);
+    return () => { clearInterval(every); document.removeEventListener('visibilitychange', check); };
+  }, [onboarded]);
   const [tab, setTab] = useState<Tab>('today');
   const [summary, setSummary] = useState<Workout | null>(null);
 

@@ -26,6 +26,7 @@ import { HealthScreen, ReadinessCard } from './Health';
 const QUEST_ART: Record<string, [string, string]> = {
   water: ['woda', 'g-blue'], protein: ['bialko', 'g-red'], sleep: ['sen', 'g-purple'], steps: ['kroki', 'g-green'], stretch: ['mobilnosc', 'g-teal'], creatine: ['suplement', 'g-gold']
 };
+const STAT_ICON: Record<string, JSX.Element> = { SIŁ: I.barbell, WYT: I.heart, REG: I.calOk, DYS: I.flame, POS: I.rise };
 const fmtQ = (v: number, unit: string) => (unit === 'kroków' ? Math.round(v).toLocaleString('pl-PL') : String(Math.round(v * 100) / 100).replace('.', ',')) + ' ' + unit;
 
 export default function Today({ go }: { go: (t: Tab) => void }) {
@@ -91,9 +92,9 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
     <>
       <h1 className="wordmark"><img src={wordmark} width={1000} height={232} alt="GainForm" /></h1>
       <div className="topbar">
-        <button className="chip or" onClick={() => go('badges')} aria-label="Seria dni">🔥 {g.streak.current} {dni(g.streak.current)}</button>
-        <button className="chip" onClick={() => go('progress')} aria-label="Poziom i statystyki">⚡ LV {g.level}</button>
-        <button className="chip" onClick={() => go('badges')} aria-label="Zamrożenia serii">❄️ {g.streak.freezes}</button>
+        <button className="chip or" onClick={() => go('badges')} aria-label="Seria dni">{I.flame} {g.streak.current} {dni(g.streak.current)}</button>
+        <button className="chip" onClick={() => go('progress')} aria-label="Poziom i statystyki">{I.bolt} LV {g.level}</button>
+        <button className="chip" onClick={() => go('badges')} aria-label="Zamrożenia serii">{I.frost} {g.streak.freezes}</button>
         <button className="iconbtn ml-auto" onClick={() => go('profile')} aria-label="Profil">{I.user}</button>
       </div>
 
@@ -105,7 +106,7 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
         <Segs value={g.xpInLevel} max={g.xpNeed} className="half" />
         <div className="tiny muted mt8">{g.xpInLevel} / {g.xpNeed} XP do poziomu {g.level + 1}</div>
         <div className="career">Kariera: {g.sessions} treningów · {fmtTon(g.totalTonnage)} · {g.prs} rekordów</div>
-        <div className="hero-stats">{g.attrs.map(a => <span key={a.key}>{a.key}<b>{a.value}</b></span>)}</div>
+        <div className="hero-stats">{g.attrs.map(a => <span key={a.key}>{STAT_ICON[a.key]}<b>{a.value}</b><small>{a.key}</small></span>)}</div>
       </div>
 
       {isNewer(upd) && <div className="arc" style={{ borderColor: 'var(--or)' }} onClick={() => window.open(APK_URL, '_blank')}>
@@ -113,10 +114,10 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
         <div className="grow"><div className="t">NOWA WERSJA GAINFORM</div><div className="s">Wersja {upd!.version || 'nowa'} (build {upd!.build}) jest gotowa. Dotknij, aby pobrać i zainstalować na obecną wersję. Dane zostają. Co nowego: Profil → Co nowego.</div></div>
       </div>}
 
-      <div className="arc" onClick={() => go('badges')}>
+      <div className="arc season" onClick={() => go('badges')}>
         <span style={{ fontSize: 22 }}>{g.cls.icon}</span>
         <div className="grow"><div className="t">SEZON: {g.season.label.toUpperCase()}</div><div className="s">{g.cls.name} · liga {g.season.tier} · {g.season.sessions}/{g.season.goal} treningów · zostało {g.season.daysLeft} dni</div></div>
-        {I.next}
+        <i className="emblem" />
       </div>
 
       <ReadinessCard onOpen={() => setHealthOpen(true)} onLight={() => { setLight(true); toast('Słabszy dzień: same obowiązkowe ćwiczenia, o serię mniej'); }} />
@@ -126,22 +127,22 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
         <>
           <div className="pills mb8">
             {plan.days.map(d => <button key={d.id} className={'pill' + (curPlan?.id === plan.id && d.id === day.id ? ' on' : '')} onClick={() => setPick({ p: plan.id, d: d.id })}>{d.name}{d.id === suggested?.id ? ' ★' : ''}</button>)}
-            {home && home.days.map(d => <button key={'h' + d.id} className={'pill' + (curPlan?.id === home.id && d.id === day.id ? ' on' : '')} onClick={() => setPick({ p: home.id, d: d.id })}>🏠 {d.name}{d.id === homeNext?.id ? ' ★' : ''}</button>)}
-            {!home && <button className="pill" onClick={() => go('plans')}>+ 🏠 Plan domowy</button>}
+            {home && home.days.map(d => <button key={'h' + d.id} className={'pill' + (curPlan?.id === home.id && d.id === day.id ? ' on' : '')} onClick={() => setPick({ p: home.id, d: d.id })}>{I.home} {d.name}{d.id === homeNext?.id ? ' ★' : ''}</button>)}
+            {!home && <button className="pill" onClick={() => go('plans')}>+ {I.home} Plan domowy</button>}
           </div>
           {trainedToday && !thisDayDone && <div className="small mb8" style={{ color: 'var(--green)' }}>✓ Dziś zrobione: {doneTodayW.map(w => w.name).join(', ')}. Poniżej następny trening.</div>}
           <div className={'task big ' + (thisDayDone ? 'done' : '')} onClick={() => { if (!st.activeWorkoutId) { startWorkout(curPlan!.id, day, minutes, light); haptic('medium'); } }}>
-            <div className="bg g-orange" /><div className="art stk-art">{exs[0] && <Stickman ex={getExercise(exs[0].exerciseId, st)} size={120} thick />}</div><div className="shade" />
+            <div className="bg g-orange wo-bg" /><div className="art stk-art">{exs[0] && <Stickman ex={getExercise(exs[0].exerciseId, st)} size={106} solid />}</div><div className="shade" />
             <span className="tag or">{thisDayDone ? 'ZROBIONE ✓' : trainedToday ? 'NASTĘPNY ▶' : 'START ▶'}</span>
             <div className="body">
-              <div className="mono tiny" style={{ color: '#ffd2b0' }}>{curPlan?.name}</div>
+              <div className="mono tiny" style={{ color: 'var(--or2)' }}>{curPlan?.name}</div>
               <h3>{day.name}</h3>
-              <div className="meta"><span>🏋️ {exs.length} ćwiczeń</span><span>⏱ ~{estimateMinutes(exs)} min</span><span>📈 {exs.filter(e => e.priority === 'req').length} obowiązkowe</span></div>
+              <div className="meta"><span>{I.barbell} {exs.length} ćwiczeń</span><span>{I.timer} ~{estimateMinutes(exs)} min</span><span>{I.rows} {exs.filter(e => e.priority === 'req').length} obowiązkowe</span></div>
             </div>
           </div>
           <div className="row mb8">
-            <button className="pill on" onClick={() => setTimeOpen(true)} aria-label="Czas treningu">⏱ Czas treningu: {light ? 60 : minutes} min ({hoursLabel(light ? 60 : minutes)}) ▾</button>
-            <button className={'pill' + (light ? ' on' : '')} onClick={() => setLight(!light)} title="Tylko obowiązkowe ćwiczenia, o serię mniej">😮‍💨 Słabszy dzień</button>
+            <button className="pill on" onClick={() => setTimeOpen(true)} aria-label="Czas treningu">{I.timer} Czas treningu: {light ? 60 : minutes} min ({hoursLabel(light ? 60 : minutes)}) ▾</button>
+            <button className={'pill' + (light ? ' on' : '')} onClick={() => setLight(!light)} title="Tylko obowiązkowe ćwiczenia, o serię mniej">{I.moon} Słabszy dzień</button>
             <button className="pill" onClick={() => { if (!st.activeWorkoutId) startWorkout(undefined, undefined, minutes); }}>+ Wolny</button>
           </div>
           <div className="card tight">

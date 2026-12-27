@@ -136,6 +136,13 @@ export function Stepper({ value, onChange, placeholder, step, min = 0 }: { value
 // ---------- ikony ----------
 const svg = (d: ReactNode) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
 export const I = {
+  bolt: svg(<path d="M13 2L5 13.5h6L10 22l9-12h-6.5z" />),
+  frost: svg(<path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.5 10.5l3-1.5-.5-3.5M20.5 13.5l-3 1.5.5 3.5M20.5 10.5l-3-1.5.5-3.5M3.5 13.5l3 1.5-.5 3.5" />),
+  barbell: svg(<path d="M8 12h8M5 7v10M8 5.5v13M16 5.5v13M19 7v10M2 10.5v3M22 10.5v3" />),
+  calOk: svg(<><rect x="3" y="5" width="18" height="16" rx="2.5" /><path d="M8 3v4M16 3v4M8.5 14l2.5 2.5 4.5-5" /></>),
+  moon: svg(<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />),
+  rise: svg(<path d="M3 17l6-6 4 4 8-8M15 7h6v6" />),
+  rows: svg(<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />),
   tools: svg(<><rect x="3" y="3" width="7.5" height="7.5" rx="2" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" /></>),
   home: svg(<><path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" /></>),
   plan: svg(<><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></>),

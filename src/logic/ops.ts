@@ -1,3 +1,4 @@
+import { mergeEvents } from './events';
 import type { AppState, IdeaId, ExerciseLog, PlanDay, PlanExercise, SetEntry, Workout } from '../types';
 import { getExercise, getPlan, getState, migrateLegacy, replaceState, freshState, todayStr, uid, update, STORAGE_KEY } from '../store';
 import { getIdea, ideaDay, type Idea } from '../data/ideas';
@@ -127,6 +128,7 @@ export function importText(text: string): { ok: boolean; msg: string } {
     if (cur.experts) merged.experts = { ...cur.experts, ...merged.experts, saved: [...(merged.experts?.saved || []), ...cur.experts.saved.filter(t => !tipIds.has(t.id))], no: merged.experts?.no || cur.experts.no };
     // Odblokowane motywy nie giną przy wczytaniu starszej kopii.
     if (cur.game.themes || merged.game.themes) merged.game = { ...merged.game, themes: Array.from(new Set([...(merged.game.themes || []), ...(cur.game.themes || [])])) };
+    merged.game = { ...merged.game, ...mergeEvents(merged.game, cur.game) };
     if (cur.settings.geminiKey) merged.settings.geminiKey = cur.settings.geminiKey;
     merged.onboarded = true;
     migrateCreatine(merged);

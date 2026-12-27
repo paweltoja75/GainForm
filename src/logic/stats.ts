@@ -16,6 +16,7 @@ export interface Stats {
   tool: Record<ToolKind, number>; journalDays: number; calmRun: number;
   proteinDays: number; meals: number; fullMealDays: number; weighIns: number; creatineDays: number;
   questDays: number; extras: number; extra: Record<string, number>;
+  events: Record<string, string>; // święta, w które otwarto aplikację
   bigDays: number; muscleUps: number; autumn: number;
   gold: number; diamond: number; legend: number; // ile odznak ma co najmniej ten poziom (dolicza computeGame)
 }
@@ -54,7 +55,7 @@ export function lifeStats(st: AppState, base: Base): Stats {
     waterDays: 0, liters: 0, waterRun: 0, sleepNights: 0, sleepRun: 0, steps: 0, steps10: 0, stepsBest: 0,
     tool: { meditate: 0, breath: 0, focus: 0, stretch: 0 }, journalDays: 0, calmRun: 0,
     proteinDays: 0, meals: 0, fullMealDays: 0, weighIns: new Set(st.body.map(x => x.date)).size, creatineDays: 0, questDays: 0, extras: 0, extra: {},
-    bigDays: 0, muscleUps: 0, autumn: 0, gold: 0, diamond: 0, legend: 0
+    events: st.game.events || {}, bigDays: 0, muscleUps: 0, autumn: 0, gold: 0, diamond: 0, legend: 0
   };
   const used = new Set<string>(), months = new Set<string>(), perDay = new Map<string, number>();
   const tonnage = new Map(facts.map(f => [f.workout.id, f.tonnage]));

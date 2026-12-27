@@ -143,6 +143,7 @@ export interface GameState {
   seenBadges: string[];
   badgeRank?: Record<string, number>; // poziomy odznak, o których użytkownik już wie
   themes?: string[];                  // odblokowane motywy, zostają na zawsze
+  events?: Record<string, string>;    // święta, w które otwarto aplikację: id → data pierwszego wejścia
 }
 
 export interface AppState {
