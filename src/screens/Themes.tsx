@@ -4,6 +4,7 @@ import { computeGame } from '../logic/game';
 import { RARITY, THEMES, applyTheme, ownedThemes, previewTheme, themeById, themePct, themeStage, type Theme } from '../logic/themes';
 import type { Stats } from '../logic/stats';
 import { eventLabel, nextEvent } from '../logic/events';
+import { feastById } from '../data/feasts';
 import { haptic } from '../native';
 import { I, Sheet, Toggle, toast } from '../ui/common';
 
@@ -87,7 +88,7 @@ function Gallery({ stats, own, onClose }: { stats: Stats; own: Set<string>; onCl
         <div className="sec-title">Twoje ({mine.length})</div>
         {grid(mine)}
         {!!todo.length && <><div className="sec-title">Do zdobycia, od najbliższego</div>{grid(todo)}</>}
-        {!!events.length && <><div className="sec-title">Święta i wydarzenia</div><p className="small muted" style={{ marginTop: 0 }}>Wystarczy otworzyć aplikację w tym dniu. Motyw zostaje na zawsze, a jak przegapisz, wróci za rok.</p>{grid(events)}</>}
+        {!!events.length && <><div className="sec-title">Święta i wydarzenia</div><p className="small muted" style={{ marginTop: 0 }}>Wystarczy otworzyć aplikację w tym dniu. Motyw zostaje na zawsze, a jak przegapisz, wróci za rok. Na ekranie Dziś czeka wtedy też wyzwanie.</p>{grid(events)}</>}
         {!!secret.length && <><div className="sec-title">Ukryte</div>{grid(secret)}</>}
         <div className="sec-title">Kolory za ligę sezonu</div>
         {grid(THEMES.filter(t => !t.full && t.id !== 'classic'))}
@@ -97,6 +98,7 @@ function Gallery({ stats, own, onClose }: { stats: Stats; own: Set<string>; onCl
         <div className="mt8"><Rarity t={sel} /></div>
         <p style={{ fontWeight: 800, marginBottom: 4 }}>{hid ? sel.hint : sel.how}{sel.event && !have && `: ${eventLabel(sel.id)}`}</p>
         <p className="small muted" style={{ marginTop: 0 }}>{hid ? 'Co to jest, zobaczysz po odblokowaniu.' : sel.why}</p>
+        {sel.event && feastById(sel.id) && <p className="small" style={{ marginTop: 0 }}>{feastById(sel.id)!.icon} Wyzwanie: <b>{feastById(sel.id)!.title}</b></p>}
         {sel.stages && <Stages t={sel} stats={stats} />}
         {!have && !sel.event && <><div className="bdg-bar big"><i style={{ width: themePct(sel, stats) * 100 + '%' }} /></div><div className="small mt8">{progress(sel)}</div></>}
         {!have && !hid && <button className="btn block mt12" onClick={() => { setTrying(sel); setSel(null); previewTheme(sel.id, saved, () => setTrying(null)); }}>👀 Przymierz na 12 sekund</button>}

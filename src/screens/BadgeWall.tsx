@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { BADGE_CATS, TIERS, TIER_COLOR, badgeNum, badgePct, tierName, type BadgeCat, type BadgeState } from '../data/badges';
 import { BadgeLine, Pips, Shield } from '../ui/Badge';
 import { Sheet } from '../ui/common';
+import { FeastList } from './Feasts';
 
 /** Odznaki w Lidze: trzy najbliższe awansu, a niżej jeden dział naraz. */
 export default function BadgeWall({ badges }: { badges: BadgeState[] }) {
@@ -29,6 +30,7 @@ export default function BadgeWall({ badges }: { badges: BadgeState[] }) {
           </button>
         ))}
       </div>
+      {cat === 'swieta' && <FeastList />}
       {open && <Sheet onClose={() => setOpen(null)}>
         <div className="center">
           <Shield tier={open.tier} icon={secret(open) ? '❔' : open.badge.icon} size={118} />

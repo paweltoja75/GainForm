@@ -17,6 +17,7 @@ export interface Stats {
   proteinDays: number; meals: number; fullMealDays: number; weighIns: number; creatineDays: number;
   questDays: number; extras: number; extra: Record<string, number>;
   events: Record<string, string>; // święta, w które otwarto aplikację
+  feasts: number; donuts: number; nnn: number; // zaliczone wyzwania świąteczne, pączki z tłustych czwartków, wygrane No Nut November
   bigDays: number; muscleUps: number; autumn: number;
   gold: number; diamond: number; legend: number; // ile odznak ma co najmniej ten poziom (dolicza computeGame)
 }
@@ -55,7 +56,7 @@ export function lifeStats(st: AppState, base: Base): Stats {
     waterDays: 0, liters: 0, waterRun: 0, sleepNights: 0, sleepRun: 0, steps: 0, steps10: 0, stepsBest: 0,
     tool: { meditate: 0, breath: 0, focus: 0, stretch: 0 }, journalDays: 0, calmRun: 0,
     proteinDays: 0, meals: 0, fullMealDays: 0, weighIns: new Set(st.body.map(x => x.date)).size, creatineDays: 0, questDays: 0, extras: 0, extra: {},
-    events: st.game.events || {}, bigDays: 0, muscleUps: 0, autumn: 0, gold: 0, diamond: 0, legend: 0
+    events: st.game.events || {}, feasts: 0, donuts: 0, nnn: 0, bigDays: 0, muscleUps: 0, autumn: 0, gold: 0, diamond: 0, legend: 0
   };
   const used = new Set<string>(), months = new Set<string>(), perDay = new Map<string, number>();
   const tonnage = new Map(facts.map(f => [f.workout.id, f.tonnage]));
@@ -102,6 +103,13 @@ export function lifeStats(st: AppState, base: Base): Stats {
   s.doubleDays = Array.from(perDay.values()).filter(n => n > 1).length;
   const days = Array.from(perDay.keys()).sort();
   days.forEach((d, i) => { if (i && (parseDate(d).getTime() - parseDate(days[i - 1]).getTime()) / 864e5 > 10.5) s.comebacks++; });
+
+  // wyzwania na święta
+  Object.entries(st.game.feasts || {}).forEach(([k, f]) => {
+    if (f.done) s.feasts++;
+    if (k.startsWith('paczek-')) s.donuts += f.n;
+    if (k.startsWith('nnn-') && f.done) s.nnn++;
+  });
 
   // narzędzia i dziennik
   const calm = new Set<string>();
