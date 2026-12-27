@@ -1,5 +1,16 @@
 [
   {
+    "version": "3.32.0",
+    "date": "2026-12-27",
+    "title": "Polskie święta i wyzwania ze znajomym",
+    "changes": [
+      "12 nowych świąt z motywem i wyzwaniem: Dzień Babci i Dziadka, Dzień Pizzy, śmigus-dyngus, Noc Kupały, Dzień Ojca, Dzień Psa, Dzień Przyjaźni, Święto Wojska Polskiego, Dzień Chłopaka, Dzień Kawy, andrzejki i barbórka.",
+      "Andrzejki: przelej wosk przez klucz i odkryj swoją wróżbę treningową.",
+      "Mityczny motyw „Wola ze stali” dla tych, którzy wygrają No Nut November.",
+      "Wyzwania ze znajomym: wyślij wyzwanie z jego karty, a znajomy odeśle swój wynik. Gdy zaliczycie je oboje, rośnie nowa odznaka Duet."
+    ]
+  },
+  {
     "version": "3.31.0",
     "date": "2026-12-27",
     "title": "Wyzwania na święta",

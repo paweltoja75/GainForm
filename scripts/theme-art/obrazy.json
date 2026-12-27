@@ -1079,5 +1079,213 @@
   "id": "wulkan",
   "seed": 1,
   "prompt": "cracked black volcanic rock with glowing orange molten lava flowing between the stones, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "babcia",
+  "seed": 21,
+  "prompt": "warm rustic kitchen table with steaming apple pie, vintage teapot and candle light, old lace, cozy evening, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-babcia",
+  "seed": 7,
+  "prompt": "full frame macro texture background of golden baked pie crust with sugar crystals, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-babcia",
+  "seed": 3,
+  "prompt": "teapot, big 3d metal icon of a teapot mounted on a round dark steel hexagon coin, warm amber glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "pizza",
+  "seed": 21,
+  "prompt": "pizza with melting mozzarella and pepperoni in a wood fired oven, flames and embers, macro food photography, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-pizza",
+  "seed": 7,
+  "prompt": "full frame macro texture background of melted cheese pizza with pepperoni and basil, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-pizza",
+  "seed": 3,
+  "prompt": "pizza slice, big 3d metal icon of a pizza slice mounted on a round dark steel hexagon coin, orange red glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "smigus",
+  "seed": 21,
+  "prompt": "massive turquoise blue water splash exploding towards the camera, thousands of droplets frozen in the air, bright sunlight shining through the water, deep blue background, dramatic cinematic lighting, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-smigus",
+  "seed": 7,
+  "prompt": "full frame macro texture background of splashing clear blue water with droplets, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-smigus",
+  "seed": 3,
+  "prompt": "water splash, big 3d metal icon of a water splash mounted on a round dark steel hexagon coin, bright blue glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "kupala",
+  "seed": 21,
+  "prompt": "large bonfire at night by a misty lake, wreath of wildflowers with candles floating on water, summer solstice, forest, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-kupala",
+  "seed": 7,
+  "prompt": "full frame macro texture background of orange bonfire flames and sparks, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-kupala",
+  "seed": 3,
+  "prompt": "flower wreath with a flame, big 3d metal icon of a flower wreath with a flame mounted on a round dark steel hexagon coin, orange green glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "ojciec",
+  "seed": 21,
+  "prompt": "vintage workshop with steel tools, wrench and leather gloves on dark wooden bench, warm lamp light, smoke, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-ojciec",
+  "seed": 7,
+  "prompt": "full frame macro texture background of polished steel wrenches and brown leather, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-ojciec",
+  "seed": 3,
+  "prompt": "crossed wrench and hammer, big 3d metal icon of a crossed wrench and hammer mounted on a round dark steel hexagon coin, warm copper glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "pies",
+  "seed": 21,
+  "prompt": "close-up portrait of a german shepherd dog in golden backlight, forest at dusk, alert eyes, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-pies",
+  "seed": 7,
+  "prompt": "full frame macro texture background of golden brown dog fur, close-up, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-pies",
+  "seed": 3,
+  "prompt": "dog head, big 3d metal icon of a dog head mounted on a round dark steel hexagon coin, golden amber glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "przyjazn",
+  "seed": 21,
+  "prompt": "two muscular hands gripping each other in a powerful handshake, chalk dust in the air, gym, backlight, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-przyjazn",
+  "seed": 7,
+  "prompt": "full frame macro texture background of orange and teal chalk powder explosion, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-przyjazn",
+  "seed": 3,
+  "prompt": "handshake, big 3d metal icon of a handshake mounted on a round dark steel hexagon coin, orange teal glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "wojsko",
+  "seed": 21,
+  "prompt": "three modern grey fighter jets flying in formation above dark storm clouds, long white and red smoke trails behind them, sun rays, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-wojsko",
+  "seed": 7,
+  "prompt": "full frame macro texture background of green military camouflage metal with scratches, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-wojsko",
+  "seed": 3,
+  "prompt": "fighter jet, big 3d metal icon of a fighter jet mounted on a round dark steel hexagon coin, olive green glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "chlopak",
+  "seed": 21,
+  "prompt": "worn boxing gloves hanging in a dark gym, blue neon light, sweat and dust in the air, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-chlopak",
+  "seed": 7,
+  "prompt": "full frame macro texture background of scratched blue painted steel with neon light, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-chlopak",
+  "seed": 3,
+  "prompt": "boxing glove, big 3d metal icon of a boxing glove mounted on a round dark steel hexagon coin, electric blue glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "kawa",
+  "seed": 21,
+  "prompt": "espresso pouring into a black cup, coffee beans, rising steam, macro, warm backlight, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-kawa",
+  "seed": 7,
+  "prompt": "full frame macro texture background of roasted coffee beans with golden crema, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-kawa",
+  "seed": 3,
+  "prompt": "coffee cup, big 3d metal icon of a coffee cup mounted on a round dark steel hexagon coin, warm caramel glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "andrzejki",
+  "seed": 21,
+  "prompt": "molten golden candle wax pouring through an old iron key into dark water, candles, mystic smoke, purple light, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-andrzejki",
+  "seed": 7,
+  "prompt": "full frame macro texture background of dripping molten golden wax with purple glow, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-andrzejki",
+  "seed": 3,
+  "prompt": "old ornate key, big 3d metal icon of a old ornate key mounted on a round dark steel hexagon coin, purple gold glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "barborka",
+  "seed": 21,
+  "prompt": "coal mine tunnel with a miner lamp shining, pickaxe, black coal walls glittering, dust in the light beam, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-barborka",
+  "seed": 7,
+  "prompt": "full frame macro texture background of shiny black coal with golden glitter, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-barborka",
+  "seed": 3,
+  "prompt": "crossed pickaxes, big 3d metal icon of a crossed pickaxes mounted on a round dark steel hexagon coin, golden yellow glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "nnn",
+  "seed": 21,
+  "prompt": "single walnut locked in heavy steel chains with a padlock, cold steel surface, blue rim light, smoke, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-nnn",
+  "seed": 7,
+  "prompt": "full frame macro texture background of brushed cold blue steel chain links, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-nnn",
+  "seed": 3,
+  "prompt": "padlock, big 3d metal icon of a padlock mounted on a round dark steel hexagon coin, icy blue glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
  }
 ]

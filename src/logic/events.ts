@@ -19,9 +19,9 @@ type Span = (y: number) => [string, string];
 const day = (m: number, d: number, to = d): Span => y => [ymd(y, m, d), ymd(y, m, to)];
 const EVENTS: Record<string, Span> = {
   nowyrok: day(1, 1), krolowie: day(1, 6), walentynki: day(2, 14), paczek: y => { const d = shift(easter(y), -52); return [d, d]; },
-  kobiety: day(3, 8), mezczyzn: day(3, 10), patryk: day(3, 17), wiosna: day(3, 21), prima: day(4, 1), wielkanoc: y => [easter(y), shift(easter(y), 1)],
-  maj3: day(5, 3), matki: day(5, 26), dziecko: day(6, 1), lato: day(6, 21, 24), halloween: day(10, 31), listopad11: day(11, 11),
-  dziekczynienie: y => { const d = thanksgiving(y); return [d, d]; }, mikolajki: day(12, 6), swieta: day(12, 24, 30), sylwester: day(12, 31)
+  pizza: day(2, 9), babcia: day(1, 21, 22), kobiety: day(3, 8), mezczyzn: day(3, 10), patryk: day(3, 17), wiosna: day(3, 21), prima: day(4, 1), wielkanoc: y => [easter(y), shift(easter(y), 1)],
+  smigus: y => { const d = shift(easter(y), 1); return [d, d]; }, maj3: day(5, 3), matki: day(5, 26), dziecko: day(6, 1), kupala: day(6, 21, 22), lato: day(6, 21, 24), ojciec: day(6, 23), pies: day(7, 1), przyjazn: day(7, 30), wojsko: day(8, 15), chlopak: day(9, 30), kawa: day(10, 1), halloween: day(10, 31), listopad11: day(11, 11),
+  dziekczynienie: y => { const d = thanksgiving(y); return [d, d]; }, andrzejki: day(11, 29, 30), barborka: day(12, 4), mikolajki: day(12, 6), swieta: day(12, 24, 30), sylwester: day(12, 31)
 };
 
 export const eventsOn = (d: string) => Object.keys(EVENTS).filter(id => { const [a, b] = EVENTS[id](+d.slice(0, 4)); return d >= a && d <= b; });
@@ -50,5 +50,5 @@ export function noteVisit() {
 export function mergeEvents(a: AppState['game'], b: AppState['game']): Partial<AppState['game']> {
   const feasts = { ...b.feasts, ...a.feasts };
   Object.entries(b.feasts || {}).forEach(([k, x]) => { const y = a.feasts?.[k]; if (y && !y.done && (x.done || x.n > y.n)) feasts[k] = x; });
-  return { ...(a.events || b.events ? { events: { ...b.events, ...a.events } } : {}), ...(a.feasts || b.feasts ? { feasts } : {}) };
+  return { ...(a.events || b.events ? { events: { ...b.events, ...a.events } } : {}), ...(a.feasts || b.feasts ? { feasts } : {}), ...(a.mates || b.mates ? { mates: { ...b.mates, ...a.mates } } : {}) };
 }

@@ -6,7 +6,7 @@ export interface Feast {
   goal: number; unit?: string;    // bez jednostki wystarczy jedno dotknięcie
   done: string;                   // komunikat po zaliczeniu
   kcal?: number;                  // orientacyjnie, na sztukę
-  look?: string;                  // motyw, z którego karta bierze zdjęcie, gdy święto nie ma własnego
+  omens?: string[];               // wróżby: po zaliczeniu odkrywa się jedna, co roku inna
 }
 
 export const FEASTS: Feast[] = [
@@ -30,6 +30,19 @@ export const FEASTS: Feast[] = [
   { id: 'mikolajki', icon: '🎁', name: 'Mikołajki', title: 'Zostań Mikołajem', text: 'Podrzuć komuś mały prezent. Baton białkowy też się liczy.', goal: 1, done: 'Ho, ho, ho! Dobra robota.' },
   { id: 'swieta', icon: '🥟', name: 'Boże Narodzenie', title: '12 potraw na masę', text: 'Spróbuj przez święta 12 potraw, od barszczu po makowiec. Świąteczna masa się liczy.', goal: 12, unit: 'potraw', done: 'Dwanaście z dwunastu. Masa świąteczna zrobiona.' },
   { id: 'sylwester', icon: '🎆', name: 'Sylwester', title: 'Ostatnia seria roku', text: 'Zrób dziś ostatnią serię roku, choćby 20 pompek przed wyjściem. A potem zaszalej!', goal: 1, done: 'Rok domknięty ostatnią serią. Baw się dobrze!' },
-  { id: 'nnn', icon: '🥜', name: 'No Nut November', title: 'No Nut November', text: 'Cały listopad bez. Dołącz do 7 listopada, jeśli trzymasz się od pierwszego dnia. Gramy fair: jak polegniesz, przyznaj się.', goal: 1, look: 'mroz', done: '30 dni. Wola ze stali.' }
+  { id: 'babcia', icon: '🥧', name: 'Dzień Babci i Dziadka', title: 'Dokładka u babci', text: 'Odwiedź babcię lub dziadka albo zadzwoń. Dokładki się nie odmawia. Nie masz już do kogo? Powspominaj chwilę.', goal: 1, done: 'Babcia dumna, masa zrobiona.' },
+  { id: 'pizza', icon: '🍕', name: 'Dzień Pizzy', title: 'Pizza na masę', text: 'Zjedz 4 kawałki pizzy. Dziś węglowodany mają święto.', goal: 4, unit: 'kawałki', kcal: 270, done: 'Glikogen uzupełniony. Jutro przysiady.' },
+  { id: 'smigus', icon: '💦', name: 'Śmigus-dyngus', title: 'Bitwa na wodę', text: 'Oblej 3 osoby (te, które się na to zgodzą), a potem dopij swój cel wody.', goal: 3, unit: 'osoby', done: 'Wszyscy mokrzy. Tradycji stało się zadość.' },
+  { id: 'kupala', icon: '🔥', name: 'Noc Kupały', title: 'Trening pod chmurką', text: 'Najkrótsza noc w roku. Zrób trening, bieg albo długi spacer na dworze, najlepiej przy zachodzie słońca.', goal: 1, done: 'Kwiat paproci znaleziony. Był w Tobie.' },
+  { id: 'ojciec', icon: '🔧', name: 'Dzień Ojca', title: 'Czas dla taty', text: 'Zadzwoń do taty, pomóż mu w czymś albo wspomnij go przez chwilę. Jesteś tatą? Zrób coś z dziećmi.', goal: 1, done: 'Najsilniejszy facet w mieście ma dziś dobry dzień.' },
+  { id: 'pies', icon: '🐕', name: 'Dzień Psa', title: 'Spacer z psem', text: 'Idź na co najmniej 45 minut z psem, swoim albo znajomego. Bez psa też się liczy, ale kłaniasz się każdemu po drodze.', goal: 1, done: 'Kto jest dobrym sportowcem? No kto?' },
+  { id: 'przyjazn', icon: '🤝', name: 'Dzień Przyjaźni', title: 'Trening we dwoje', text: 'Potrenuj dziś ze znajomym albo wyślij mu to wyzwanie i zróbcie po 50 powtórzeń czegokolwiek.', goal: 1, done: 'Razem ciężary są lżejsze. No, prawie.' },
+  { id: 'wojsko', icon: '🎖️', name: 'Święto Wojska Polskiego', title: 'Pompki na rozkaz', text: 'Baczność! 3 serie po 15 pompek, z pełnym zakresem. Mogą być na kolanach.', goal: 3, unit: 'serie', done: 'Spocznij. Rozkaz wykonany.' },
+  { id: 'chlopak', icon: '🥊', name: 'Dzień Chłopaka', title: 'Pojedynek na pompki', text: 'Zrób jedną serię pompek na maksa i wyślij wynik kumplowi. Niech spróbuje go pobić. Dziewczyny też mogą rozdawać karty.', goal: 1, done: 'Rękawica rzucona.' },
+  { id: 'kawa', icon: '☕', name: 'Dzień Kawy', title: 'Naturalna przedtreningówka', text: 'Wypij dobrą kawę przed treningiem albo spacerem. Nie pijesz kawy? Herbata przejdzie.', goal: 1, done: 'Kofeina weszła. Sztanga się boi.' },
+  { id: 'andrzejki', icon: '🔮', name: 'Andrzejki', title: 'Wróżba treningowa', text: 'Pomyśl o swoim celu, przelej wosk przez klucz i sprawdź, co wyszło.', goal: 1, done: 'Wosk przemówił.',
+    omens: ['Wyszła sztanga. Czeka Cię rekord, którego się nie spodziewasz.', 'Wyszła góra. Powoli, ale wejdziesz na sam szczyt.', 'Wyszły skrzydła. Podciąganie zacznie iść lżej.', 'Wyszedł niedźwiedź. Zadbaj o sen, a siła sama przyjdzie.', 'Wyszła błyskawica. Krótkie, mocne treningi będą Twoją bronią.', 'Wyszły dwie postacie. Ktoś dołączy do Twoich treningów.', 'Wyszedł żółw. Technika przed ciężarem, a wygrasz wyścig.', 'Wyszła korona. W tym roku ktoś zapyta Cię o radę na siłowni.', 'Wyszła kropla. Pij wodę, wosk się nie myli.', 'Wyszedł znak zapytania. Zrób ćwiczenie, którego jeszcze nie znasz.'] },
+  { id: 'barborka', icon: '⛏️', name: 'Barbórka', title: 'Szychta na ciężko', text: 'Zrób 4 ciężkie serie ciągnięcia: martwy ciąg, wiosłowanie albo podciąganie. Szczęść Boże!', goal: 4, unit: 'serie', done: 'Szychta skończona. Czas na zasłużony obiad.' },
+  { id: 'nnn', icon: '🥜', name: 'No Nut November', title: 'No Nut November', text: 'Cały listopad bez. Dołącz do 7 listopada, jeśli trzymasz się od pierwszego dnia. Gramy fair: jak polegniesz, przyznaj się.', goal: 1, done: '30 dni. Wola ze stali.' }
 ];
 export const feastById = (id: string) => FEASTS.find(f => f.id === id);
