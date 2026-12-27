@@ -620,7 +620,8 @@ pushdown_under|Chwyć drążek górnego wyciągu wnętrzem dłoni do góry. Wypr
 pushdown_one|Chwyć uchwyt górnego wyciągu jedną ręką. Wyprostuj ją w dół, łokieć przy tułowiu, i wolno wróć.
 pushdown_cross|Chwyć linki górnych wyciągów na krzyż. Wyprostuj ręce w dół i na boki, łokcie nieruchomo, i wolno wróć.
 kickback_cable|Pochyl się przodem do wyciągu, ramię wzdłuż tułowia. Wyprostuj łokieć w tył i wolno wróć.
-overhead_ext_one|Trzymaj hantel nad głową w jednej ręce. Opuść go za głowę, zginając łokieć, i wyprostuj.
+overhead_ext_one|Stań prosto, napnij brzuch, hantel w jednej ręce nad głową. Opuść go za głowę, zginając tylko łokieć, i wyprostuj rękę. Potem druga ręka.
+overhead_ext_one_seated|Usiądź prosto, najlepiej z oparciem, hantel w jednej ręce nad głową. Opuść go za głowę, zginając tylko łokieć, i wyprostuj rękę. Potem druga ręka.
 overhead_ext_band|Przydepnij gumę za sobą, końce za głową. Wyprostuj ręce w górę, łokcie nieruchomo, i wolno wróć.
 skullcrusher_incline|Leżąc na skośnej ławce, trzymaj ciężar nad sobą. Ugnij łokcie, opuszczając go za głowę, i wyprostuj.
 skullcrusher_cable|Leżąc na ławce tyłem do dolnego wyciągu, ugnij łokcie, opuszczając drążek do czoła, i wyprostuj ręce.

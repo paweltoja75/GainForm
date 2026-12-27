@@ -790,7 +790,8 @@ export const EXERCISES: Exercise[] = [
     ['pushdown_one', 'Prostowanie jednorącz na wyciągu', 'triceps', 'wyciag', 'weight', [], 1, { aka: 'single arm pushdown' }],
     ['pushdown_cross', 'Prostowanie ramion na krzyż na bramie', 'triceps', 'wyciag', 'weight', [], 1, { aka: 'cross cable triceps extension' }],
     ['kickback_cable', 'Kickback na wyciągu', 'triceps', 'wyciag', 'weight', [], 1, { aka: 'cable kickback triceps' }],
-    ['overhead_ext_one', 'Wyciskanie francuskie hantlem jednorącz', 'triceps', 'hantle', 'weight', [], 1, { aka: 'single arm overhead extension' }],
+    ['overhead_ext_one', 'Wyciskanie francuskie hantlem jednorącz stojąc', 'triceps', 'hantle', 'weight', [], 1, { aka: 'single arm overhead extension standing francuz jedną ręką zza głowy hantel' }],
+    ['overhead_ext_one_seated', 'Wyciskanie francuskie hantlem jednorącz siedząc', 'triceps', 'hantle', 'weight', [], 1, { aka: 'seated single arm overhead extension francuz jedną ręką zza głowy hantel' }],
     ['overhead_ext_band', 'Prostowanie ramion z gumą nad głową', 'triceps', 'gumy', 'bodyweight', [], 1, { aka: 'band overhead extension' }],
     ['skullcrusher_incline', 'Wyciskanie francuskie na skosie', 'triceps', 'sztanga', 'weight', [], 2, { aka: 'incline skull crusher' }],
     ['skullcrusher_cable', 'Wyciskanie francuskie leżąc na wyciągu', 'triceps', 'wyciag', 'weight', [], 1, { aka: 'cable skull crusher' }],
@@ -1105,4 +1106,16 @@ export function searchScore(e: Exercise, query: string): number {
   if (tight.length > 3 && name.replace(/ /g, '').includes(tight)) return 3;
   if (parts.every(p => all.includes(p)) || (tight.length > 3 && all.replace(/ /g, '').includes(tight))) return 2;
   return 0;
+}
+
+/**
+ * Zapas, gdy nic nie pasuje dokładnie: wystarczy większość słów, a końcówki mogą się różnić („hantlami” = „hantlem”).
+ * Zwraca część pasujących słów (0,6–1) albo 0.
+ */
+export function nearScore(e: Exercise, query: string): number {
+  const parts = words(query).split(' ').filter(p => p.length > 2);
+  if (!parts.length) return 0;
+  const { all } = searchText(e);
+  const share = parts.filter(p => all.includes(p.slice(0, Math.max(4, p.length - 3)))).length / parts.length;
+  return share >= 0.6 ? share : 0;
 }
