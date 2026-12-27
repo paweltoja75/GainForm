@@ -24,6 +24,7 @@ import { IdeaRow, IdeasSheet } from './Ideas';
 import { HealthScreen, ReadinessCard } from './Health';
 import Ranks from './Ranks';
 import RankBadge from '../ui/RankBadge';
+import { FeastCards } from './Feasts';
 
 const QUEST_ART: Record<string, [string, string]> = {
   water: ['woda', 'g-blue'], protein: ['bialko', 'g-red'], sleep: ['sen', 'g-purple'], steps: ['kroki', 'g-green'], stretch: ['mobilnosc', 'g-teal'], creatine: ['suplement', 'g-gold']
@@ -118,6 +119,8 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
         <span style={{ fontSize: 22 }}>⬇️</span>
         <div className="grow"><div className="t">NOWA WERSJA GAINFORM</div><div className="s">Wersja {upd!.version || 'nowa'} (build {upd!.build}) jest gotowa. Dotknij, aby pobrać i zainstalować na obecną wersję. Dane zostają. Co nowego: Profil → Co nowego.</div></div>
       </div>}
+
+      <FeastCards />
 
       <div className="arc season" onClick={() => go('badges')}>
         <span style={{ fontSize: 22 }}>{g.cls.icon}</span>

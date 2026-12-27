@@ -6,10 +6,10 @@ import type { Muscle } from './exercises';
 export const TIERS = ['Brąz', 'Srebro', 'Złoto', 'Platyna', 'Ametyst', 'Diament', 'Legenda'];
 export const TIER_COLOR = ['#d08a55', '#c9ced6', '#f2c14b', '#7fe0cf', '#b277ff', '#74c7ff', '#ff5a3c'];
 
-export type BadgeCat = 'trening' | 'sila' | 'miesnie' | 'cialo' | 'seria' | 'nawyki' | 'woda' | 'glowa' | 'dieta' | 'charakter' | 'ukryte';
+export type BadgeCat = 'trening' | 'sila' | 'miesnie' | 'cialo' | 'seria' | 'nawyki' | 'woda' | 'glowa' | 'dieta' | 'charakter' | 'swieta' | 'ukryte';
 export const BADGE_CATS: [BadgeCat, string][] = [
   ['trening', '🏋️ Trening'], ['sila', '🏆 Siła'], ['miesnie', '💪 Mięśnie'], ['cialo', '🤸 Masa ciała i cardio'], ['seria', '🔥 Regularność'], ['charakter', '🌧️ Charakter'],
-  ['woda', '💧 Woda, sen, kroki'], ['glowa', '🧘 Głowa'], ['dieta', '🥩 Dieta'], ['nawyki', '✅ Nawyki'], ['ukryte', '❔ Ukryte']
+  ['woda', '💧 Woda, sen, kroki'], ['glowa', '🧘 Głowa'], ['dieta', '🥩 Dieta'], ['nawyki', '✅ Nawyki'], ['swieta', '🎉 Święta'], ['ukryte', '❔ Ukryte']
 ];
 
 export interface Badge {
@@ -118,6 +118,10 @@ export const BADGES: Badge[] = [
   b('nawyki', 'bed', '🛏️', 'Przed jedenastą', 'dni w łóżku przed 23:00', 'razy', [1, 7, 21, 50, 100, 200, 365], s => s.extra.bed || 0),
   b('nawyki', 'recovery', '🧖', 'Regeneracja', 'sauna, mobilność i rozciąganie z gumą', 'razy', [1, 5, 15, 40, 80, 150, 300], s => (s.extra.sauna || 0) + (s.extra.mobility || 0) + (s.extra.stretch_band || 0)),
   b('nawyki', 'good', '🕊️', 'Dobre serce', 'wdzięczność, rozmowa z bliską osobą, chwila ciszy', 'razy', [1, 7, 21, 50, 100, 200, 365], s => (s.extra.gratitude || 0) + (s.extra.talk || 0) + (s.extra.pray || 0)),
+  // święta: wyzwania z src/data/feasts.ts
+  b('swieta', 'feasts', '🎉', 'Dusza towarzystwa', 'zaliczone wyzwania na święta', 'wyzwań', [1, 3, 6, 10, 15, 30, 50], s => s.feasts),
+  b('swieta', 'donuts', '🍩', 'Pączek mocy', 'pączki zjedzone w tłuste czwartki', 'pączków', [1, 3, 6, 10, 15, 25, 40], s => s.donuts),
+  b('swieta', 'nnn', '🥜', 'Wola ze stali', 'wygrane No Nut November', 'razy', [1, 2, 3, 4, 5, 6, 7], s => s.nnn),
   // ukryte
   b('ukryte', 'early', '🌅', 'Ranny ptaszek', 'treningi zaczęte przed 7:00', 'treningów', [1, 5, 15, 30, 60, 120, 250], s => s.early),
   b('ukryte', 'night', '🦉', 'Nocny marek', 'treningi zaczęte po 22:00', 'treningów', [1, 5, 15, 30, 60, 120, 250], s => s.night),

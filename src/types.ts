@@ -136,6 +136,9 @@ export interface Settings {
   lastBackupAt?: number;
 }
 
+/** Wyzwanie na święto: ile zrobione, kiedy zaliczone, ukryte na ten rok, dzień porażki (tylko No Nut November). */
+export interface FeastLog { n: number; done?: string; off?: boolean; lost?: string }
+
 export interface GameState {
   freezes: number;
   freezeUsedWeeks: string[];
@@ -144,6 +147,7 @@ export interface GameState {
   badgeRank?: Record<string, number>; // poziomy odznak, o których użytkownik już wie
   themes?: string[];                  // odblokowane motywy, zostają na zawsze
   events?: Record<string, string>;    // święta, w które otwarto aplikację: id → data pierwszego wejścia
+  feasts?: Record<string, FeastLog>;  // wyzwania na święta: „paczek-2027” → postęp
 }
 
 export interface AppState {

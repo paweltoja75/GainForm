@@ -32,7 +32,10 @@ export function nextEvent(id: string, today = todayStr()): { from: string; to: s
 }
 /** „14 lutego (za 49 dni)” */
 export function eventLabel(id: string, today = todayStr()): string {
-  const { from, to, days } = nextEvent(id, today), f = (d: string, o: Intl.DateTimeFormatOptions) => parseDate(d).toLocaleDateString('pl-PL', o);
+  return spanLabel(nextEvent(id, today));
+}
+export function spanLabel({ from, to, days }: { from: string; to: string; days: number }): string {
+  const f = (d: string, o: Intl.DateTimeFormatOptions) => parseDate(d).toLocaleDateString('pl-PL', o);
   const full: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' };
   const when = from === to ? f(from, full) : from.slice(5, 7) === to.slice(5, 7) ? `${+from.slice(8)}–${f(to, full)}` : `${f(from, full)} – ${f(to, full)}`;
   return `${when} (${days === 0 ? 'dziś' : days === 1 ? 'jutro' : `za ${days} dni`})`;
@@ -43,5 +46,9 @@ export function noteVisit() {
   const st = getState(), today = todayStr(), fresh = st.onboarded ? eventsOn(today).filter(id => !st.game.events?.[id]) : [];
   if (fresh.length) update(s => { const e = (s.game.events ||= {}); fresh.forEach(id => { e[id] = today; }); });
 }
-/** Łączy zapisane wejścia z dwóch kopii danych. */
-export const mergeEvents = (a: AppState['game'], b: AppState['game']) => a.events || b.events ? { events: { ...b.events, ...a.events } } : {};
+/** Łączy zapisane wejścia i wyzwania z dwóch kopii danych. Przy tym samym wyzwaniu wygrywa dalszy postęp. */
+export function mergeEvents(a: AppState['game'], b: AppState['game']): Partial<AppState['game']> {
+  const feasts = { ...b.feasts, ...a.feasts };
+  Object.entries(b.feasts || {}).forEach(([k, x]) => { const y = a.feasts?.[k]; if (y && !y.done && (x.done || x.n > y.n)) feasts[k] = x; });
+  return { ...(a.events || b.events ? { events: { ...b.events, ...a.events } } : {}), ...(a.feasts || b.feasts ? { feasts } : {}) };
+}
