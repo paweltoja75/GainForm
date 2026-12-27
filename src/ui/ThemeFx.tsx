@@ -13,6 +13,8 @@ export function ThemeFx() {
     o.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); read();
     return () => o.disconnect();
   }, []);
+  // Przelewanie się materiału w cyfrze poziomu (src/themes.css) działa wtedy, gdy ruch w tle.
+  useEffect(() => { const d = document.documentElement.dataset; if (!still) d.live = '1'; return () => { delete d.live; }; }, [still]);
   const fx = themeById(id).fx;
   const bits = useMemo(() => Array.from({ length: COUNT }, (_, i) => {
     const r = (a: number, b: number) => a + Math.random() * (b - a), d = fx === 'rain' || fx === 'storm' ? r(1.1, 2.2) : r(9, 20);

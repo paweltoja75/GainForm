@@ -1,5 +1,19 @@
 [
   {
+    "version": "3.28.0",
+    "date": "2026-12-27",
+    "title": "Realistyczne motywy, święta i nowy wygląd ekranu Dziś",
+    "changes": [
+      "Wszystkie motywy mają nowe, realistyczne zdjęcia w tle zamiast rysunków: woda, dżungla, góry, lawa, kosmos i reszta.",
+      "Każdy motyw ma jeden zestaw kolorów: logo, napisy, tło, karty i karta treningu pasują do siebie. Drobne napisy zostają czytelne.",
+      "Napisy z materiału motywu: cyfra poziomu, imię, nazwa treningu i tytuły są z lawy, krwi, złota, lodu, neonu czy kapiącej farby, w lepiej dobranych czcionkach. Cyfra poziomu powoli się przelewa (wyłączysz to razem z ruchem w tle).",
+      "Ekran Dziś w nowym układzie: zdjęcie widać przez szklane karty, statystyki mają ikony, sezon ma metalową odznakę motywu, a trening pełną sylwetkę ćwiczenia.",
+      "20 motywów na święta i wydarzenia. Wystarczy otworzyć aplikację w danym dniu: Boże Narodzenie (24–30 grudnia), Sylwester, Nowy Rok, Trzej Królowie, Walentynki, tłusty czwartek, Dzień Kobiet i Mężczyzn, 3 maja, 11 listopada i inne. Motyw zostaje na zawsze.",
+      "9 nowych światów do zdobycia: Cyborg, Ulica, Cień, Kryształ, Nocny las, Pustynia, Srebrny księżyc, Bestia i Salon gier.",
+      "W galerii motywów widać, kiedy wypada najbliższe święto."
+    ]
+  },
+  {
     "version": "3.27.0",
     "date": "2026-12-27",
     "title": "20 kolejnych motywów, ewolucja i ruch w tle",
