@@ -1,5 +1,17 @@
 [
   {
+    "version": "3.31.0",
+    "date": "2026-12-27",
+    "title": "Wyzwania na święta",
+    "changes": [
+      "W święto na ekranie Dziś pojawia się wyzwanie ze zdjęciem i kolorami jego motywu: 3 pączki na masę w tłusty czwartek, toast w Nowy Rok, ostatnia seria roku w Sylwestra. Razem 20 świąt.",
+      "Teraz trwa świąteczne: 12 potraw do 30 grudnia.",
+      "No Nut November: wyzwanie na cały listopad. Dołączasz na początku miesiąca, wynik potwierdzasz na końcu.",
+      "Nowy dział odznak „Święta”: Dusza towarzystwa, Pączek mocy i Wola ze stali. Pod nimi jest kalendarz wszystkich wyzwań.",
+      "Wyzwanie, które Ci nie pasuje, ukryjesz jednym dotknięciem."
+    ]
+  },
+  {
     "version": "3.30.0",
     "date": "2026-12-27",
     "title": "Francuskie jednorącz i lepsze szukanie",

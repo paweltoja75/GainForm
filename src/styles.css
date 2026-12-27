@@ -430,3 +430,13 @@ button.chip.or { color: var(--or2); }
 .idea-week span { display: block; font-size: 10px; line-height: 1.2; color: var(--muted); margin-top: 3px; }
 .idea-notes { margin: 8px 0; padding-left: 18px; }
 .idea-notes li { margin-bottom: 4px; }
+
+/* wyzwanie na święto (src/screens/Feasts.tsx): zdjęcie i kolory motywu święta, niezależnie od motywu aplikacji */
+.feast { position: relative; display: flex; align-items: flex-end; gap: 10px; min-height: 124px; margin: 10px 0; padding: 12px 14px; border-radius: 16px; overflow: hidden; border: 1px solid var(--or-line); color: var(--text); cursor: pointer; background: linear-gradient(0deg, var(--hero-veil) 12%, transparent 85%), linear-gradient(90deg, var(--hero-veil), transparent 90%), var(--art) center 38% / cover no-repeat, var(--bg); box-shadow: 0 0 18px var(--glow); }
+.feast h3 { margin: 3px 0 2px; font-family: var(--display); font-size: 21px; line-height: 1.15; color: var(--or2); text-shadow: 0 1px 5px var(--bg), 0 0 2px var(--bg); }
+.feast-tag { font-size: 11px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; text-shadow: 0 1px 4px var(--bg); }
+.feast-s { font-size: 12px; font-weight: 700; text-shadow: 0 1px 4px var(--bg); }
+.feast-add { flex-shrink: 0; min-width: 52px; height: 48px; border: 0; border-radius: 14px; font-weight: 900; font-size: 18px; color: var(--on-or); background: linear-gradient(180deg, var(--or2), var(--or)); }
+.feast-bar { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--or); }
+.feast-pic { height: 170px; margin-top: 8px; border-radius: 14px; border: 1px solid var(--or-line); background: var(--art) center 40% / cover no-repeat, var(--bg); }
+.li .feast-ico { background: linear-gradient(var(--veil), var(--veil)), var(--art) center / cover no-repeat; }
