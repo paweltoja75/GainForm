@@ -196,7 +196,8 @@ export function computeGame(st: AppState, now = new Date()): GameSummary {
   const byMonth: Record<string, number> = {};
   facts.forEach(f => { const m = f.workout.date.slice(0, 7); byMonth[m] = (byMonth[m] || 0) + workoutXp(f); });
   const stats = lifeStats(st, { facts, best, bw, bestStreak: streak.best, perfectWeeks, level, missions: mis.done, bestSeason: Math.max(0, ...Object.values(byMonth)) });
-  const badges = BADGES.map(b => badgeState(b, stats));
+  const badges = BADGES.map(b => badgeState(b, stats)), atTier = (n: number) => badges.filter(b => b.tier >= n).length;
+  stats.gold = atTier(3); stats.diamond = atTier(6); stats.legend = atTier(7);
   // sezon = bieżący miesiąc
   const month = todayStr(now).slice(0, 7);
   const monthFacts = facts.filter(f => f.workout.date.startsWith(month));

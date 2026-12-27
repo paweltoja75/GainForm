@@ -17,7 +17,9 @@ import Badges from './screens/Badges';
 import Profile from './screens/Profile';
 import Tools from './screens/Tools';
 import Unlocks from './screens/Unlocks';
-import { applyTheme } from './logic/themes';
+import { applyTheme, themeById, themeStage } from './logic/themes';
+import { computeGame } from './logic/game';
+import { ThemeFx } from './ui/ThemeFx';
 import { refreshUpdate } from './logic/update';
 import { loadFeed } from './logic/experts';
 import { PullRefresh } from './ui/PullRefresh';
@@ -121,7 +123,9 @@ export default function App() {
   const water = useStore(waterKey);
   useEffect(() => { syncWater(); }, [water]);
   const theme = useStore(s => s.settings.theme);
-  useEffect(() => { applyTheme(theme); }, [theme]);
+  // Etap liczy się tylko dla motywu, który ewoluuje.
+  const stage = useStore(s => { const t = themeById(s.settings.theme); return t.stages ? themeStage(t, computeGame(s).stats) : 0; });
+  useEffect(() => { applyTheme(theme, stage); }, [theme, stage]);
   const [tab, setTab] = useState<Tab>('today');
   const [summary, setSummary] = useState<Workout | null>(null);
 
@@ -154,6 +158,7 @@ export default function App() {
 
   return (
     <>
+      {!activeId && <ThemeFx />}
       <PullRefresh onRefresh={() => refreshAll(tab)} off={!!activeId || !!summary}>
         {tab === 'today' && <Today go={setTab} />}
         {tab === 'plans' && <Plans />}

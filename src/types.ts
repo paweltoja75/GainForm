@@ -114,6 +114,7 @@ export interface Settings {
   journeyStart?: string; // początek drogi 66 dni
   pledgeMonth?: string;  // miesiąc, w którym złożono przysięgę sezonu
   theme?: string;        // motyw aplikacji // rozmiar napisów w medytacji  // wybrany polski głos do medytacji  // własny darmowy klucz Gemini do analizy posiłków (nie trafia do kopii)
+  themeStill?: boolean;  // wyłączony ruch w tle motywu
   autoRest: boolean;
   vibrate: boolean;
   remindersOn: boolean;
