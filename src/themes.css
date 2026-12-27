@@ -79,7 +79,10 @@
 [data-look="full"] .task { border-color: var(--line2); box-shadow: var(--shadow); }
 [data-look="full"] .wo-bg { background: linear-gradient(105deg, transparent 45%, var(--g3) 130%), var(--art) center 34% / cover no-repeat; }
 [data-look="full"] .pill:not(.on), [data-look="full"] .chip { border-color: var(--line2); }
-[data-look="full"] .hero-emblem { display: none; }
+/* Logo GF bez czarnego tła, w odcieniu motywu (ten sam filtr co napis GainForm). Przygaszenie pod spodem oddziela je od zdjęcia. */
+[data-look="full"] .hero-emblem { content: url('./assets/logo-gf.webp'); -webkit-mask-image: none; mask-image: none; border-radius: 0; filter: var(--wm) drop-shadow(0 2px 5px var(--bg)) drop-shadow(0 0 12px var(--glow)); }
+[data-look="full"] .hero::before { content: ""; position: absolute; right: -14px; top: -14px; width: 178px; height: 178px; background: radial-gradient(circle, var(--hero-veil) 30%, transparent 70%); }
+:is([data-theme="stal"], [data-theme="zloto"], [data-theme="lod"], [data-theme="ametyst"]) .hero-emblem { filter: var(--wm); }
 [data-look="full"] .hero-lv { margin-top: 6px; }
 [data-look="full"] .wordmark img { filter: var(--wm) drop-shadow(0 0 9px var(--glow)); }
 [data-look="full"] :is(.arc, .li, .set-row, .tool-tile, .plan-group > summary, .panel, .wo-info > div, .task, .wo-head, .opt) { border-radius: min(var(--r), 16px); }

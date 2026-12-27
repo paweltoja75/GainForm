@@ -1,5 +1,13 @@
 [
   {
+    "version": "3.29.0",
+    "date": "2026-12-27",
+    "title": "Logo GF w każdym motywie",
+    "changes": [
+      "Płomienne logo GF przy poziomie jest teraz we wszystkich motywach, w tym samym miejscu i w kolorach motywu."
+    ]
+  },
+  {
     "version": "3.28.0",
     "date": "2026-12-27",
     "title": "Realistyczne motywy, święta i nowy wygląd ekranu Dziś",
