@@ -1,6 +1,7 @@
 // Wyzwania na święta: które są dziś, co z nimi zrobiono. Zapis: game.feasts („id-rok”). Opisy: src/data/feasts.ts.
 import type { AppState, FeastLog } from '../types';
 import { parseDate, todayStr, update } from '../store';
+import type { FeastMate, FriendCard } from '../types';
 import { FEASTS, feastById, type Feast } from '../data/feasts';
 import { eventsOn, nextEvent } from './events';
 
@@ -40,6 +41,22 @@ export function addFeast(x: FeastNow, by: number): boolean {
   setFeast(x.key, l => { l.n = n; if (fin) l.done ||= todayStr(); else delete l.done; });
   return fin && !was;
 }
+
+/** Wróżba na dany rok: stała dla osoby, żeby nie dało się losować do skutku. */
+export function omen(x: FeastNow, name: string): string | undefined {
+  const l = x.feast.omens; if (!l) return;
+  let h = 7; for (const c of name + x.key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return l[h % l.length];
+}
+
+/** Wynik znajomego z jego kodu. Działa bez serwera: każdy wysyła swój kod, a aplikacja zapamiętuje ostatni. */
+export function noteMate(st: AppState, c: FriendCard) {
+  const f = c.feast;
+  if (!f || !/^[a-z0-9]+-\d{4}$/.test(f.key) || !feastById(f.key.slice(0, -5)) || !Number.isFinite(f.n)) return;
+  const all = ((st.game.mates ||= {})[f.key] ||= {}), old = all[c.id];
+  all[c.id] = { name: c.name.slice(0, 30), n: Math.max(0, Math.min(999, Math.round(f.n))), done: !!f.done || !!old?.done, lost: !!f.lost };
+}
+export const matesOf = (st: AppState, key: string): FeastMate[] => Object.values(st.game.mates?.[key] || {});
 
 /** Terminarz: najbliższe najpierw. Przy każdym liczba lat, w których wyzwanie zostało zaliczone. */
 export function feastCalendar(st: AppState, today = todayStr()) {
