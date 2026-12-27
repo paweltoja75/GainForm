@@ -1079,5 +1079,105 @@
   "id": "wulkan",
   "seed": 1,
   "prompt": "cracked black volcanic rock with glowing orange molten lava flowing between the stones, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "poligon",
+  "seed": 11,
+  "neg": ", people",
+  "prompt": "muddy military training ground at rainy dawn, obstacle course with barbed wire and camouflage net, wet mud, olive green tones, fog, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-poligon",
+  "seed": 7,
+  "prompt": "full frame macro texture background of worn olive green painted metal with scratches and mud, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-poligon",
+  "seed": 3,
+  "prompt": "crossed shovel and combat boots, big 3d metal icon of a crossed shovel and combat boots mounted on a round dark steel hexagon coin, olive steel glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "komandos",
+  "seed": 11,
+  "neg": ", gun",
+  "prompt": "special forces soldier in full black tactical gear with glowing green night vision goggles, close-up portrait, dark forest at night, smoke, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-komandos",
+  "seed": 7,
+  "prompt": "full frame macro texture background of dark carbon fiber with bright glowing green night vision light, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-komandos",
+  "seed": 3,
+  "prompt": "night vision goggles helmet, big 3d metal icon of a night vision goggles helmet mounted on a round dark steel hexagon coin, green steel glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "pancerny",
+  "seed": 11,
+  "neg": ", people",
+  "prompt": "modern main battle tank driving straight at the camera, dust cloud, sunset, huge steel armor, low angle, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-pancerny",
+  "seed": 7,
+  "prompt": "full frame macro texture background of scratched sand coloured tank armor steel with rust and orange reflections, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-pancerny",
+  "seed": 3,
+  "prompt": "battle tank, big 3d metal icon of a battle tank mounted on a round dark steel hexagon coin, orange steel glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "mysliwiec",
+  "seed": 11,
+  "prompt": "fighter jet flying up through dark storm clouds, orange afterburner flames, vapor trails, seen from behind, sunset, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-mysliwiec",
+  "seed": 7,
+  "prompt": "full frame macro texture background of polished aircraft aluminium panels with blue sky and orange flame reflections, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-mysliwiec",
+  "seed": 3,
+  "prompt": "fighter jet, big 3d metal icon of a fighter jet mounted on a round dark steel hexagon coin, steel and orange glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "general",
+  "seed": 11,
+  "neg": ", face",
+  "prompt": "close-up of a dark green general uniform jacket with golden shoulder epaulette and golden embroidery, dark wooden war room with maps, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-general",
+  "seed": 7,
+  "prompt": "full frame macro texture background of shiny golden embroidery threads on green cloth, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-general",
+  "seed": 3,
+  "prompt": "golden star with laurel wreath, big 3d metal icon of a golden star with laurel wreath mounted on a round dark steel hexagon coin, gold green glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
+ },
+ {
+  "id": "marszalek",
+  "seed": 11,
+  "prompt": "golden ornate ceremonial sabre lying on deep red velvet with a golden laurel wreath, dark palace hall, golden sparks, dramatic cinematic lighting, dark, high contrast, photorealistic, ultra detailed photography"
+ },
+ {
+  "id": "t-marszalek",
+  "seed": 7,
+  "prompt": "full frame macro texture background of polished gold ornament with deep red enamel, vivid, bright, evenly lit, filling the whole image, photorealistic, highly detailed"
+ },
+ {
+  "id": "e-marszalek",
+  "seed": 3,
+  "prompt": "two crossed golden batons with laurel wreath, big 3d metal icon of a two crossed golden batons with laurel wreath mounted on a round dark steel hexagon coin, gold red glowing light, beveled edges, front view, centered, close-up, black background, video game achievement icon, photorealistic 3d render, highly detailed",
+  "neg": ", ribbon, necklace, chain, hanging, empty"
  }
 ]

@@ -5,6 +5,7 @@ import { haptic } from '../native';
 import { useOnRefresh } from '../ui/PullRefresh';
 import { WeekDots, streakHint } from '../ui/StreakWeek';
 import { bests, decodeCard, encodeCard, myCard, strengthTable, LEVELS } from '../logic/ranking';
+import { rankFor } from '../data/ranks';
 import { fetchWorld, WORLD_LIFTS, type WorldRanking } from '../logic/world';
 import { fmt, fmtTon } from '../logic/training';
 import { Sheet, toast } from '../ui/common';
@@ -14,6 +15,7 @@ import type { FriendCard } from '../types';
 import { ExerciseHistory } from './Progress';
 import BadgeWall from './BadgeWall';
 import { ThemesRow } from './Themes';
+import RankBadge from '../ui/RankBadge';
 
 type Metric = 'weekXp' | 'xp' | 'weekSessions' | 'weekTonnage' | 'streak' | 'strength';
 const METRICS: [Metric, string][] = [['weekXp', 'XP tygodnia'], ['weekSessions', 'Treningi'], ['weekTonnage', 'Tonaż'], ['streak', 'Seria'], ['xp', 'XP łącznie'], ['strength', 'Siła']];
@@ -61,7 +63,8 @@ export default function Badges() {
         {table.map((r, i) => (
           <div key={r.card.id + i} className="li" style={r.isMe ? { borderColor: 'var(--or)' } : undefined} onClick={() => { if (!r.isMe) setVs(r.card); }}>
             <div className="ico display" style={{ background: i === 0 ? '#3b2a14' : 'var(--card2)', color: i === 0 ? '#e9b86f' : 'var(--muted)', fontSize: 16 }}>{i === 0 ? '👑' : i + 1}</div>
-            <div className="grow"><div className="t">{r.card.name}{r.isMe && <span className="badge-mini">Ty</span>}</div><div className="s">LV {r.card.level} · {r.card.cls} · {r.isMe ? 'teraz' : 'kod z ' + new Date(r.card.at).toLocaleDateString('pl-PL')}{r.stale ? ' · stary tydzień' : ''}</div></div>
+            <RankBadge rank={rankFor(r.card.level)} size={40} />
+            <div className="grow"><div className="t">{r.card.name}{r.isMe && <span className="badge-mini">Ty</span>}</div><div className="s">{rankFor(r.card.level).name} · LV {r.card.level} · {r.card.cls} · {r.isMe ? 'teraz' : 'kod z ' + new Date(r.card.at).toLocaleDateString('pl-PL')}{r.stale ? ' · stary tydzień' : ''}</div></div>
             <b className="display" style={{ fontSize: 18 }}>{show(r.card, metric, r.stale)}</b>
             {!r.isMe && <span className="muted">›</span>}
           </div>

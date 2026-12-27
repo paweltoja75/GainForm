@@ -18,6 +18,7 @@ export interface Stats {
   questDays: number; extras: number; extra: Record<string, number>;
   events: Record<string, string>; // święta, w które otwarto aplikację
   bigDays: number; muscleUps: number; autumn: number;
+  legDays: number; maxWeekTon: number; highReps: number; heaviest: number; club100: number; lowReps: number; maxPrs: number; ballast: number; tenure: number; fullWeeks: number; themes: number;
   gold: number; diamond: number; legend: number; // ile odznak ma co najmniej ten poziom (dolicza computeGame)
 }
 
@@ -28,6 +29,8 @@ const SLEEP_H = 7;
 const BIG = /^(squat|bench_bb|deadlift|ohp)$/;
 /** Pełny muscle-up: bez samej fazy opuszczania, przejścia, gumy i wyskoku. */
 const MUSCLE_UP = /^(?=.*muscle_up)(?!.*(negative|transition|band|jump))/;
+const LEGS = /^(czworoglowe|dwuglowe|posladki|lydki)$/;
+const monday = (date: string) => { const d = parseDate(date); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return todayStr(d); };
 const EXTRA_ID = new Map(EXTRAS.map(e => [e.title, e.id]));
 
 /** Najdłuższy ciąg kolejnych dni na liście dat RRRR-MM-DD. */
@@ -55,20 +58,30 @@ export function lifeStats(st: AppState, base: Base): Stats {
     waterDays: 0, liters: 0, waterRun: 0, sleepNights: 0, sleepRun: 0, steps: 0, steps10: 0, stepsBest: 0,
     tool: { meditate: 0, breath: 0, focus: 0, stretch: 0 }, journalDays: 0, calmRun: 0,
     proteinDays: 0, meals: 0, fullMealDays: 0, weighIns: new Set(st.body.map(x => x.date)).size, creatineDays: 0, questDays: 0, extras: 0, extra: {},
-    events: st.game.events || {}, bigDays: 0, muscleUps: 0, autumn: 0, gold: 0, diamond: 0, legend: 0
+    events: st.game.events || {}, bigDays: 0, muscleUps: 0, autumn: 0,
+    legDays: 0, maxWeekTon: 0, highReps: 0, heaviest: 0, club100: 0, lowReps: 0, maxPrs: Math.max(0, ...facts.map(f => f.prs.length)), ballast: 0, tenure: 0, fullWeeks: 0, themes: st.game.themes?.length || 0,
+    gold: 0, diamond: 0, legend: 0
   };
   const used = new Set<string>(), months = new Set<string>(), perDay = new Map<string, number>();
+  const weekTon = new Map<string, number>(), weekMuscles = new Map<string, Set<string>>();
   const tonnage = new Map(facts.map(f => [f.workout.id, f.tonnage]));
   const hour = (w: Workout) => w.legacy || !w.startedAt ? 12 : new Date(w.startedAt).getHours();
   finishedWorkouts(st).forEach(w => {
     const ton = tonnage.get(w.id) || 0, worked = new Set<string>();
-    let sets = 0, big = false;
+    let sets = 0, legs = 0, big = false;
     w.exercises.forEach(el => {
       const ex = getExercise(el.exerciseId, st), done = el.sets.filter(isCounted);
       if (!done.length) return;
       used.add(el.exerciseId); sets += done.length;
       s.muscle[ex.muscle] = (s.muscle[ex.muscle] || 0) + done.length;
       if (ex.muscle !== 'calosc') worked.add(ex.muscle);
+      if (LEGS.test(ex.muscle)) legs += done.length;
+      if (ex.kind === 'weighted_bw') s.ballast += done.filter(x => (x.w || 0) > 0).length;
+      if (ex.kind !== 'cardio' && ex.kind !== 'time') done.forEach(x => {
+        const kg = ex.kind === 'assisted' ? 0 : x.w || 0, n = x.reps || 0;
+        if (n >= 15) s.highReps++;
+        if (n && kg) { s.heaviest = Math.max(s.heaviest, kg); if (kg >= 100) s.club100++; if (n <= 5 && !isFailed(x)) s.lowReps++; }
+      });
       const reps = done.reduce((a, x) => a + (x.reps || 0), 0);
       if (ex.kind === 'cardio') s.cardioKm += done.reduce((a, x) => a + (x.km || 0), 0);
       else if (ex.kind === 'time') s.holdMin += done.reduce((a, x) => a + (x.sec || 0), 0) / 60;
@@ -84,6 +97,11 @@ export function lifeStats(st: AppState, base: Base): Stats {
     s.sets += sets; s.tonnage += ton; s.minutes += w.minutes || 0;
     if (sets >= HARD_SETS || ton >= HARD_KG) s.hard++;
     if (big) s.bigDays++;
+    if (legs >= 6) s.legDays++;
+    const wk = monday(w.date);
+    weekTon.set(wk, (weekTon.get(wk) || 0) + ton);
+    if (!weekMuscles.has(wk)) weekMuscles.set(wk, new Set());
+    worked.forEach(m => weekMuscles.get(wk)!.add(m));
     if (/-(09|10|11)-/.test(w.date)) s.autumn++;
     if (w.exercises.some(e => e.superset)) s.supersets++;
     (w.tags || []).forEach(t => { s.tags[t]++; });
@@ -100,7 +118,9 @@ export function lifeStats(st: AppState, base: Base): Stats {
   });
   s.exercises = used.size; s.months = months.size; s.prs = facts.reduce((a, f) => a + f.prs.length, 0);
   s.doubleDays = Array.from(perDay.values()).filter(n => n > 1).length;
+  s.maxWeekTon = Math.max(0, ...weekTon.values()); s.fullWeeks = Array.from(weekMuscles.values()).filter(m => m.size >= 8).length;
   const days = Array.from(perDay.keys()).sort();
+  if (days.length) s.tenure = Math.max(0, Math.round((parseDate(todayStr()).getTime() - parseDate(days[0]).getTime()) / 864e5));
   days.forEach((d, i) => { if (i && (parseDate(d).getTime() - parseDate(days[i - 1]).getTime()) / 864e5 > 10.5) s.comebacks++; });
 
   // narzędzia i dziennik

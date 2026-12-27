@@ -13,6 +13,7 @@ import { computeGame, workoutXp } from '../logic/game';
 import { I, MUSCLE_GRAD, Sheet, Stepper, toast } from '../ui/common';
 import { NEXT_TYPE, SetFields, SetHeader, TYPE_NAME, weightStep } from '../ui/SetFields';
 import { cancelNotifications, haptic, N_REST, notifyOngoing, notifyRestAt, playRestEnd } from '../native';
+import RankBadge from '../ui/RankBadge';
 import DayTags from '../ui/DayTags';
 import { BadgeLine } from '../ui/Badge';
 import Picker from './Picker';
@@ -356,7 +357,7 @@ export function Summary({ workout, onClose }: { workout: Workout; onClose: () =>
   const facts = g.facts.find(f => f.workout.id === workout.id);
   const xp = facts ? workoutXp(facts) : 0;
   const before = useMemo(() => computeGame({ ...st, workouts: st.workouts.filter(x => x.id !== workout.id) }), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const lvlUp = g.level > before.level;
+  const lvlUp = g.level > before.level, rankUp = g.rank.lvl > before.rank.lvl;
   const newBadges = g.badges.filter((b, i) => b.rank > before.badges[i].rank);
   const tags = st.workouts.find(w => w.id === workout.id)?.tags;
   // Te odznaki użytkownik właśnie zobaczył, więc okno „Odblokowano” ich nie powtórzy.
@@ -372,7 +373,12 @@ export function Summary({ workout, onClose }: { workout: Workout; onClose: () =>
           <div className="mono tiny or">TRENING ZALICZONY</div>
           <div className="display h2 mt8">{workout.name}</div>
           <div className="xp display">+{xp} XP</div>
-          {lvlUp && <div className="lvlup display">AWANS! POZIOM {g.level}</div>}
+          {rankUp ? <div className="rank-up">
+            <RankBadge rank={g.rank} size={120} />
+            <div className="lvlup display">AWANS! {g.rank.name.toUpperCase()}</div>
+            <div><b className="or">{g.rank.nick}</b> · LV {g.level}</div>
+            <div className="small muted">{g.rank.line}</div>
+          </div> : lvlUp && <div className="lvlup display">POZIOM {g.level}!</div>}
           <div className="stats4">
             <div onClick={() => setDur(true)} style={{ cursor: 'pointer' }}><b>{mins}</b><small>min ({hoursLabel(mins || 0)}) ✎</small></div><div><b>{sets}</b><small>serii</small></div>
             <div><b>{fmtTon(facts?.tonnage || 0)}</b><small>tonaż</small></div><div><b>{facts?.prs.length || 0}</b><small>rekordy</small></div>
