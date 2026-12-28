@@ -3,6 +3,7 @@ import { fmtMin, hoursLabel } from '../ui/Dial';
 import { DurationSheet, HrBlock } from './Workout';
 import { Insights } from './Insights';
 import EditWorkout from './EditWorkout';
+import Physique, { BodyMap } from './Physique';
 import { useMemo, useState } from 'react';
 import Stickman, { ExThumb } from '../ui/Stickman';
 import { useStore, getExercise, finishedWorkouts, update, todayStr, parseDate } from '../store';
@@ -33,6 +34,7 @@ export default function Progress() {
   const [weight, setWeight] = useState<number | undefined>(undefined);
   const [muscle, setMuscle] = useState<Muscle | null>(null);
   const [prsOpen, setPrsOpen] = useState(false);
+  const [body, setBody] = useState(false);
   const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
 
@@ -120,6 +122,7 @@ export default function Progress() {
 
       <div className="sec-title">Partie mięśniowe w tym tygodniu</div>
       <div className="card">
+        <BodyMap onOpen={() => setBody(true)} paused={body} />
         <div className="tiny muted mb8">Serie robocze na partię (cel 10–20 na tydzień) i regeneracja. Dotknij partii, żeby zobaczyć ćwiczenia i kiedy ją trenowałeś.</div>
         {muscles.map(m => { const v = Math.round(vol[m] || 0); const r = rec[m]; const c = r >= 85 ? 'var(--green)' : r >= 55 ? '#e0b000' : 'var(--red)'; return <div key={m} className="row small tap-row" style={{ padding: '5px 0' }} onClick={() => setMuscle(m)}><span style={{ width: 96 }}>{MUSCLE_LABEL[m]}</span><div className="grow" style={{ height: 8, background: 'var(--track)', borderRadius: 4, overflow: 'hidden' }}><div style={{ width: Math.min(100, v / 20 * 100) + '%', height: '100%', background: v >= 10 ? 'var(--green)' : 'var(--or)' }} /></div><b style={{ width: 24, textAlign: 'right' }}>{v}</b><span style={{ width: 42, textAlign: 'right', color: c, fontWeight: 800 }}>{r}%</span></div>; })}
         <div className="tiny muted mt8">Liczba = serie w tym tygodniu · % = regeneracja (zielony: gotowa do treningu).</div>
@@ -176,6 +179,7 @@ export default function Progress() {
       {edit && <EditWorkout workout={edit} title={edit.name + ' · ' + short(edit.date)} onClose={saved => { setOpen(saved || edit); setEdit(null); }} />}
       {dur && <DurationSheet id={dur} value={st.workouts.find(x => x.id === dur)?.minutes || 60} onClose={() => setDur(null)} />}
       {hist && <ExerciseHistory id={hist} onClose={() => setHist(null)} />}
+      {body && <Physique initial="rest" onClose={() => setBody(false)} onMuscle={setMuscle} />}
       {muscle && <MuscleSheet m={muscle} sets={Math.round(vol[muscle] || 0)} rec={rec[muscle]} onClose={() => setMuscle(null)} onEx={id => { setMuscle(null); setHist(id); }} />}
       {prsOpen && <Sheet onClose={() => setPrsOpen(false)} title={'🏆 Rekordy (' + g.prs + ')'}>
         {g.facts.slice().reverse().flatMap(f => f.prs.map(p => ({ f, p }))).map(({ f, p }, i) => { const x = getExercise(p.exerciseId); return <div key={i} className="li" onClick={() => { setPrsOpen(false); setHist(p.exerciseId); }}><ExThumb ex={x} /><div className="grow"><div className="t">{x.name}</div><div className="s">{short(f.workout.date)} · {recordLabel(x, p.from)} → <b className="or">{recordLabel(x, p.to)}</b></div></div></div>; })}
