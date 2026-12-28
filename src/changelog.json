@@ -1,6 +1,6 @@
 [
   {
-    "version": "3.36.0",
+    "version": "3.37.0",
     "date": "2026-12-28",
     "title": "7 ścieżek rang, tytuły i gwiazdki",
     "changes": [
@@ -9,6 +9,18 @@
       "Tytuły: każda odznaka na poziomie złota daje tytuł, np. „Łowca rekordów”. Wybrany widać na Dziś i w lidze.",
       "Po 60 poziomie droga się nie kończy: co 3 poziomy dostajesz kolejną gwiazdkę przy randze.",
       "W lidze widać ścieżkę, rangę i tytuł znajomego, gdy ma tę samą wersję."
+    ]
+  },
+  {
+    "version": "3.36.0",
+    "date": "2026-12-28",
+    "title": "Twoja postać: ludzik, któremu rosną mięśnie",
+    "changes": [
+      "W Profilu stoi teraz Twoja postać 3D. Oddycha, przenosi ciężar z nogi na nogę i sama pokazuje pozy: biceps, plecy, szerokość, klatka, brzuch. Kolor bierze z Twojego motywu.",
+      "Każda seria buduje mięsień, który ćwiczysz. Klatka, plecy, nogi i 9 innych partii rosną osobno i mają własne poziomy do 50, a cała sylwetka przechodzi od „Suchara” do „Bestii”.",
+      "Dotknij postaci, żeby zobaczyć ją z bliska. Obracasz ją palcem, zmieniasz pozy i porównujesz: Start, Teraz, Maks.",
+      "Widok „Regeneracja” maluje mięśnie: czerwone odpoczywają, żółte się regenerują, zielone są gotowe. Podpowiada też, co dziś ćwiczyć i za ile godzin partia będzie gotowa. Widok „Ten tydzień” pokazuje, gdzie brakuje serii.",
+      "Ta sama mapa mięśni jest w Progresie przy partiach mięśniowych, a po treningu widać, które mięśnie wskoczyły na wyższy poziom."
     ]
   },
   {

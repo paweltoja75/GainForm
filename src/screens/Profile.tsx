@@ -20,6 +20,7 @@ import { syncHealth } from '../App';
 import { useOnRefresh } from '../ui/PullRefresh';
 import { I, Logo, NumInput, Sheet, Stepper, Toggle, toast } from '../ui/common';
 import { PlatesSheet } from './Workout';
+import Physique, { BodyCard } from './Physique';
 
 export default function Profile() {
   const st = useStore(s => s);
@@ -27,6 +28,7 @@ export default function Profile() {
   const [sheet, setSheet] = useState<null | 'profile' | 'quests' | 'aikey' | 'paste' | '1rm' | 'plates' | 'kcal' | 'reset' | 'live'>(null);
   const [healthFull, setHealthFull] = useState(false);
   const [guide, setGuide] = useState(false);
+  const [body, setBody] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const setS = <K extends keyof typeof s>(k: K, v: (typeof s)[K]) => update(x => { x.settings[k] = v; });
   const t = dailyTargets(p, s);
@@ -45,6 +47,8 @@ export default function Profile() {
   return (
     <>
       <div className="topbar"><h1 className="h2 display">Profil</h1></div>
+      <BodyCard onOpen={() => setBody(true)} paused={body} />
+      {body && <Physique onClose={() => setBody(false)} />}
       <div className="card" onClick={() => setSheet('profile')}>
         <div className="between"><div><div className="display h3">{p.name || 'Zawodnik'}</div><div className="small muted">{p.sex === 'k' ? 'Kobieta' : 'Mężczyzna'}{p.age ? ' · ' + p.age + ' lat' : ''}{p.weight ? ' · ' + fmt(p.weight) + ' kg' : ''}{p.height ? ' · ' + p.height + ' cm' : ''}</div></div><span className="chip">{I.edit} Edytuj</span></div>
         <div className="small mt8">Cel: <b>{{ sila: 'Siła', masa: 'Masa', redukcja: 'Redukcja', forma: 'Forma' }[p.goal]}</b> · {p.daysPerWeek}× w tygodniu · {p.minutes} min · {{ poczatkujacy: 'początkujący', sredni: 'średni', zaawansowany: 'zaawansowany' }[p.experience]}</div>

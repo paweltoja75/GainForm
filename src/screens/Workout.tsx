@@ -10,6 +10,7 @@ import { howTo } from '../data/exerciseHow';
 import { link, partnerOf, supersetsAllowed, supersetStep, unlink } from '../logic/superset';
 import { getIdea, ideaDay } from '../data/ideas';
 import { computeGame, workoutXp } from '../logic/game';
+import { partLevelUps } from '../logic/physique';
 import { I, MUSCLE_GRAD, Sheet, Stepper, toast } from '../ui/common';
 import { NEXT_TYPE, SetFields, SetHeader, TYPE_NAME, weightStep } from '../ui/SetFields';
 import { cancelNotifications, haptic, N_REST, notifyOngoing, notifyRestAt, playRestEnd } from '../native';
@@ -359,6 +360,7 @@ export function Summary({ workout, onClose }: { workout: Workout; onClose: () =>
   const xp = facts ? workoutXp(facts) : 0;
   const before = useMemo(() => computeGame({ ...st, workouts: st.workouts.filter(x => x.id !== workout.id) }), []); // eslint-disable-line react-hooks/exhaustive-deps
   const lvlUp = g.level > before.level, rankUp = g.rank.lvl > before.rank.lvl || (g.rank.over || 0) > (before.rank.over || 0);
+  const parts = useMemo(() => partLevelUps(st, workout.id), []); // eslint-disable-line react-hooks/exhaustive-deps
   const newBadges = g.badges.filter((b, i) => b.rank > before.badges[i].rank);
   const tags = st.workouts.find(w => w.id === workout.id)?.tags;
   // Te odznaki użytkownik właśnie zobaczył, więc okno „Odblokowano” ich nie powtórzy.
@@ -393,6 +395,10 @@ export function Summary({ workout, onClose }: { workout: Workout; onClose: () =>
         {facts && facts.prs.length > 0 && <>
           <div className="sec-title">🏆 Nowe rekordy</div>
           {facts.prs.map(p => { const x = getExercise(p.exerciseId); return <div key={p.to.id} className="li"><div className="grow"><div className="t">{x.name}</div><div className="s">{recordLabel(x, p.from)} → <b className="or">{recordLabel(x, p.to)}</b></div></div></div>; })}
+        </>}
+        {parts.length > 0 && <>
+          <div className="sec-title">💪 Mięśnie urosły</div>
+          <div className="card tight row wrap">{parts.map(p => <span key={p.part} className="chip">{MUSCLE_LABEL[p.part]} <b className="or">LV {p.from} → {p.to}</b></span>)}</div>
         </>}
         {newBadges.length > 0 && <>
           <div className="sec-title">Odznaki: nowy poziom</div>
