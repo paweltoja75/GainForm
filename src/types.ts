@@ -167,6 +167,8 @@ export interface AppState {
   game: GameState;
   activeWorkoutId?: string;
   friends: Friend[];
+  live?: LiveKey & { on: boolean; sent?: string }; // sent = ostatnio wysłana karta; przy on: false znaczy „jeszcze do usunięcia z serwera”
+  liveAuth?: string; // token anonimowego logowania do ligi na żywo
   meals: Meal[];
   tools?: ToolSession[];
   extras?: { id: string; date: string; at: number; title: string; icon: string; cat: string }[]; // dodatkowe zadania odhaczone jako zrobione
@@ -196,15 +198,18 @@ export interface WorkoutHr { avg?: number; max?: number; kcal?: number; watchMin
 /** Posiłek dodany ze zdjęcia, głosu albo tekstu (wartości szacuje AI, można poprawić). */
 export interface Meal { id: string; date: string; at: number; name: string; kcal: number; protein: number; fat: number; carbs: number; source: 'photo' | 'voice' | 'text' | 'manual'; slot?: MealSlot; items?: { name: string; grams?: number; kcal: number }[] }
 
-/** Wyniki znajomego wczytane z kodu (liga bez serwera). */
+/** Wyniki znajomego z kodu albo z ligi na żywo. */
 export interface FriendCard {
   v: 1; id: string; name: string; at: number; week: string;
   level: number; xp: number; weekXp: number; weekSessions: number; weekTonnage: number;
   streak: number; sessions: number; prs: number; tonnage: number; cls: string;
   best: Record<string, number>; strength?: number;
   feast?: { key: string; n: number; done?: boolean; lost?: boolean }; // tylko w kodzie wysłanym z karty wyzwania
+  live?: LiveKey; // tylko w kodzie, gdy nadawca ma włączoną ligę na żywo
 }
-export interface Friend { card: FriendCard; importedAt: number }
+export interface Friend { card: FriendCard; importedAt: number; live?: LiveKey }
+/** Liga na żywo: dokument na serwerze i klucz, którym zaszyfrowano kartę (32 bajty, base64). */
+export interface LiveKey { doc: string; key: string }
 
 export type ToolKind = 'meditate' | 'breath' | 'focus' | 'stretch';
 

@@ -91,12 +91,27 @@ const unb64 = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s), c
 
 export function encodeCard(c: FriendCard): string { return 'GAINFORM-LIGA:' + b64(JSON.stringify(c)); }
 
+/** Karta przychodzi z zewnątrz, więc liczby muszą być liczbami, a nazwy krótkim tekstem. */
+export function validCard(x: unknown): FriendCard | null {
+  const c = x as FriendCard | null;
+  if (!c || c.v !== 1 || typeof c.id !== 'string' || typeof c.name !== 'string' || typeof c.xp !== 'number') return null;
+  const n = (v: unknown) => typeof v === 'number' && Number.isFinite(v) ? v : 0;
+  const best: Record<string, number> = {};
+  Object.entries(c.best || {}).slice(0, 20).forEach(([k, v]) => { best[k] = n(v); });
+  const k = c.live;
+  return {
+    v: 1, id: c.id.slice(0, 40), name: c.name.slice(0, 30), at: Math.min(n(c.at), Date.now()), week: String(c.week ?? ''), cls: String(c.cls ?? '').slice(0, 30),
+    level: n(c.level), xp: n(c.xp), weekXp: n(c.weekXp), weekSessions: n(c.weekSessions), weekTonnage: n(c.weekTonnage),
+    streak: n(c.streak), sessions: n(c.sessions), prs: n(c.prs), tonnage: n(c.tonnage), best, strength: n(c.strength),
+    ...(c.feast && typeof c.feast.key === 'string' ? { feast: c.feast } : {}),
+    ...(k && /^[0-9a-f]{32}$/.test(k.doc) && /^[A-Za-z0-9+/]{43}=$/.test(k.key) ? { live: { doc: k.doc, key: k.key } } : {})
+  };
+}
+
 export function decodeCard(text: string): FriendCard | null {
   const m = text.match(/(?:GAINFORM|SETBOOK)-LIGA:([A-Za-z0-9+/=]+)/);
   if (!m) return null;
   try {
-    const c = JSON.parse(unb64(m[1])) as FriendCard;
-    if (c.v !== 1 || typeof c.name !== 'string' || typeof c.xp !== 'number') return null;
-    return c;
+    return validCard(JSON.parse(unb64(m[1])));
   } catch { return null; }
 }

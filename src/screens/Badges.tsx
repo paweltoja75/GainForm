@@ -4,11 +4,12 @@ import { computeGame, dni, workoutXp } from '../logic/game';
 import { haptic } from '../native';
 import { useOnRefresh } from '../ui/PullRefresh';
 import { WeekDots, streakHint } from '../ui/StreakWeek';
-import { bests, decodeCard, encodeCard, myCard, strengthTable, LEVELS } from '../logic/ranking';
+import { bests, decodeCard, myCard, strengthTable, LEVELS } from '../logic/ranking';
 import { rankFor } from '../data/ranks';
 import { fetchWorld, WORLD_LIFTS, type WorldRanking } from '../logic/world';
 import { fmt, fmtTon } from '../logic/training';
-import { Sheet, toast } from '../ui/common';
+import { liveReady, pullLive, setLive, shareCode } from '../logic/live';
+import { Sheet, Toggle, toast } from '../ui/common';
 import { copyText, isNative } from '../native';
 import { Share } from '@capacitor/share';
 import type { FriendCard } from '../types';
@@ -31,12 +32,21 @@ export default function Badges() {
   const [hist, setHist] = useState<string | null>(null);
   const [vs, setVs] = useState<FriendCard | null>(null);
 
-  const table = [{ card: me, isMe: true }, ...st.friends.map(f => ({ card: f.card, isMe: false }))]
+  // Otwarta liga pyta serwer co 10 s, więc trening znajomego widać prawie od razu.
+  const watching = liveReady() && st.friends.some(f => f.live);
+  useEffect(() => {
+    if (!watching) return;
+    pullLive();
+    const t = setInterval(() => { if (!document.hidden) pullLive(); }, 10000);
+    return () => clearInterval(t);
+  }, [watching]);
+
+  const table = [{ card: me, isMe: true, live: false }, ...st.friends.map(f => ({ card: f.card, isMe: false, live: liveReady() && !!f.live }))]
     .map(r => ({ ...r, stale: r.card.week !== me.week && ['weekXp', 'weekSessions', 'weekTonnage'].includes(metric) }))
     .sort((a, b) => val(b.card, metric, b.stale) - val(a.card, metric, a.stale));
 
   const share = async () => {
-    const text = `Dołącz do mojej ligi w GainForm 💪 Wklej ten kod w zakładce Liga:\n${encodeCard(me)}`;
+    const text = `Dołącz do mojej ligi w GainForm 💪 Wklej ten kod w zakładce Liga:\n${shareCode(st)}`;
     if (isNative()) { try { await Share.share({ text, dialogTitle: 'Wyślij kod znajomemu' }); return; } catch { /* anulowano */ } }
     await copyText(text); toast('Skopiowano kod. Wyślij go znajomemu.');
   };
@@ -65,12 +75,13 @@ export default function Badges() {
           <div key={r.card.id + i} className="li" style={r.isMe ? { borderColor: 'var(--or)' } : undefined} onClick={() => { if (!r.isMe) setVs(r.card); }}>
             <div className="ico display" style={{ background: i === 0 ? '#3b2a14' : 'var(--card2)', color: i === 0 ? '#e9b86f' : 'var(--muted)', fontSize: 16 }}>{i === 0 ? '👑' : i + 1}</div>
             <RankBadge rank={rankFor(r.card.level)} size={40} />
-            <div className="grow"><div className="t">{r.card.name}{r.isMe && <span className="badge-mini">Ty</span>}</div><div className="s">{rankFor(r.card.level).name} · LV {r.card.level} · {r.card.cls} · {r.isMe ? 'teraz' : 'kod z ' + new Date(r.card.at).toLocaleDateString('pl-PL')}{r.stale ? ' · stary tydzień' : ''}</div></div>
+            <div className="grow"><div className="t">{r.card.name}{r.isMe && <span className="badge-mini">Ty</span>}</div><div className="s">{rankFor(r.card.level).name} · LV {r.card.level} · {r.card.cls} · {r.isMe ? 'teraz' : (r.live ? 'na żywo · ' + when(r.card.at) : 'kod z ' + new Date(r.card.at).toLocaleDateString('pl-PL'))}{r.stale ? ' · stary tydzień' : ''}</div></div>
             <b className="display" style={{ fontSize: 18 }}>{show(r.card, metric, r.stale)}</b>
             {!r.isMe && <span className="muted">›</span>}
           </div>
         ))}
-        {st.friends.length === 0 && <p className="small muted">Wyślij swój kod kumplowi, a on Tobie swój. Po wklejeniu kodu zobaczycie się w tabeli. Wyślijcie nowe kody, żeby odświeżyć wyniki.</p>}
+        {st.friends.length === 0 && <p className="small muted">Wyślij swój kod kumplowi, a on Tobie swój. Po wklejeniu kodu zobaczycie się w tabeli. {liveReady() ? 'Z włączoną ligą na żywo wyniki odświeżają się potem same.' : 'Wyślijcie nowe kody, żeby odświeżyć wyniki.'}</p>}
+        {liveReady() && <div className="set-row"><div className="t">📡 Liga na żywo<div className="s">{st.live?.on ? 'Znajomi z Twoim kodem widzą Twój wynik po każdym treningu. Wyłączenie usuwa go z serwera i unieważnia kod.' : 'Twój wynik odświeża się u znajomych sam. Trafia na serwer zaszyfrowany, odczyta go tylko ktoś z Twoim kodem.'}</div></div><Toggle label="Liga na żywo" on={!!st.live?.on} onChange={v => { setLive(v); toast(v ? 'Włączone. Wyślij znajomym nowy kod, stary nie działa na żywo.' : 'Wyłączone. Znajomi zobaczą ostatni wynik, który już mają.', 4500); }} /></div>}
         <div className="row mt8"><button className="btn or grow" onClick={share}>Wyślij mój kod</button><button className="btn grow" onClick={() => setAdding(true)}>+ Dodaj znajomego</button></div>
       </div>
 
@@ -96,7 +107,7 @@ export default function Badges() {
 
       {hist && <ExerciseHistory id={hist} onClose={() => setHist(null)} />}
       {vs && <Sheet onClose={() => setVs(null)} title={'Ty vs ' + vs.name}>
-        <div className="tiny muted mb8">Dane z kodu z {new Date(vs.at).toLocaleDateString('pl-PL')}. Poproś o nowy kod, żeby odświeżyć.</div>
+        <div className="tiny muted mb8">{liveReady() && st.friends.some(f => f.live && f.card.id === vs.id) ? `Na żywo, stan z ${when(vs.at)}.` : `Dane z kodu z ${new Date(vs.at).toLocaleDateString('pl-PL')}. Poproś o nowy kod, żeby odświeżyć.`}</div>
         {([['Poziom', me.level, vs.level, ''], ['Treningi łącznie', me.sessions, vs.sessions, ''], ['Rekordy', me.prs, vs.prs, ''], ['Tonaż łącznie', Math.round(me.tonnage / 100) / 10, Math.round(vs.tonnage / 100) / 10, ' t'], ['Seria', me.streak, vs.streak, '']] as [string, number, number, string][]).concat(
           Array.from(new Set([...Object.keys(me.best), ...Object.keys(vs.best)])).filter(id => ['squat', 'bench_bb', 'deadlift', 'ohp'].includes(id)).map(id => [getExercise(id).name + ' (1RM)', Math.round(me.best[id] || 0), Math.round(vs.best[id] || 0), ' kg'] as [string, number, number, string])
         ).map(([l, a, b, u]) => <div key={l} className="between small" style={{ padding: '7px 0', borderBottom: '1px solid var(--line)' }}><b className={a >= b ? 'or' : ''}>{fmt(a)}{u}</b><span className="muted">{l}</span><b className={b > a ? 'or' : ''}>{fmt(b)}{u}</b></div>)}
@@ -106,6 +117,8 @@ export default function Badges() {
     </>
   );
 }
+
+const when = (at: number) => new Date(at).toLocaleString('pl-PL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 function val(c: FriendCard, m: Metric, stale: boolean): number {
   if (stale) return -1;
@@ -125,13 +138,20 @@ export function AddFriend({ onClose, myId }: { onClose: () => void; myId: string
     const c = decodeCard(text);
     if (!c) { toast('Nie rozpoznano kodu. Wklej całą wiadomość od znajomego.'); return; }
     if (c.id === myId) { toast('To Twój własny kod 🙂'); return; }
-    update(s => { s.friends = s.friends.filter(f => f.card.id !== c.id); s.friends.push({ card: c, importedAt: Date.now() }); noteMate(s, c); });
+    const { live, ...card } = c;
+    update(s => {
+      const old = s.friends.find(f => f.card.id === c.id || (live && f.live?.doc === live.doc)), key = live || old?.live;
+      s.friends = s.friends.filter(f => f !== old);
+      s.friends.push({ card, importedAt: Date.now(), ...(key ? { live: key } : {}) });
+      noteMate(s, card);
+    });
+    pullLive();
     toast(c.feast ? `Wynik wyzwania dodany: ${c.name}` : 'Dodano do ligi: ' + c.name);
     onClose();
   };
   return (
     <Sheet onClose={onClose} title="Dodaj znajomego">
-      <p className="muted small">Poproś znajomego, żeby w GainForm nacisnął „Wyślij mój kod” i przesłał Ci wiadomość. Wklej ją tutaj. Nowy kod od tej samej osoby zaktualizuje jej wyniki.</p>
+      <p className="muted small">Poproś znajomego, żeby w GainForm nacisnął „Wyślij mój kod” i przesłał Ci wiadomość. Wklej ją tutaj. Nowy kod od tej samej osoby zaktualizuje jej wyniki.{liveReady() ? ' Jeśli ma włączoną ligę na żywo, dalej odświeżą się same.' : ''}</p>
       <textarea rows={5} value={text} onChange={e => setText(e.target.value)} placeholder="GAINFORM-LIGA:…" />
       <button className="btn or block big mt12" onClick={add}>Dodaj do ligi</button>
     </Sheet>

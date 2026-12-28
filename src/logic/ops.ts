@@ -129,6 +129,8 @@ export function importText(text: string): { ok: boolean; msg: string } {
     // Odblokowane motywy nie giną przy wczytaniu starszej kopii.
     if (cur.game.themes || merged.game.themes) merged.game = { ...merged.game, themes: Array.from(new Set([...(merged.game.themes || []), ...(cur.game.themes || [])])) };
     merged.game = { ...merged.game, ...mergeEvents(merged.game, cur.game) };
+    // Ten telefon już nadaje na żywo: zostaje przy swoim kluczu, żeby kody u znajomych dalej działały.
+    if (cur.live) { merged.live = cur.live; merged.liveAuth = cur.liveAuth; }
     if (cur.settings.geminiKey) merged.settings.geminiKey = cur.settings.geminiKey;
     merged.onboarded = true;
     migrateCreatine(merged);

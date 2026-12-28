@@ -168,6 +168,8 @@ export function useStore<T>(sel: (s: AppState) => T): T {
   return useSyncExternalStore(cb => { listeners.add(cb); return () => listeners.delete(cb); }, () => sel(state));
 }
 
+export function onStateChange(fn: () => void): () => void { listeners.add(fn); return () => { listeners.delete(fn); }; }
+
 export function freshState(): AppState { return defaultState(); }
 
 // ---------- pomocnicze ----------
