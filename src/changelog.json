@@ -1,5 +1,15 @@
 [
   {
+    "version": "3.35.0",
+    "date": "2026-12-28",
+    "title": "Liga na żywo bez przełącznika",
+    "changes": [
+      "Liga na żywo działa zawsze, więc przełącznik zniknął. Wystarczy, że raz wymienicie się nowymi kodami, a wyniki odświeżają się same po każdym treningu.",
+      "Kody wysłane przed wersją 3.34.0 trzeba wymienić na nowe. Przy takim znajomym liga pokazuje „poproś o nowy”.",
+      "Swój wynik możesz w każdej chwili usunąć z serwera: Profil, „Usuń mój wynik z serwera ligi”."
+    ]
+  },
+  {
     "version": "3.34.0",
     "date": "2026-12-28",
     "title": "Liga na żywo",

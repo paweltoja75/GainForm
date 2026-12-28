@@ -8,8 +8,8 @@ import { bests, decodeCard, myCard, strengthTable, LEVELS } from '../logic/ranki
 import { rankFor } from '../data/ranks';
 import { fetchWorld, WORLD_LIFTS, type WorldRanking } from '../logic/world';
 import { fmt, fmtTon } from '../logic/training';
-import { liveReady, pullLive, setLive, shareCode } from '../logic/live';
-import { Sheet, Toggle, toast } from '../ui/common';
+import { liveReady, pullLive, shareCode } from '../logic/live';
+import { Sheet, toast } from '../ui/common';
 import { copyText, isNative } from '../native';
 import { Share } from '@capacitor/share';
 import type { FriendCard } from '../types';
@@ -46,7 +46,7 @@ export default function Badges() {
     .sort((a, b) => val(b.card, metric, b.stale) - val(a.card, metric, a.stale));
 
   const share = async () => {
-    const text = `Dołącz do mojej ligi w GainForm 💪 Wklej ten kod w zakładce Liga:\n${shareCode(st)}`;
+    const text = `Dołącz do mojej ligi w GainForm 💪 Wklej ten kod w zakładce Liga:\n${shareCode()}`;
     if (isNative()) { try { await Share.share({ text, dialogTitle: 'Wyślij kod znajomemu' }); return; } catch { /* anulowano */ } }
     await copyText(text); toast('Skopiowano kod. Wyślij go znajomemu.');
   };
@@ -75,13 +75,12 @@ export default function Badges() {
           <div key={r.card.id + i} className="li" style={r.isMe ? { borderColor: 'var(--or)' } : undefined} onClick={() => { if (!r.isMe) setVs(r.card); }}>
             <div className="ico display" style={{ background: i === 0 ? '#3b2a14' : 'var(--card2)', color: i === 0 ? '#e9b86f' : 'var(--muted)', fontSize: 16 }}>{i === 0 ? '👑' : i + 1}</div>
             <RankBadge rank={rankFor(r.card.level)} size={40} />
-            <div className="grow"><div className="t">{r.card.name}{r.isMe && <span className="badge-mini">Ty</span>}</div><div className="s">{rankFor(r.card.level).name} · LV {r.card.level} · {r.card.cls} · {r.isMe ? 'teraz' : (r.live ? 'na żywo · ' + when(r.card.at) : 'kod z ' + new Date(r.card.at).toLocaleDateString('pl-PL'))}{r.stale ? ' · stary tydzień' : ''}</div></div>
+            <div className="grow"><div className="t">{r.card.name}{r.isMe && <span className="badge-mini">Ty</span>}</div><div className="s">{rankFor(r.card.level).name} · LV {r.card.level} · {r.card.cls} · {r.isMe ? 'teraz' : (r.live ? 'na żywo · ' + when(r.card.at) : 'kod z ' + new Date(r.card.at).toLocaleDateString('pl-PL') + (liveReady() ? ', poproś o nowy' : ''))}{r.stale ? ' · stary tydzień' : ''}</div></div>
             <b className="display" style={{ fontSize: 18 }}>{show(r.card, metric, r.stale)}</b>
             {!r.isMe && <span className="muted">›</span>}
           </div>
         ))}
-        {st.friends.length === 0 && <p className="small muted">Wyślij swój kod kumplowi, a on Tobie swój. Po wklejeniu kodu zobaczycie się w tabeli. {liveReady() ? 'Z włączoną ligą na żywo wyniki odświeżają się potem same.' : 'Wyślijcie nowe kody, żeby odświeżyć wyniki.'}</p>}
-        {liveReady() && <div className="set-row"><div className="t">📡 Liga na żywo<div className="s">{st.live?.on ? 'Znajomi z Twoim kodem widzą Twój wynik po każdym treningu. Wyłączenie usuwa go z serwera i unieważnia kod.' : 'Twój wynik odświeża się u znajomych sam. Trafia na serwer zaszyfrowany, odczyta go tylko ktoś z Twoim kodem.'}</div></div><Toggle label="Liga na żywo" on={!!st.live?.on} onChange={v => { setLive(v); toast(v ? 'Włączone. Wyślij znajomym nowy kod, stary nie działa na żywo.' : 'Wyłączone. Znajomi zobaczą ostatni wynik, który już mają.', 4500); }} /></div>}
+        {st.friends.length === 0 && <p className="small muted">Wyślij swój kod kumplowi, a on Tobie swój. Po wklejeniu kodu zobaczycie się w tabeli. {liveReady() ? 'Potem wyniki odświeżają się same po każdym treningu.' : 'Wyślijcie nowe kody, żeby odświeżyć wyniki.'}</p>}
         <div className="row mt8"><button className="btn or grow" onClick={share}>Wyślij mój kod</button><button className="btn grow" onClick={() => setAdding(true)}>+ Dodaj znajomego</button></div>
       </div>
 
@@ -151,7 +150,7 @@ export function AddFriend({ onClose, myId }: { onClose: () => void; myId: string
   };
   return (
     <Sheet onClose={onClose} title="Dodaj znajomego">
-      <p className="muted small">Poproś znajomego, żeby w GainForm nacisnął „Wyślij mój kod” i przesłał Ci wiadomość. Wklej ją tutaj. Nowy kod od tej samej osoby zaktualizuje jej wyniki.{liveReady() ? ' Jeśli ma włączoną ligę na żywo, dalej odświeżą się same.' : ''}</p>
+      <p className="muted small">Poproś znajomego, żeby w GainForm nacisnął „Wyślij mój kod” i przesłał Ci wiadomość. Wklej ją tutaj. {liveReady() ? '' : 'Nowy kod od tej samej osoby zaktualizuje jej wyniki.'}{liveReady() ? ' Dalej odświeżają się same.' : ''}</p>
       <textarea rows={5} value={text} onChange={e => setText(e.target.value)} placeholder="GAINFORM-LIGA:…" />
       <button className="btn or block big mt12" onClick={add}>Dodaj do ligi</button>
     </Sheet>

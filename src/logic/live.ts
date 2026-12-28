@@ -140,10 +140,11 @@ export function setLive(on: boolean) {
   update(s => { if (s.live) s.live.on = on; else if (on) s.live = { on, ...newKey() }; });
 }
 
-/** Kod ligi. Gdy liga na żywo jest włączona, niesie też klucz do mojego wyniku. */
-export function shareCode(st: AppState, extra: Partial<FriendCard> = {}): string {
-  const l = st.live;
-  return encodeCard({ ...myCard(st), ...extra, ...(liveReady() && l?.on ? { live: { doc: l.doc, key: l.key } } : {}) });
+/** Kod ligi z kluczem do mojego wyniku. Liga na żywo rusza sama przy pierwszym wysłaniu kodu: wcześniej i tak nikt nie mógłby odczytać karty. */
+export function shareCode(extra: Partial<FriendCard> = {}): string {
+  if (liveReady() && !getState().live?.on) setLive(true);
+  const st = getState(), l = st.live;
+  return encodeCard({ ...myCard(st), ...extra, ...(liveReady() && l ? { live: { doc: l.doc, key: l.key } } : {}) });
 }
 
 /** Start aplikacji: wysyła zmiany w tle i dociąga wyniki po powrocie do aplikacji oraz po odzyskaniu sieci. */

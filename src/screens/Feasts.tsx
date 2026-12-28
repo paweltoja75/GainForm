@@ -88,7 +88,7 @@ function Mates({ x, onPaste }: { x: FeastNow; onPaste: () => void }) {
   const st = useStore(s => s), mates = matesOf(st, x.key), { feast: f, log } = x;
   const how = (n: number, done?: boolean, lost?: boolean) => lost ? 'odpada' : f.unit ? `${n} / ${f.goal} ${f.unit}${done ? ' ✓' : ''}` : done ? '✓ zaliczone' : 'w trakcie';
   const send = async () => {
-    const code = shareCode(st, { feast: { key: x.key, n: log.n, done: !!log.done, lost: !!log.lost } });
+    const code = shareCode({ feast: { key: x.key, n: log.n, done: !!log.done, lost: !!log.lost } });
     const text = `${f.icon} ${f.name}: ${f.title}. Mój wynik: ${how(log.n, !!log.done, !!log.lost)}. Dasz radę? Otwórz to wyzwanie w GainForm, wybierz „Wklej kod znajomego” i wklej całą wiadomość:\n${code}`;
     if (isNative()) { try { await Share.share({ text, dialogTitle: 'Wyślij wyzwanie znajomemu' }); return; } catch { return; } }
     await copyText(text); toast('Skopiowano wyzwanie. Wyślij je znajomemu.');

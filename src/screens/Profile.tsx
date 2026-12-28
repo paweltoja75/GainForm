@@ -12,6 +12,7 @@ import { copyText, saveOrShare, isNative } from '../native';
 import { HEALTH_PERMS_V, healthAvailable, healthConnect, healthOpenSettings } from '../health';
 import CreatineDose from '../ui/CreatineDose';
 import { testWatch } from '../logic/water';
+import { setLive } from '../logic/live';
 import { ThemesRow } from './Themes';
 import { HealthScreen } from './Health';
 import { ConnectGuide } from '../ui/ConnectGuide';
@@ -23,7 +24,7 @@ import { PlatesSheet } from './Workout';
 export default function Profile() {
   const st = useStore(s => s);
   const p = st.profile, s = st.settings;
-  const [sheet, setSheet] = useState<null | 'profile' | 'quests' | 'aikey' | 'paste' | '1rm' | 'plates' | 'kcal' | 'reset'>(null);
+  const [sheet, setSheet] = useState<null | 'profile' | 'quests' | 'aikey' | 'paste' | '1rm' | 'plates' | 'kcal' | 'reset' | 'live'>(null);
   const [healthFull, setHealthFull] = useState(false);
   const [guide, setGuide] = useState(false);
   const file = useRef<HTMLInputElement>(null);
@@ -124,6 +125,7 @@ export default function Profile() {
       <input ref={file} type="file" accept=".json,application/json,text/plain" hidden onChange={e => onFile(e.target.files?.[0])} />
       <p className="tiny muted mt8">Wczytanie kopii łączy dane: treningi z kopii i z telefonu zostają. Obsługuje też pliki ze starej wersji aplikacji.</p>
       <p className="tiny muted">„Do analizy AI” tworzy plik z Twoimi treningami. Wyślij go do Claude lub innego asystenta i poproś o ocenę planu.</p>
+      {st.live?.on && <button className="btn ghost block muted" onClick={() => setSheet('live')}>Usuń mój wynik z serwera ligi…</button>}
       <div className="sec-title">Aktualizacje</div>
       <UpdateRow />
       <div className="sec-title">Co nowego</div>
@@ -142,6 +144,10 @@ export default function Profile() {
         <div className="stats3"><div><b>{t.bmr}</b><small>BMR</small></div><div><b>{t.tdee}</b><small>TDEE</small></div><div><b>{t.kcal}</b><small>cel kcal</small></div></div>
         <div className="stats3 mt8"><div><b>{t.protein} g</b><small>białko</small></div><div><b>{t.carbs} g</b><small>węgle</small></div><div><b>{t.fat} g</b><small>tłuszcz</small></div></div>
         <p className="small muted mt12">Wzór Mifflina-St Jeora z Twoją aktywnością i liczbą treningów. {t.note} Woda: {t.waterL} l (40 ml na kg masy ciała), kroki: {t.steps}, sen: {t.sleepH} h. Zmień dane w profilu, aby przeliczyć.</p>
+      </Sheet>}
+      {sheet === 'live' && <Sheet onClose={() => setSheet(null)} title="Usunąć wynik z serwera?">
+        <p className="muted">Znajomi zostaną przy ostatnim wyniku, który już mają, a Twój obecny kod przestanie działać. Liga ruszy znowu, gdy wyślesz im nowy kod.</p>
+        <button className="btn danger block" onClick={() => { setLive(false); setSheet(null); toast('Wynik zniknie z serwera, gdy tylko będzie internet.'); }}>Usuń z serwera</button>
       </Sheet>}
       {sheet === 'reset' && <Sheet onClose={() => setSheet(null)} title="Zacząć od nowa?">
         <p className="muted">Najpierw zapiszemy kopię wszystkich danych. Potem aplikacja wróci do ekranu powitalnego. Treningi zostaną usunięte z telefonu, ale będziesz mieć je w pliku kopii.</p>
