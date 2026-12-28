@@ -82,7 +82,8 @@ export function myCard(st: AppState): FriendCard {
   return {
     v: 1, id, name: st.profile.name || 'Zawodnik', at: Date.now(), ...w,
     level: g.level, xp: g.xp, streak: g.streak.current, sessions: g.sessions, prs: g.prs, tonnage: Math.round(g.totalTonnage), cls: g.cls.name,
-    best, strength: strengthTable(st).score
+    best, strength: strengthTable(st).score,
+    ...(st.settings.rankPath ? { path: st.settings.rankPath } : {}), ...(g.title ? { title: st.settings.title } : {})
   };
 }
 
@@ -103,6 +104,7 @@ export function validCard(x: unknown): FriendCard | null {
     v: 1, id: c.id.slice(0, 40), name: c.name.slice(0, 30), at: Math.min(n(c.at), Date.now()), week: String(c.week ?? ''), cls: String(c.cls ?? '').slice(0, 30),
     level: n(c.level), xp: n(c.xp), weekXp: n(c.weekXp), weekSessions: n(c.weekSessions), weekTonnage: n(c.weekTonnage),
     streak: n(c.streak), sessions: n(c.sessions), prs: n(c.prs), tonnage: n(c.tonnage), best, strength: n(c.strength),
+    ...(typeof c.path === 'string' ? { path: c.path.slice(0, 20) } : {}), ...(typeof c.title === 'string' ? { title: c.title.slice(0, 30) } : {}),
     ...(c.feast && typeof c.feast.key === 'string' ? { feast: c.feast } : {}),
     ...(k && /^[0-9a-f]{32}$/.test(k.doc) && /^[A-Za-z0-9+/]{43}=$/.test(k.key) ? { live: { doc: k.doc, key: k.key } } : {})
   };

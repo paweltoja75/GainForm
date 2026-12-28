@@ -23,6 +23,7 @@ import { MUSCLE_LABEL } from '../data/exercises';
 import { IdeaRow, IdeasSheet } from './Ideas';
 import { HealthScreen, ReadinessCard } from './Health';
 import Ranks from './Ranks';
+import { rankName } from '../data/ranks';
 import RankBadge from '../ui/RankBadge';
 import { FeastCards } from './Feasts';
 
@@ -107,7 +108,7 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
         <div className="mono tiny muted">{hello}</div>
         <div className="hero-name display">{st.profile.name || 'Zawodnik'}</div>
         <div className="hero-lv display"><b>LV</b><span>{g.level}</span></div>
-        <button className="rank-row" onClick={e => { e.stopPropagation(); setRanksOpen(true); }} aria-label="Stopnie"><RankBadge rank={g.rank} size={40} /><span><b>{g.rank.name}</b><small>{g.rank.nick} ›</small></span></button>
+        <button className="rank-row" onClick={e => { e.stopPropagation(); setRanksOpen(true); }} aria-label="Rangi"><RankBadge rank={g.rank} size={40} /><span><b>{rankName(g.rank)}</b><small>{g.title ? `„${g.title}”` : g.rank.nick} ›</small></span></button>
         <Segs value={g.xpInLevel} max={g.xpNeed} className="half" />
         <div className="tiny muted mt8">{g.xpInLevel} / {g.xpNeed} XP do poziomu {g.level + 1}</div>
         <div className="career">Kariera: {g.sessions} treningów · {fmtTon(g.totalTonnage)} · {g.prs} rekordów</div>

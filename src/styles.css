@@ -436,6 +436,8 @@ button.chip.or { color: var(--or2); }
 .rank-row { position: relative; display: flex; align-items: center; gap: 9px; margin: 8px 0 10px; padding: 0; background: none; border: 0; color: var(--text); text-align: left; }
 .rank-row b { display: block; font-size: 15px; font-weight: 900; line-height: 1.15; }
 .rank-row small { font-size: 12px; font-weight: 700; color: var(--or2, var(--or)); }
+.rank-wrap { position: relative; display: inline-block; flex-shrink: 0; } .rank-wrap .rank-badge { display: block; }
+.rank-over { position: absolute; right: -6px; bottom: -4px; padding: 1px 5px; border-radius: 8px; background: var(--or); color: var(--on-or); font-style: normal; font-weight: 900; line-height: 1.3; }
 .rank-up { margin: 14px 0; } .rank-up .lvlup { margin: 12px 0 8px; }
 .rank-thumb { width: 58px; flex-shrink: 0; } .rank-thumb .theme-thumb { height: 74px; } .rank-thumb .theme-thumb > * { display: none; }
 /* wyzwanie na święto (src/screens/Feasts.tsx): zdjęcie i kolory motywu święta, niezależnie od motywu aplikacji */

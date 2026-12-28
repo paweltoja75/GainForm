@@ -97,16 +97,16 @@ def main():
     net.load_state_dict(torch.load(weights, weights_only=True, map_location='cpu')['params'])
     net.eval()
     for job in json.loads((HERE / 'obrazy.json').read_text('utf8')):
-        kind = job['id'][:2] if job['id'][:2] in ('e-', 't-') else ''
+        kind = job['id'][:2] if job['id'][:2] in ('e-', 't-', 'r-') else ''
         name = job['id'].removeprefix(kind)
-        folder, w, h = {'e-': ('emblems', 640, 640), 't-': ('ink', 704, 384), '': ('themes', 640, 1408)}[kind]
+        folder, w, h = {'e-': ('emblems', 640, 640), 'r-': ('ranks', 640, 640), 't-': ('ink', 704, 384), '': ('themes', 640, 1408)}[kind]
         out = ASSETS / folder / (name + '.webp')
         if job['id'] not in ids and (ids or out.exists()):
             continue
         with torch.inference_mode():
             im = pipe(prompt=job['prompt'], negative_prompt=NEG + job.get('neg', ''), width=w, height=h, num_inference_steps=5,
                       guidance_scale=2.0, generator=torch.Generator().manual_seed(job['seed'])).images[0]
-        if kind == 'e-':
+        if kind in ('e-', 'r-'):
             cut_emblem(im).save(out, quality=82, method=6)
         elif kind == 't-':
             ink(im, name).save(out, quality=80, method=6)

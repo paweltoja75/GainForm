@@ -3,6 +3,7 @@ import type { AppState, SetEntry, Workout } from '../types';
 import { finishedWorkouts, getExercise, parseDate, todayStr } from '../store';
 import { BADGES, badgeState, type BadgeState } from '../data/badges';
 import { rankFor, type Rank } from '../data/ranks';
+import { titleName } from './titles';
 import { lifeStats, type Stats } from './stats';
 import { bestSets, best1RM, setScore, workoutTonnage, isCounted } from './training';
 
@@ -168,7 +169,7 @@ export function attributes(st: AppState, facts: WorkoutFacts[], streak: Streak):
 }
 
 export interface GameSummary {
-  xp: number; level: number; xpInLevel: number; xpNeed: number; rank: Rank;
+  xp: number; level: number; xpInLevel: number; xpNeed: number; rank: Rank; title?: string;
   facts: WorkoutFacts[]; streak: Streak; attrs: Attr[]; cls: PlayerClass; badges: BadgeState[]; stats: Stats;
   totalTonnage: number; sessions: number; prs: number; season: Season; missionsDone: number; prsByWorkout: Map<string, number>;
 }
@@ -210,7 +211,7 @@ export function computeGame(st: AppState, now = new Date()): GameSummary {
     tier: tiers.filter(t => seasonXp >= t[0]).pop()![1]
   };
   return {
-    xp, level, xpInLevel: rest, xpNeed: xpForLevel(level), rank: rankFor(level),
+    xp, level, xpInLevel: rest, xpNeed: xpForLevel(level), rank: rankFor(level, st.settings.rankPath), title: titleName(badges, st.settings.title),
     facts, streak, attrs: attributes(st, facts, streak), cls: playerClass(st), badges, stats,
     totalTonnage: stats.tonnage, sessions: facts.length, prs: stats.prs, season, missionsDone: mis.done, prsByWorkout
   };
