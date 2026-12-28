@@ -81,7 +81,7 @@ export const PATHS: RankPath[] = [
     p(7, 'Kurczak i ryż', 'Pięć razy dziennie'),
     p(9, 'Stały klient', 'Masz swoją szafkę'),
     p(11, 'Biała magnezja', 'Ślady na każdej sztandze'),
-    p(13, 'Zapięty pas', 'Robi się poważnie'),
+    p(13, 'Pełna sztanga', 'Robi się poważnie'),
     p(16, 'Byk', 'Kark szerszy od głowy'),
     p(19, 'Koks', 'Rękaw XL i dalej ciasno'),
     p(22, 'Rozrywacz koszulek', 'Szafa się poddała'),
