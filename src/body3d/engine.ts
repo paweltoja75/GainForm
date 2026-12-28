@@ -1,0 +1,194 @@
+import meshUrl from '../assets/body/mesh.bin?url';
+import maleUrl from '../assets/body/male.bin?url';
+import femaleUrl from '../assets/body/female.bin?url';
+import normalUrl from '../assets/body/normal.webp?url';
+import maskUrl from '../assets/body/mask.webp?url';
+import groupsUrl from '../assets/body/groups.png?url';
+import RIG from '../assets/body/rig.json';
+import { cross, mix3, norm, sub, dot, type V3 } from './math';
+import { BONES, FLEX, FLOOR, POSES, TURN, flat, solve, type PoseId } from './poses';
+import { BODY_FS, BODY_VS, FLOOR_FS, FLOOR_VS, SHADOW_FS, SHADOW_VS } from './shaders';
+
+export const GROUPS: string[] = RIG.groups; // 0 = reszta ciała, dalej partie z data/exercises.ts
+export type Rgb = [number, number, number]; // liniowo, 0–1
+export interface BodyLook {
+  grow: Record<string, number>;                     // 0 = szczupły, 1 = maksymalny
+  color: Record<string, Rgb>; glow?: Record<string, number>;
+  accent: Rgb; skin: Rgb; pick?: string;            // pick = wyróżniona partia
+}
+interface Data { mesh: ArrayBuffer; shape: ArrayBuffer; img: ImageBitmap[] }
+
+const buf = (u: string) => fetch(u).then(r => r.arrayBuffer());
+const bmp = (u: string) => fetch(u).then(r => r.blob()).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+let common: Promise<[ArrayBuffer, ImageBitmap[]]> | undefined;
+const shapes: Record<string, Promise<ArrayBuffer>> = {};
+/** Pliki postaci (ok. 1,2 MB) są w aplikacji, więc działają bez internetu. Wczytują się raz, przy pierwszym pokazaniu. */
+function load(sex: 'm' | 'k'): Promise<Data> {
+  common ??= Promise.all([buf(meshUrl), Promise.all([bmp(normalUrl), bmp(maskUrl), bmp(groupsUrl)])]);
+  shapes[sex] ??= buf(sex === 'k' ? femaleUrl : maleUrl);
+  return Promise.all([common, shapes[sex]]).then(([[mesh, img], shape]) => ({ mesh, img, shape }))
+    .catch(e => { common = undefined; delete shapes[sex]; throw e; });
+}
+
+type Mat4 = Float32Array;
+function mat(eye: V3, to: V3, proj: (z: number) => [number, number, number, number, number]): Mat4 {
+  const z = norm(sub(eye, to)), x = norm(cross([0, 1, 0], z)), y = cross(z, x);
+  const [sx, sy, a, b, w] = proj(0); // w: −1 perspektywa, 0 rzut równoległy
+  const t: V3 = [-dot(x, eye), -dot(y, eye), -dot(z, eye)], o = new Float32Array(16);
+  for (let i = 0; i < 4; i++) {
+    const c: V3 = i < 3 ? [x[i], y[i], z[i]] : t;
+    o[i * 4] = c[0] * sx; o[i * 4 + 1] = c[1] * sy; o[i * 4 + 2] = c[2] * a + (i === 3 ? b : 0); o[i * 4 + 3] = w ? -c[2] : i === 3 ? 1 : 0;
+  }
+  return o;
+}
+const ease = (t: number) => t * t * (3 - 2 * t);
+/** Ile partia napina się w danej pozie. */
+const FLEXED: Record<PoseId, string[]> = {
+  stand: [], ready: ['klatka', 'barki', 'triceps', 'przedramiona'], biceps: ['biceps', 'barki', 'przedramiona', 'czworoglowe', 'brzuch'], back: ['biceps', 'plecy', 'kaptury', 'barki', 'lydki', 'dwuglowe', 'posladki'],
+  lats: ['plecy', 'klatka', 'czworoglowe'], most: ['klatka', 'kaptury', 'barki', 'biceps', 'triceps', 'przedramiona', 'czworoglowe'], side: ['klatka', 'biceps', 'triceps', 'lydki', 'dwuglowe'], abs: ['brzuch', 'czworoglowe', 'plecy']
+};
+
+export class BodyScene {
+  private gl: WebGL2RenderingContext;
+  private body!: WebGLProgram; private shad!: WebGLProgram; private floor!: WebGLProgram;
+  private vao!: WebGLVertexArrayObject; private fvao!: WebGLVertexArrayObject; private count = 0;
+  private tex: WebGLTexture[] = []; private depth!: WebGLTexture; private fbo!: WebGLFramebuffer;
+  private joints: [V3[], V3[]] = [[], []]; private bones = new Float32Array(BONES.length * 12);
+  private loc = new Map<WebGLProgram, Record<string, WebGLUniformLocation | null>>();
+  private raf = 0; private last = 0; private time = 0; private ready = false; private dead = false;
+  private from = flat(POSES.stand); private to = flat(POSES.stand); private cur = flat(POSES.stand); private pt = 1; private pose: PoseId = 'stand';
+  private grow = new Float32Array(GROUPS.length); private flexed = new Float32Array(GROUPS.length); private first = true;
+  look: BodyLook; yaw = 0; spin = 0; zoom = 1; camY = .2; view = { zoom: 1, y: .2 }; female: boolean; still = false; ring = true; paused = false; fps = 60;
+
+  constructor(private canvas: HTMLCanvasElement, sex: 'm' | 'k', look: BodyLook, private onReady?: () => void) {
+    const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' });
+    if (!gl) throw new Error('Brak WebGL2');
+    this.gl = gl; this.look = look; this.female = sex === 'k';
+    // Telefon może zabrać kontekst grafiki w tle. Wtedy budujemy scenę od nowa po powrocie.
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.ready = false; });
+    canvas.addEventListener('webglcontextrestored', () => { load(sex).then(d => { if (!this.dead) this.build(d); }); });
+  }
+  start(sex: 'm' | 'k') { return load(sex).then(d => { if (this.dead) return; this.build(d); this.onReady?.(); this.last = performance.now(); this.raf = requestAnimationFrame(this.tick); }); }
+  stop() { this.dead = true; cancelAnimationFrame(this.raf); this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
+
+  setPose(id: PoseId) {
+    if (id === this.pose && this.pt >= 1) return;
+    this.from = this.cur.slice(); this.to = flat(POSES[id]); this.pose = id; this.pt = 0;
+    // Obrót najkrótszą drogą, licząc też to, jak użytkownik ustawił postać palcem.
+    this.from[TURN] += this.yaw; this.yaw = 0; this.spin = 0;
+    this.from[TURN] = ((this.from[TURN] - this.to[TURN] + 540) % 360 + 360) % 360 - 180 + this.to[TURN];
+  }
+
+  private prog(vs: string, fs: string) {
+    const gl = this.gl, p = gl.createProgram()!;
+    for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as [number, string][]) { const x = gl.createShader(t)!; gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(x) || 'shader'); }
+    gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(p) || 'link');
+    this.loc.set(p, {}); return p;
+  }
+  private u(p: WebGLProgram, n: string) { const m = this.loc.get(p)!; return n in m ? m[n] : (m[n] = this.gl.getUniformLocation(p, n)); }
+
+  private build(d: Data) {
+    const gl = this.gl;
+    this.body = this.prog(BODY_VS, BODY_FS); this.shad = this.prog(SHADOW_VS, SHADOW_FS); this.floor = this.prog(FLOOR_VS, FLOOR_FS);
+    const [n, ni] = new Uint32Array(d.mesh, 0, 2); this.count = ni;
+    this.vao = gl.createVertexArray()!; gl.bindVertexArray(this.vao);
+    const attr = (src: ArrayBuffer, off: number, i: number, size: number, type: number, bytes: number, how: 'norm' | 'raw' | 'int') => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      // Trzy liczby na wierzchołek dają krok niepodzielny przez 4, co część układów robi wolno, więc dopełniamy.
+      const stride = Math.ceil(bytes / 4) * 4, raw = new Uint8Array(src, off, n * bytes);
+      let data = raw;
+      if (stride !== bytes) { data = new Uint8Array(n * stride); for (let k = 0; k < n; k++) data.set(raw.subarray(k * bytes, (k + 1) * bytes), k * stride); }
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); gl.enableVertexAttribArray(i);
+      if (how === 'int') gl.vertexAttribIPointer(i, size, type, stride, 0); else gl.vertexAttribPointer(i, size, type, how === 'norm', stride, 0);
+      return off + n * bytes;
+    };
+    let o = attr(d.shape, 0, 0, 3, gl.SHORT, 6, 'raw'); o = attr(d.shape, o, 1, 3, gl.SHORT, 6, 'raw');
+    o = attr(d.shape, o, 2, 3, gl.BYTE, 3, 'norm'); o = attr(d.shape, o, 3, 3, gl.BYTE, 3, 'norm');
+    const f = new Float32Array(d.shape.slice(o)), nb = BONES.length + 2;
+    this.joints = [0, 1].map(s => Array.from({ length: nb }, (_, i) => [f[(s * nb + i) * 3], f[(s * nb + i) * 3 + 1], f[(s * nb + i) * 3 + 2]] as V3)) as [V3[], V3[]];
+    o = attr(d.mesh, 8, 4, 2, gl.UNSIGNED_SHORT, 4, 'norm');
+    o = attr(d.mesh, o, 5, 4, gl.UNSIGNED_BYTE, 4, 'int'); o = attr(d.mesh, o, 6, 4, gl.UNSIGNED_BYTE, 4, 'norm');
+    o = attr(d.mesh, o, 7, 4, gl.UNSIGNED_BYTE, 4, 'int'); o = attr(d.mesh, o, 8, 4, gl.UNSIGNED_BYTE, 4, 'norm'); o = attr(d.mesh, o, 9, 4, gl.UNSIGNED_BYTE, 4, 'norm');
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(d.mesh, o, ni * 2), gl.STATIC_DRAW);
+    this.fvao = gl.createVertexArray()!; gl.bindVertexArray(this.fvao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+    const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+    this.tex = d.img.map((im, i) => {
+      const t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+      if (i === 2) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); }
+      else { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4); }
+      return t;
+    });
+    this.depth = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, this.depth); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, 1024, 1024);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    this.fbo = gl.createFramebuffer()!; gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.depth, 0); gl.drawBuffers([gl.NONE]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.ready = true;
+  }
+
+  private tick = (now: number) => {
+    if (this.dead) return;
+    this.raf = requestAnimationFrame(this.tick);
+    if (document.hidden || this.paused) { this.last = now; return; }
+    const dt = Math.min(.05, (now - this.last) / 1000);
+    if (now - this.last < 1000 / this.fps - 2) return; // miniaturki rysują 30 klatek, żeby oszczędzać baterię
+    this.last = now; this.step(dt); this.draw();
+  };
+  /** Przesuwa animację o dt sekund. */
+  step(dt: number) {
+    if (!this.still) this.time += dt;
+    this.pt = Math.min(1, this.pt + dt / .9); this.yaw += this.spin * dt; this.spin *= Math.exp(-dt * 2.4);
+    const k = ease(this.pt); this.cur = this.from.map((x, i) => x + (this.to[i] - x) * k);
+    const on = FLEXED[this.pose], j = this.first ? 1 : 1 - Math.exp(-dt * 4);
+    GROUPS.forEach((g, i) => {
+      const t = g ? this.look.grow[g] ?? 0 : Object.values(this.look.grow).reduce((a, b) => a + b, 0) / Math.max(1, Object.keys(this.look.grow).length);
+      this.grow[i] += (t - this.grow[i]) * j; this.flexed[i] += ((on.includes(g) ? (g === 'biceps' ? 1.9 : 1) : .15) * this.cur[FLEX] - this.flexed[i]) * j;
+    });
+    this.zoom += (this.view.zoom - this.zoom) * j; this.camY += (this.view.y - this.camY) * j;
+    this.first = false;
+  }
+
+  /** Rysuje jedną klatkę w bieżącym stanie. */
+  draw() {
+    const gl = this.gl, c = this.canvas; if (!this.ready || gl.isContextLost()) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr); if (!w || !h) return;
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const t = this.time, g0 = this.grow[0], breath = Math.sin(t * 1.7), a = this.cur.slice(), fl = this.cur[FLEX];
+    // Oddech, lekkie kołysanie i drżenie napiętych mięśni.
+    a[6] -= breath * 1.1; a[3] += Math.sin(t * .85) * .7; a[10] += Math.sin(t * .6) * 3 * (1 - fl); a[9] += Math.sin(t * .43) * 1.6;
+    for (const o of [12, 33]) { a[o + 10] += breath * 1.3; a[o + 1] += breath * .012 + Math.sin(t * 31 + o) * .0022 * fl; a[o + 5] += Math.sin(t * .8 + o) * .05 * (1 - fl); }
+    // Przenoszenie ciężaru z nogi na nogę.
+    const sway = Math.sin(t * .72) * .035 * (1 - .6 * fl); a[26] += sway; a[29] += sway; a[47] -= sway; a[50] -= sway; a[2] += sway * 45; a[5] -= sway * 70;
+    const J = this.joints[0].map((p, i) => mix3(p, this.joints[1][i], g0)); solve(a, J, this.bones);
+    const yaw = (a[TURN] + this.yaw) * Math.PI / 180;
+    // Zamiast obracać postać, obracamy kamerę i światła wokół niej.
+    const R = (v: V3): V3 => [v[0] * Math.cos(-yaw) + v[2] * Math.sin(-yaw), v[1], -v[0] * Math.sin(-yaw) + v[2] * Math.cos(-yaw)];
+    const fov = 24 * Math.PI / 180, asp = w / h, half = Math.max(10.1, 6.6 / asp) / this.zoom, dist = half / Math.tan(fov / 2), cy = this.camY;
+    const eye = R([0, cy + 1.6, dist]), at: V3 = [0, cy, 0], fy = 1 / Math.tan(fov / 2), N = Math.max(1, dist - 14), F = dist + 14;
+    const view = mat(eye, at, () => [fy / asp, fy, -(F + N) / (F - N), -2 * F * N / (F - N), -1]);
+    const key = R([9, 17, 15]), light = mat(key, [0, 0, 0], () => [1 / 11, 1 / 11, -2 / 40, -46 / 40, 0]);
+    const G = new Float32Array(GROUPS.length * 4), C = new Float32Array(GROUPS.length * 4);
+    GROUPS.forEach((g, i) => { G[i * 4] = this.grow[i]; G[i * 4 + 1] = this.flexed[i]; const col = this.look.color[g] || this.look.skin; C.set(col, i * 4); C[i * 4 + 3] = this.look.glow?.[g] || 0; });
+    const pass = (p: WebGLProgram, m: Mat4) => { gl.useProgram(p); gl.uniformMatrix4fv(this.u(p, 'uView'), false, m); gl.uniform4fv(this.u(p, 'uBone'), this.bones); gl.uniform4fv(this.u(p, 'uGrow'), G); gl.uniform1f(this.u(p, 'uScale'), 1 / RIG.scale); };
+    gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.bindVertexArray(this.vao);
+    gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, 1024, 1024); gl.clear(gl.DEPTH_BUFFER_BIT); pass(this.shad, light); gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    [...this.tex, this.depth].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
+    const L = this.look, b = this.body; pass(b, view);
+    gl.uniformMatrix4fv(this.u(b, 'uLight'), false, light); ['uNormal', 'uMask', 'uGroups', 'uShadow'].forEach((n, i) => gl.uniform1i(this.u(b, n), i));
+    gl.uniform3fv(this.u(b, 'uEye'), eye); gl.uniform3fv(this.u(b, 'uKey'), key); gl.uniform3fv(this.u(b, 'uAccent'), L.accent); gl.uniform3fv(this.u(b, 'uSkin'), L.skin);
+    gl.uniform3fv(this.u(b, 'uEyeGlow'), L.accent.map(x => .04 + Math.pow(x, .6)) as V3); gl.uniform4fv(this.u(b, 'uCol'), C); gl.uniform1f(this.u(b, 'uTop'), this.female ? 1 : 0);
+    gl.uniform1f(this.u(b, 'uPick'), L.pick ? GROUPS.indexOf(L.pick) : 0); gl.uniform1f(this.u(b, 'uTime'), t); gl.uniform1f(this.u(b, 'uLight0'), 1);
+    gl.uniform3fv(this.u(b, 'uF'), R([-.75, .25, .62])); gl.uniform3fv(this.u(b, 'uR1'), R([.9, .35, -.75])); gl.uniform3fv(this.u(b, 'uR2'), R([-.9, .25, -.7]));
+    gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0);
+    if (this.ring) {
+      const q = this.floor; gl.useProgram(q); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(this.fvao);
+      gl.uniformMatrix4fv(this.u(q, 'uView'), false, view); gl.uniformMatrix4fv(this.u(q, 'uLight'), false, light); gl.uniform1i(this.u(q, 'uShadow'), 3); gl.uniform3fv(this.u(q, 'uAccent'), L.accent); gl.uniform1f(this.u(q, 'uY'), FLOOR); gl.uniform1f(this.u(q, 'uR'), 5.6);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    gl.bindVertexArray(null);
+  }
+}
