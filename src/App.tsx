@@ -23,6 +23,7 @@ import { ThemeFx } from './ui/ThemeFx';
 import { refreshUpdate } from './logic/update';
 import { noteVisit } from './logic/events';
 import { loadFeed } from './logic/experts';
+import { pullLive, startLive } from './logic/live';
 import { PullRefresh } from './ui/PullRefresh';
 
 export type Tab = 'today' | 'plans' | 'progress' | 'tools' | 'badges' | 'profile';
@@ -99,6 +100,7 @@ async function refreshAll(tab: Tab) {
     if (last) jobs.push(syncWorkoutHr(last.id));
   }
   if (tab === 'tools') jobs.push(loadFeed(true));
+  jobs.push(pullLive());
   const upd = refreshUpdate();
   // Przy słabym zasięgu kółko nie kręci się bez końca. Reszta dokończy się w tle.
   const late = new Promise<null>(r => setTimeout(() => r(null), 12000));
@@ -154,6 +156,8 @@ export default function App() {
     ];
     return () => { offWater(); subs.forEach(p => p.then(h => h.remove())); };
   }, []);
+
+  useEffect(startLive, []);
 
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
 

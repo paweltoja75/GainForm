@@ -1,5 +1,16 @@
 [
   {
+    "version": "3.34.0",
+    "date": "2026-12-28",
+    "title": "Liga na żywo",
+    "changes": [
+      "Liga ze znajomymi może odświeżać się sama. Włącz „Liga na żywo” w zakładce Liga i wyślij znajomemu nowy kod. Potem widzi Twój wynik po każdym treningu bez kolejnych kodów.",
+      "Żebyś widział znajomego na żywo, on też musi to włączyć i wysłać Ci swój nowy kod.",
+      "Wynik jest szyfrowany na telefonie i odczyta go tylko ktoś z Twoim kodem. Nie ma w nim wagi, snu ani innych danych zdrowotnych.",
+      "Bez internetu wszystko działa jak dotąd, a wynik wysyła się po powrocie sieci. Wyłączenie ligi na żywo usuwa go z serwera."
+    ]
+  },
+  {
     "version": "3.33.0",
     "date": "2026-12-27",
     "title": "Stopnie wojskowe, motywy za poziom i nowe odznaki",
