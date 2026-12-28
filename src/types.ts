@@ -114,6 +114,8 @@ export interface Settings {
   journeyStart?: string; // początek drogi 66 dni
   pledgeMonth?: string;  // miesiąc, w którym złożono przysięgę sezonu
   theme?: string;        // motyw aplikacji // rozmiar napisów w medytacji  // wybrany polski głos do medytacji  // własny darmowy klucz Gemini do analizy posiłków (nie trafia do kopii)
+  rankPath?: string;     // ścieżka rang (src/data/ranks.ts); brak = Wojsko Polskie
+  title?: string;        // id odznaki, której nazwę nosi się jako tytuł
   themeStill?: boolean;  // wyłączony ruch w tle motywu
   autoRest: boolean;
   vibrate: boolean;
@@ -204,6 +206,7 @@ export interface FriendCard {
   level: number; xp: number; weekXp: number; weekSessions: number; weekTonnage: number;
   streak: number; sessions: number; prs: number; tonnage: number; cls: string;
   best: Record<string, number>; strength?: number;
+  path?: string; title?: string; // ścieżka rang i id odznaki z tytułem
   feast?: { key: string; n: number; done?: boolean; lost?: boolean }; // tylko w kodzie wysłanym z karty wyzwania
   live?: LiveKey; // tylko w kodzie, gdy nadawca ma włączoną ligę na żywo
 }

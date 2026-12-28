@@ -1,5 +1,6 @@
 // Wyciąg do analizy przez AI (pomysł z CycleMetric): jeden plik Markdown z opisem treningów,
 // a na końcu te same dane jako JSON. Tylko dane zapisane w aplikacji.
+import { rankName } from '../data/ranks';
 import type { AppState } from '../types';
 import { finishedWorkouts, getExercise, getPlan } from '../store';
 import { best1RM, exerciseHistory, fmt, taggedSetLabel, weeklySetsPerMuscle, workoutTonnage } from './training';
@@ -23,7 +24,7 @@ export function aiExport(st: AppState): string {
   if (p.priorities.length) L.push(`- Priorytety: ${p.priorities.join(', ')}`);
   L.push(`- Cele dzienne: ${t.kcal} kcal, białko ${t.protein} g, woda ${t.waterL} l, kroki ${t.steps}`, '');
   L.push('## Podsumowanie', `- Treningi: ${g.sessions}, tonaż łącznie: ${Math.round(g.totalTonnage)} kg, rekordy: ${g.prs}`);
-  L.push(`- Poziom ${g.level} (stopień: ${g.rank.name}), typ zawodnika: ${g.cls.name}, seria: ${g.streak.current} dni w planie (rekord ${g.streak.best})`, '');
+  L.push(`- Poziom ${g.level} (ranga: ${rankName(g.rank)}), typ zawodnika: ${g.cls.name}, seria: ${g.streak.current} dni w planie (rekord ${g.streak.best})`, '');
   if (plan) {
     L.push(`## Aktywny plan: ${plan.name}`);
     plan.days.forEach(d => L.push(`- ${d.name}: ` + d.exercises.map(e => `${getExercise(e.exerciseId, st).name} ${e.sets}×${e.repMin}${e.repMax !== e.repMin ? '–' + e.repMax : ''}${e.priority === 'opt' ? ' (opc.)' : ''}`).join('; ')));

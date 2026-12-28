@@ -1,54 +1,71 @@
 import { useMemo } from 'react';
-import { useStore } from '../store';
+import { update, useStore } from '../store';
 import { computeGame, workoutXp, xpForLevel } from '../logic/game';
-import { CORPS, RANKS, rankIndex } from '../data/ranks';
+import { PATHS, STAR_EVERY, TOP, pathById, rankIndex, rankName, starsFor } from '../data/ranks';
+import { titleBadges } from '../logic/titles';
 import { THEMES, ownedThemes } from '../logic/themes';
 import RankBadge from '../ui/RankBadge';
 import { Sheet } from '../ui/common';
+import { haptic } from '../native';
 import { ThemeThumb } from './Themes';
 
 const LVL_THEMES = THEMES.filter(t => t.unit === 'LV');
+const sumXp = (from: number, to: number) => { let s = 0; for (let l = from; l < to; l++) s += xpForLevel(l); return s; };
 
-/** Drabinka stopni: gdzie jestem, ile brakuje do awansu i jakie motywy czekają po drodze. */
+const trainings = (n: number) => n + (n === 1 ? ' trening' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? ' treningi' : ' treningów');
+
+/** Rangi: wybór ścieżki i tytułu, droga do awansu i motywy, które czekają na kolejnych poziomach. */
 export default function Ranks({ onClose }: { onClose: () => void }) {
   const st = useStore(s => s);
   const g = useMemo(() => computeGame(st), [st]);
   const own = ownedThemes(st, g.stats);
-  const idx = rankIndex(g.level), cur = RANKS[idx], next = RANKS[idx + 1];
-  let left = -g.xpInLevel;
-  if (next) for (let l = g.level; l < next.lvl; l++) left += xpForLevel(l);
+  const path = pathById(st.settings.rankPath), ranks = path.ranks;
+  const idx = rankIndex(g.level, path.id), cur = g.rank, next = ranks[idx + 1];
+  const star = starsFor(g.level), fromLvl = next ? cur.lvl : TOP + star * STAR_EVERY, toLvl = next ? next.lvl : fromLvl + STAR_EVERY;
+  const left = sumXp(g.level, toLvl) - g.xpInLevel;
   const last = g.facts.slice(-10), avg = last.length ? last.reduce((a, f) => a + workoutXp(f), 0) / last.length : 0;
-  const span = next ? Array.from({ length: next.lvl - cur.lvl }, (_, i) => xpForLevel(cur.lvl + i)).reduce((a, b) => a + b, 0) : 1;
+  const titles = titleBadges(g.badges);
   return (
-    <Sheet title="Stopnie" onClose={onClose}>
+    <Sheet title="Rangi" onClose={onClose}>
+      <div className="pills mb12">{PATHS.map(x => (
+        <button key={x.id} className={'pill' + (x.id === path.id ? ' on' : '')} onClick={() => { update(s => { s.settings.rankPath = x.id; }); haptic('light'); }}>{x.icon} {x.name}</button>
+      ))}</div>
       <div className="card center">
-        <RankBadge rank={cur} size={112} />
-        <div className="display h2 mt8">{cur.name}</div>
+        <RankBadge rank={cur} size={124} />
+        <div className="display h2 mt8">{rankName(cur)}</div>
         <div className="or" style={{ fontWeight: 800 }}>{cur.nick} · LV {g.level}</div>
+        {g.title && <div className="small">Tytuł: <b>{g.title}</b></div>}
         <p className="small muted">{cur.line}</p>
-        {next ? <>
-          <div className="bdg-bar big"><i style={{ width: Math.max(0, Math.min(100, (1 - left / span) * 100)) + '%' }} /></div>
-          <div className="small mt8">Do awansu na <b>{next.name}</b>: {left.toLocaleString('pl-PL')} XP{avg ? `, czyli treningów: ok. ${Math.ceil(left / avg)}` : ''}</div>
-        </> : <div className="small">Wyżej już nic nie ma.</div>}
+        <div className="bdg-bar big"><i style={{ width: Math.max(0, Math.min(100, (1 - left / sumXp(fromLvl, toLvl)) * 100)) + '%' }} /></div>
+        <div className="small mt8">{next ? 'Do awansu na ' : 'Do kolejnej gwiazdki '}<b>{next ? next.name : '★' + (star + 1)}</b>: {left.toLocaleString('pl-PL')} XP{avg ? `, ok. ${trainings(Math.ceil(left / avg))}` : ''}</div>
       </div>
-      <p className="small muted">Stopień rośnie z poziomem, a poziom z treningów: serie, tonaż, rekordy i misje. Stopnia nie da się stracić przez przerwę. Po drodze odblokowujesz motywy.</p>
-      {CORPS.map(([c, label]) => <div key={c}>
-        <div className="sec-title">{label}</div>
-        {RANKS.map((x, i) => x.corps !== c ? null : (
-          <div key={x.name} className="li" style={i === idx ? { borderColor: 'var(--or)' } : undefined}>
-            <RankBadge rank={x} size={52} off={i > idx} />
-            <div className="grow">
-              <div className="t">{x.name}{i === idx && <span className="badge-mini">Ty</span>}</div>
-              <div className="s">LV {x.lvl} · {x.nick}</div>
-              {LVL_THEMES.filter(t => t.goal >= x.lvl && t.goal < (RANKS[i + 1]?.lvl ?? Infinity)).map(t => {
-                const secret = !!t.hint && !own.has(t.id);
-                return <div key={t.id} className="s or">🎨 {own.has(t.id) ? 'masz motyw' : 'motyw'} {secret ? '???' : t.name}{t.goal > x.lvl ? ` (LV ${t.goal})` : ''}</div>;
-              })}
+      <p className="small muted">{path.about} Ścieżkę zmienisz, kiedy chcesz: poziom i motywy zostają. Po {TOP} poziomie dostajesz gwiazdkę co {STAR_EVERY} poziomy.</p>
+
+      <div className="sec-title">Tytuł</div>
+      <div className="mb12">
+        {titles.length ? <div className="pills">
+          <button className={'pill' + (g.title ? '' : ' on')} onClick={() => update(s => { delete s.settings.title; })}>Bez tytułu</button>
+          {titles.map(b => <button key={b.badge.id} className={'pill' + (st.settings.title === b.badge.id ? ' on' : '')} onClick={() => { update(s => { s.settings.title = b.badge.id; }); haptic('light'); }}>{b.badge.icon} {b.badge.name}</button>)}
+        </div> : <div className="small muted">Każda odznaka na poziomie złota daje tytuł, który pokażesz na Dziś i w lidze.</div>}
+      </div>
+
+      {ranks.map((x, i) => {
+        const themes = LVL_THEMES.filter(t => t.goal >= x.lvl && t.goal < (ranks[i + 1]?.lvl ?? Infinity)), show = themes.find(t => !t.hint);
+        return (
+          <div key={x.lvl}>
+            {(i === 0 || x.group !== ranks[i - 1].group) && <div className="sec-title">{x.group || path.name}</div>}
+            <div className="li" style={i === idx ? { borderColor: 'var(--or)' } : undefined}>
+              <RankBadge rank={x} size={x.img ? 58 : 52} off={i > idx} />
+              <div className="grow">
+                <div className="t">{x.name}{i === idx && <span className="badge-mini">Ty</span>}</div>
+                <div className="s">LV {x.lvl} · {x.nick}</div>
+                {themes.map(t => <div key={t.id} className="s or">🎨 {own.has(t.id) ? 'masz motyw' : 'motyw'} {t.hint && !own.has(t.id) ? '???' : t.name}{t.goal > x.lvl ? ` (LV ${t.goal})` : ''}</div>)}
+              </div>
+              {show && <span className="rank-thumb"><ThemeThumb t={show} /></span>}
             </div>
-            {LVL_THEMES.filter(t => t.goal === x.lvl && !t.hint).map(t => <span key={t.id} className="rank-thumb"><ThemeThumb t={t} /></span>)}
           </div>
-        ))}
-      </div>)}
+        );
+      })}
     </Sheet>
   );
 }

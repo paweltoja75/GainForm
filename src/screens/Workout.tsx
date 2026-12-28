@@ -14,6 +14,7 @@ import { partLevelUps } from '../logic/physique';
 import { I, MUSCLE_GRAD, Sheet, Stepper, toast } from '../ui/common';
 import { NEXT_TYPE, SetFields, SetHeader, TYPE_NAME, weightStep } from '../ui/SetFields';
 import { cancelNotifications, haptic, N_REST, notifyOngoing, notifyRestAt, playRestEnd } from '../native';
+import { rankName } from '../data/ranks';
 import RankBadge from '../ui/RankBadge';
 import DayTags from '../ui/DayTags';
 import { BadgeLine } from '../ui/Badge';
@@ -358,7 +359,7 @@ export function Summary({ workout, onClose }: { workout: Workout; onClose: () =>
   const facts = g.facts.find(f => f.workout.id === workout.id);
   const xp = facts ? workoutXp(facts) : 0;
   const before = useMemo(() => computeGame({ ...st, workouts: st.workouts.filter(x => x.id !== workout.id) }), []); // eslint-disable-line react-hooks/exhaustive-deps
-  const lvlUp = g.level > before.level, rankUp = g.rank.lvl > before.rank.lvl;
+  const lvlUp = g.level > before.level, rankUp = g.rank.lvl > before.rank.lvl || (g.rank.over || 0) > (before.rank.over || 0);
   const parts = useMemo(() => partLevelUps(st, workout.id), []); // eslint-disable-line react-hooks/exhaustive-deps
   const newBadges = g.badges.filter((b, i) => b.rank > before.badges[i].rank);
   const tags = st.workouts.find(w => w.id === workout.id)?.tags;
@@ -377,7 +378,7 @@ export function Summary({ workout, onClose }: { workout: Workout; onClose: () =>
           <div className="xp display">+{xp} XP</div>
           {rankUp ? <div className="rank-up">
             <RankBadge rank={g.rank} size={120} />
-            <div className="lvlup display">AWANS! {g.rank.name.toUpperCase()}</div>
+            <div className="lvlup display">AWANS! {rankName(g.rank).toUpperCase()}</div>
             <div><b className="or">{g.rank.nick}</b> · LV {g.level}</div>
             <div className="small muted">{g.rank.line}</div>
           </div> : lvlUp && <div className="lvlup display">POZIOM {g.level}!</div>}

@@ -1,5 +1,17 @@
 [
   {
+    "version": "3.37.0",
+    "date": "2026-12-28",
+    "title": "7 ścieżek rang, tytuły i gwiazdki",
+    "changes": [
+      "Rangi w 7 ścieżkach do wyboru: Wojsko Polskie, US Army (29 stopni), Siłownia (od Kanapowca do Boga siłowni), Wikingowie, Legion rzymski, Samuraje i Rycerstwo. Razem 135 rang, każda z własną odznaką.",
+      "Ścieżkę wybierasz po dotknięciu rangi na ekranie Dziś i możesz ją zmieniać do woli. Poziom, XP i motywy zostają.",
+      "Tytuły: każda odznaka na poziomie złota daje tytuł, np. „Łowca rekordów”. Wybrany widać na Dziś i w lidze.",
+      "Po 60 poziomie droga się nie kończy: co 3 poziomy dostajesz kolejną gwiazdkę przy randze.",
+      "W lidze widać ścieżkę, rangę i tytuł znajomego, gdy ma tę samą wersję."
+    ]
+  },
+  {
     "version": "3.36.0",
     "date": "2026-12-28",
     "title": "Twoja postać: ludzik, któremu rosną mięśnie",
