@@ -14,7 +14,10 @@ export type Rgb = [number, number, number]; // liniowo, 0–1
 export interface BodyLook {
   grow: Record<string, number>;                     // 0 = szczupły, 1 = maksymalny
   color: Record<string, Rgb>; glow?: Record<string, number>;
-  accent: Rgb; skin: Rgb; pick?: string;            // pick = wyróżniona partia
+  show: Record<string, number>;                     // 1 = mięsień odsłonięty (włókna w kolorze color), 0 = skóra
+  pose?: Rgb;                                       // gdy podane, w pozach odsłania się główny mięsień w tym kolorze
+  bare?: boolean;                                   // bez spodenek, żeby było widać nogi
+  accent: Rgb; skin: Rgb;
 }
 interface Data { mesh: ArrayBuffer; shape: ArrayBuffer; img: ImageBitmap[] }
 
@@ -48,16 +51,20 @@ const FLEXED: Record<PoseId, string[]> = {
   lats: ['plecy', 'klatka', 'czworoglowe'], most: ['klatka', 'kaptury', 'barki', 'biceps', 'triceps', 'przedramiona', 'czworoglowe'], side: ['klatka', 'biceps', 'triceps', 'lydki', 'dwuglowe'], abs: ['brzuch', 'czworoglowe', 'plecy']
 };
 
+/** Mięsień, który dana poza ma pokazać. */
+const REVEAL: Partial<Record<PoseId, string[]>> = { ready: ['barki'], biceps: ['biceps'], back: ['plecy'], lats: ['klatka'], most: ['kaptury', 'barki'], side: ['klatka', 'triceps'], abs: ['brzuch'] };
+
 export class BodyScene {
   private gl: WebGL2RenderingContext;
   private body!: WebGLProgram; private shad!: WebGLProgram; private floor!: WebGLProgram;
-  private vao!: WebGLVertexArrayObject; private fvao!: WebGLVertexArrayObject; private count = 0;
+  private vao!: WebGLVertexArrayObject; private fvao!: WebGLVertexArrayObject; private count = 0; private cloth: [number, number] = [0, 0];
   private tex: WebGLTexture[] = []; private depth!: WebGLTexture; private fbo!: WebGLFramebuffer;
   private joints: [V3[], V3[]] = [[], []]; private bones = new Float32Array(BONES.length * 12);
   private loc = new Map<WebGLProgram, Record<string, WebGLUniformLocation | null>>();
   private raf = 0; private last = 0; private time = 0; private ready = false; private dead = false;
   private from = flat(POSES.stand); private to = flat(POSES.stand); private cur = flat(POSES.stand); private pt = 1; private pose: PoseId = 'stand';
   private grow = new Float32Array(GROUPS.length); private flexed = new Float32Array(GROUPS.length); private first = true;
+  private show = new Float32Array(GROUPS.length); private shorts = 1; private col = new Float32Array(GROUPS.length * 4);
   look: BodyLook; yaw = 0; spin = 0; zoom = 1; camY = .2; view = { zoom: 1, y: .2 }; female: boolean; still = false; ring = true; paused = false; fps = 60;
 
   constructor(private canvas: HTMLCanvasElement, sex: 'm' | 'k', look: BodyLook, private onReady?: () => void) {
@@ -108,7 +115,11 @@ export class BodyScene {
     this.joints = [0, 1].map(s => Array.from({ length: nb }, (_, i) => [f[(s * nb + i) * 3], f[(s * nb + i) * 3 + 1], f[(s * nb + i) * 3 + 2]] as V3)) as [V3[], V3[]];
     o = attr(d.mesh, 8, 4, 2, gl.UNSIGNED_SHORT, 4, 'norm');
     o = attr(d.mesh, o, 5, 4, gl.UNSIGNED_BYTE, 4, 'int'); o = attr(d.mesh, o, 6, 4, gl.UNSIGNED_BYTE, 4, 'norm');
-    o = attr(d.mesh, o, 7, 4, gl.UNSIGNED_BYTE, 4, 'int'); o = attr(d.mesh, o, 8, 4, gl.UNSIGNED_BYTE, 4, 'norm'); o = attr(d.mesh, o, 9, 4, gl.UNSIGNED_BYTE, 4, 'norm');
+    o = attr(d.mesh, o, 7, 4, gl.UNSIGNED_BYTE, 4, 'int'); o = attr(d.mesh, o, 8, 4, gl.UNSIGNED_BYTE, 4, 'norm'); 
+    // Spodenki to osobny kawałek listy trójkątów: tylko one są widoczne także od środka.
+    const ex = new Uint8Array(d.mesh, o, n * 4); o = attr(d.mesh, o, 9, 4, gl.UNSIGNED_BYTE, 4, 'norm');
+    const ix = new Uint16Array(d.mesh, o, ni), is3 = (i: number) => ex[ix[i] * 4 + 1] === 120;
+    let c0 = 0; while (c0 < ni && !is3(c0)) c0 += 3; let c1 = c0; while (c1 < ni && is3(c1)) c1 += 3; this.cloth = [c0, c1];
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(d.mesh, o, ni * 2), gl.STATIC_DRAW);
     this.fvao = gl.createVertexArray()!; gl.bindVertexArray(this.fvao);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -146,6 +157,15 @@ export class BodyScene {
       const t = g ? this.look.grow[g] ?? 0 : Object.values(this.look.grow).reduce((a, b) => a + b, 0) / Math.max(1, Object.keys(this.look.grow).length);
       this.grow[i] += (t - this.grow[i]) * j; this.flexed[i] += ((on.includes(g) ? (g === 'biceps' ? 1.9 : 1) : .15) * this.cur[FLEX] - this.flexed[i]) * j;
     });
+    const L = this.look, rev = L.pose ? REVEAL[this.pose] || [] : [], q = this.first ? 1 : 1 - Math.exp(-dt * 3.2);
+    GROUPS.forEach((g, i) => {
+      const posed = rev.includes(g), t = Math.max(L.show[g] ?? 0, posed ? .5 + .5 * this.cur[FLEX] : 0);
+      // Kolor zmienia się od razu tylko wtedy, gdy mięsień jest zakryty. Inaczej przechodzi płynnie.
+      const c = L.show[g] || !L.pose ? L.color[g] || L.skin : L.pose, k = this.show[i] < .03 ? 1 : q;
+      for (let a = 0; a < 3; a++) this.col[i * 4 + a] += (c[a] - this.col[i * 4 + a]) * k;
+      this.col[i * 4 + 3] += ((L.glow?.[g] || 0) - this.col[i * 4 + 3]) * k; this.show[i] += (t - this.show[i]) * q;
+    });
+    const s = L.bare ? 0 : 1; this.shorts = this.first ? s : this.shorts + Math.max(-dt / .8, Math.min(dt / .8, s - this.shorts));
     this.zoom += (this.view.zoom - this.zoom) * j; this.camY += (this.view.y - this.camY) * j;
     this.first = false;
   }
@@ -169,21 +189,29 @@ export class BodyScene {
     const eye = R([0, cy + 1.6, dist]), at: V3 = [0, cy, 0], fy = 1 / Math.tan(fov / 2), N = Math.max(1, dist - 14), F = dist + 14;
     const view = mat(eye, at, () => [fy / asp, fy, -(F + N) / (F - N), -2 * F * N / (F - N), -1]);
     const key = R([9, 17, 15]), light = mat(key, [0, 0, 0], () => [1 / 11, 1 / 11, -2 / 40, -46 / 40, 0]);
-    const G = new Float32Array(GROUPS.length * 4), C = new Float32Array(GROUPS.length * 4);
-    GROUPS.forEach((g, i) => { G[i * 4] = this.grow[i]; G[i * 4 + 1] = this.flexed[i]; const col = this.look.color[g] || this.look.skin; C.set(col, i * 4); C[i * 4 + 3] = this.look.glow?.[g] || 0; });
-    const pass = (p: WebGLProgram, m: Mat4) => { gl.useProgram(p); gl.uniformMatrix4fv(this.u(p, 'uView'), false, m); gl.uniform4fv(this.u(p, 'uBone'), this.bones); gl.uniform4fv(this.u(p, 'uGrow'), G); gl.uniform1f(this.u(p, 'uScale'), 1 / RIG.scale); };
-    gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.bindVertexArray(this.vao);
+    const G = new Float32Array(GROUPS.length * 4);
+    GROUPS.forEach((_, i) => { G[i * 4] = this.grow[i]; G[i * 4 + 1] = this.flexed[i]; });
+    const pass = (p: WebGLProgram, m: Mat4) => { gl.useProgram(p); gl.uniformMatrix4fv(this.u(p, 'uView'), false, m); gl.uniform4fv(this.u(p, 'uBone'), this.bones); gl.uniform4fv(this.u(p, 'uGrow'), G); gl.uniform1f(this.u(p, 'uScale'), 1 / RIG.scale); gl.uniform1f(this.u(p, 'uShorts'), ease(this.shorts)); };
+    const tris = () => {
+      const [a, z] = this.cloth, T = gl.TRIANGLES, U = gl.UNSIGNED_SHORT;
+      if (this.shorts > 0) { gl.disable(gl.CULL_FACE); gl.drawElements(T, z - a, U, a * 2); }
+      gl.enable(gl.CULL_FACE); gl.drawElements(T, a, U, 0); gl.drawElements(T, this.count - z, U, z * 2);
+    };
+    gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindVertexArray(this.vao);
     gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, 1024, 1024); gl.clear(gl.DEPTH_BUFFER_BIT); pass(this.shad, light); gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, 1024, 1024); gl.clear(gl.DEPTH_BUFFER_BIT); pass(this.shad, light); tris();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     [...this.tex, this.depth].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
     const L = this.look, b = this.body; pass(b, view);
     gl.uniformMatrix4fv(this.u(b, 'uLight'), false, light); ['uNormal', 'uMask', 'uGroups', 'uShadow'].forEach((n, i) => gl.uniform1i(this.u(b, n), i));
     gl.uniform3fv(this.u(b, 'uEye'), eye); gl.uniform3fv(this.u(b, 'uKey'), key); gl.uniform3fv(this.u(b, 'uAccent'), L.accent); gl.uniform3fv(this.u(b, 'uSkin'), L.skin);
-    gl.uniform3fv(this.u(b, 'uEyeGlow'), L.accent.map(x => .04 + Math.pow(x, .6)) as V3); gl.uniform4fv(this.u(b, 'uCol'), C); gl.uniform1f(this.u(b, 'uTop'), this.female ? 1 : 0);
-    gl.uniform1f(this.u(b, 'uPick'), L.pick ? GROUPS.indexOf(L.pick) : 0); gl.uniform1f(this.u(b, 'uTime'), t); gl.uniform1f(this.u(b, 'uLight0'), 1);
+    gl.uniform4fv(this.u(b, 'uCol'), this.col); gl.uniform1fv(this.u(b, 'uShow'), this.show);
+    // Mruga co kilka sekund, czasem dwa razy pod rząd. W napiętej pozie mruży oczy.
+    const m = t % 4.7, blink = (x: number) => Math.min(1, Math.abs(x) / .09); gl.uniform1f(this.u(b, 'uBlink'), Math.min(blink(m - 3), Math.floor(t / 4.7) % 3 ? 1 : blink(m - 3.3)) * (1 - .18 * fl));
+    gl.uniform1f(this.u(b, 'uTop'), this.female ? 1 : 0);
+    gl.uniform1f(this.u(b, 'uTime'), t);
     gl.uniform3fv(this.u(b, 'uF'), R([-.75, .25, .62])); gl.uniform3fv(this.u(b, 'uR1'), R([.9, .35, -.75])); gl.uniform3fv(this.u(b, 'uR2'), R([-.9, .25, -.7]));
-    gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0);
+    tris();
     if (this.ring) {
       const q = this.floor; gl.useProgram(q); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(this.fvao);
       gl.uniformMatrix4fv(this.u(q, 'uView'), false, view); gl.uniformMatrix4fv(this.u(q, 'uLight'), false, light); gl.uniform1i(this.u(q, 'uShadow'), 3); gl.uniform3fv(this.u(q, 'uAccent'), L.accent); gl.uniform1f(this.u(q, 'uY'), FLOOR); gl.uniform1f(this.u(q, 'uR'), 5.6);

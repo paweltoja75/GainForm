@@ -1,5 +1,5 @@
 import type { AppState } from '../types';
-import { finishedWorkouts, getExercise } from '../store';
+import { finishedWorkouts, getExercise, parseDate } from '../store';
 import type { Muscle } from '../data/exercises';
 import { MUSCLE_RECOVERY_H, isCounted, recoveryMap } from './training';
 
@@ -68,6 +68,16 @@ export function bodyForm(size: Record<Part, number>): Form {
 export type RestState = 'ready' | 'mid' | 'tired';
 /** Te same progi co w Progresie: od 85% partia jest gotowa. */
 export const restState = (pct: number): RestState => pct >= 85 ? 'ready' : pct >= 55 ? 'mid' : 'tired';
+
+/** Partie trenowane w ostatnich 7 dniach, także pomocniczo. Postać pokazuje na nich kolor regeneracji. */
+export function trainedRecently(st: AppState, now = Date.now()): Record<Part, boolean> {
+  const out = Object.fromEntries(PARTS.map(p => [p, false])) as Record<Part, boolean>;
+  finishedWorkouts(st).forEach(w => {
+    const h = (now - (w.finishedAt || parseDate(w.date).getTime())) / 3.6e6; if (h < 0 || h > 168) return;
+    w.exercises.forEach(el => { if (!el.sets.some(isCounted)) return; const ex = getExercise(el.exerciseId, st); [ex.muscle, ...ex.secondary].forEach(m => { if (m !== 'calosc') out[m] = true; }); });
+  });
+  return out;
+}
 
 /** Za ile godzin partia wróci do 85%. 0 = już gotowa. */
 export function hoursToReady(st: AppState, now = Date.now()): Record<Part, number> {

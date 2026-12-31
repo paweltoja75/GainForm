@@ -14,11 +14,20 @@ void body(out vec3 p, out vec3 n, out float g) {
   p = vec3(dot(r0, h), dot(r1, h), dot(r2, h)); n = normalize(vec3(dot(r0.xyz, n0), dot(r1.xyz, n0), dot(r2.xyz, n0)));
 }
 `;
-export const SHADOW_VS = BODY + `void main() { vec3 p, n; float g; body(p, n, g); gl_Position = uView * vec4(p - n * .02, 1.); }`;
+// Spodenki: v = 0 pas, 1 koniec nogawki. uShorts mówi, dokąd teraz sięgają (1 = założone, 0 = zdjęte).
+const WEAR = `
+uniform float uShorts;
+/** Czy ten fragment zasłaniają spodenki albo jest zdjętą częścią spodenek. */
+bool hidden(int mt, float bodyV, float clothV) {
+  if (mt == 3) return clothV < 0. || clothV > uShorts || uShorts < .03;
+  return mt == 0 && bodyV * 2. - .5 > .04 && bodyV * 2. - .5 < uShorts - .10;
+}`;
+export const SHADOW_VS = BODY + `out vec3 vEx; void main() { vec3 p, n; float g; body(p, n, g); vEx = vec3(aEx.yz, aUv.y); gl_Position = uView * vec4(p - n * .02, 1.); }`;
 export const SHADOW_FS = `#version 300 es
-precision mediump float; void main() {}`;
-export const BODY_VS = BODY + `uniform mat4 uLight; out vec3 vP; out vec3 vN; out vec2 vUv; out vec4 vL; out float vG; out float vEye;
-void main() { body(vP, vN, vG); vUv = aUv; vEye = aEx.y; vL = uLight * vec4(vP + vN * .06, 1.); gl_Position = uView * vec4(vP, 1.); }`;
+precision highp float; in vec3 vEx; ${WEAR}
+void main() { if (hidden(int(vEx.x * 6.375 + .5), vEx.y, vEx.z * 2. - .5)) discard; }`;
+export const BODY_VS = BODY + `uniform mat4 uLight; out vec3 vP; out vec3 vN; out vec2 vUv; out vec4 vL; out float vG; out vec3 vEx;
+void main() { body(vP, vN, vG); vUv = aUv; vEx = vec3(aEx.yz, aBig.y * uScale); vL = uLight * vec4(vP + vN * .06, 1.); gl_Position = uView * vec4(vP, 1.); }`;
 
 const SHADE = `
 uniform highp sampler2DShadow uShadow;
@@ -27,45 +36,58 @@ float shadow(vec4 l) {
   float s = 0.; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) s += texture(uShadow, vec3(q.xy + vec2(i, j) * 1.3 / 1024., q.z - .0016));
   return s / 9.;
 }`;
+// Materiały: 0 ciało, 1 głowa, 2 oko, 3 spodenki, 4 but (scripts/body/parts.py).
 export const BODY_FS = `#version 300 es
 precision highp float; precision highp int;
-in vec3 vP; in vec3 vN; in vec2 vUv; in vec4 vL; in float vG; in float vEye;
-uniform sampler2D uNormal, uMask, uGroups; uniform vec3 uEye, uKey, uAccent, uSkin, uEyeGlow; uniform vec4 uCol[13]; uniform vec3 uF, uR1, uR2; uniform float uTop, uPick, uTime, uLight0;
+in vec3 vP; in vec3 vN; in vec2 vUv; in vec4 vL; in float vG; in vec3 vEx;
+uniform sampler2D uNormal, uMask, uGroups; uniform vec3 uEye, uKey, uAccent, uSkin; uniform vec4 uCol[13]; uniform float uShow[13]; uniform vec3 uF, uR1, uR2; uniform float uTop, uTime, uBlink;
 out vec4 o;
-${SHADE}
+${SHADE}${WEAR}
 float ggx(vec3 n, vec3 v, vec3 l, float r) { vec3 h = normalize(v + l); float a = r * r, d = dot(n, h); d = d * d * (a * a - 1.) + 1.; return a * a / (3.14 * d * d) * .25 / max(.12, dot(l, h) * dot(l, h)); }
 void main() {
-  vec3 N = normalize(vN), V = normalize(uEye - vP);
-  if (vEye > .5) { o = vec4(uEyeGlow * (.7 + .4 * max(0., dot(N, V))), 1.); return; }
-  vec3 tn = texture(uNormal, vUv).xyz, mk = texture(uMask, vUv).xyz; int id = int(texture(uGroups, vUv).r * 255. / 16. + .5);
-  // Rzeźba mięśni: im większy mięsień, tym głębsze bruzdy.
-  vec3 px = dFdx(vP), py = dFdy(vP); vec2 ux = dFdx(vUv), uy = dFdy(vUv); float det = ux.x * uy.y - uy.x * ux.y;
-  vec3 Tg = (px * uy.y - py * ux.y) * sign(det), Bt = (py * ux.x - px * uy.x) * sign(det);
-  Tg = normalize(Tg - N * dot(N, Tg)); Bt = normalize(Bt - N * dot(N, Bt));
-  float cloth = max(mk.y, mk.z * uTop), def = (.32 + .95 * clamp(vG, 0., 1.)) * (1. - .72 * cloth);
-  vec2 sl = (tn.xy - .4982) * 2. * 1.6 * def; vec3 n = normalize(N - Tg * sl.x + Bt * sl.y);
-  float cv = smoothstep(.08, .85, tn.z), cav = mix(1., cv, .5 + .5 * def), fib = (mk.x - .5) * 3., m = id == 0 ? 0. : 1.;
-  vec4 col = uCol[id];
-  // Głowa, dłonie, stopy i ścięgna: ciemna stal. Mięśnie: kolor motywu, w bruzdach prawie czarny.
-  vec3 deep = col.rgb * col.rgb * .16 + .006;
-  vec3 alb = id == 0 ? uSkin : mix(deep, col.rgb, clamp(.42 + .5 * fib, .03, 1.2)) * mix(.45, 1., smoothstep(.0, 1., cv));
-  alb = mix(alb * .16 + .003, alb, mix(cav, 1., cloth * .5));
-  float rough = mix(.40, mix(.30, .52, .5 - .5 * fib), m);
-  alb = mix(alb, mix(vec3(.012), col.rgb * .16, m * .6), cloth); rough = mix(rough, .7, cloth);
-  if (uPick > 0. && int(uPick + .5) != id) alb = mix(alb, vec3(dot(alb, vec3(.3, .5, .2))) * .35, .85);
-  float sh = shadow(vL), ao = mix(.45, 1., cav) * (.72 + .28 * n.y);
-  vec3 K = normalize(uKey - vP), c = vec3(0.);
-  float kd = clamp((dot(n, K) + .12) / 1.12, 0., 1.) * sh;
-  vec3 F = normalize(uF); float fd = clamp(dot(n, F) * .5 + .5, 0., 1.);
-  c += alb * (vec3(2.5, 2.4, 2.3) * kd + (vec3(.26, .30, .38) + uAccent * .12) * fd * fd * ao + vec3(.10, .10, .12) * ao);
-  c += vec3(1., .96, .9) * ggx(n, V, K, rough) * max(0., dot(n, K)) * sh * cav * cav * mix(mix(.55, .75, m), .12, cloth);
+  vec3 N = normalize(vN), V = normalize(uEye - vP), n = N, alb = uSkin, glow = vec3(0.); int mt = int(vEx.x * 6.375 + .5);
+  float rough = .62, spec = .5, ao = 1., rim = .8, cv = vUv.y * 2. - .5;
+  vec2 dx = dFdx(vUv), dy = dFdy(vUv); vec3 px = dFdx(vP), py = dFdy(vP);
+  vec4 bump = texture(uNormal, vUv, 1.7), fine = texture(uNormal, vUv), mk = texture(uMask, vUv); int id = int(texture(uGroups, vUv).r * 255. / 16. + .5);
+  if (hidden(mt, vEx.y, cv)) discard;
+  if (mt == 2) {
+    vec2 e = vUv * 2. - 1.; e.y /= max(.06, uBlink); float r = dot(e, e); if (r > 1.) discard;
+    o = vec4(mix(vec3(1.), pow(uAccent, vec3(.45)), .12 + .5 * smoothstep(.45, 1., r)), 1.); return;
+  }
+  if (mt == 0) {
+    float cloth = mk.y * (vEx.z > 3. ? uTop : 1.), big = clamp(vG, 0., 1.), show = id == 0 ? 0. : uShow[id] * (1. - cloth);
+    // Mięsień odsłania się od środka na zewnątrz, a na brzegu zostaje jasna obwódka jak nacięta skóra.
+    float fw = fwidth(fine.z), far = 1. - .65 * smoothstep(.06, .30, fw);
+    float cut = mix(1.16, .20, show), w = .035 + min(fw, .12), in_ = smoothstep(cut - w, cut + w, fine.z) * step(.001, show), line = in_ * (1. - smoothstep(cut + .06, cut + .20 + w, fine.z));
+    float det = dx.x * dy.y - dy.x * dx.y; vec3 Tg = (px * dy.y - py * dx.y) * sign(det), Bt = (py * dx.x - px * dy.x) * sign(det);
+    Tg = normalize(Tg - N * dot(N, Tg)); Bt = normalize(Bt - N * dot(N, Bt));
+    float def = (.34 + .86 * big) * (1. - .75 * cloth); vec2 sl = mix(bump.xy, fine.xy, in_) - .4982; sl *= 2. * mix(1.5, 1.35, in_) * def; n = normalize(N - Tg * sl.x + Bt * sl.y);
+    float cav = smoothstep(.02, .75, bump.z); ao = mix(1., cav, mix(.35, .62, big) * (1. - cloth));
+    vec4 col = uCol[id]; float fib = clamp(.5 + (mk.x - .5) * 2.6, 0., 1.); vec3 ivory = vec3(.78, .66, .56);
+    vec3 meat = mix(col.rgb * mix(.30, .55, fib), mix(col.rgb, ivory, .22), smoothstep(.55, 1., fib)); meat = mix(meat, col.rgb, .35);
+    meat = mix(meat, ivory * mix(.62, 1., fib), smoothstep(.25, .95, mk.z) * .5 * far); meat = mix(meat, ivory, line * .85 * far * smoothstep(.6, 1., show));
+    alb = mix(alb, meat, in_); rough = mix(rough, .40, in_); spec = mix(spec, .8, in_);
+    glow = col.rgb * col.a * (.75 + .25 * sin(uTime * 2.6)) * in_ * (1. - line);
+    float edge = cloth * (1. - smoothstep(.75, .98, cloth)) * smoothstep(.25, .5, cloth); alb = mix(alb, mix(mix(vec3(.011), uCol[id].rgb * .4, vEx.z > 3. && id > 0 ? uShow[id] * .8 : 0.), uAccent * .8, edge), smoothstep(.3, .55, cloth)); spec *= 1. - .7 * cloth;
+  } else if (mt == 3) {
+    // Materiał: miękkie fałdy, gumka w pasie, lamówka na nogawce i pasek z boku w kolorze motywu.
+    float side = abs(vUv.x - .5), trim = smoothstep(uShorts - .085, uShorts - .075, cv), stripe = smoothstep(.034, .028, side) * step(.12, cv), band = smoothstep(.115, .105, cv);
+    float fold = sin(vUv.x * 21. + cv * 5.) * .5 + sin(vUv.x * 9. - cv * 11.) * .5; n = normalize(N + normalize(cross(N, vec3(0., 1., 0.))) * fold * .16 * smoothstep(.1, .9, cv));
+    alb = mix(vec3(.009, .009, .0105) * (1. + .5 * band), uAccent * .85 + .02, max(trim, stripe)); alb *= 1. - .55 * band * smoothstep(.3, .6, abs(sin(vUv.x * 160.)));
+    ao = mix(1., .55, smoothstep(.02, .0, abs(cv - .112))); rough = .75; spec = .25; rim = .45 * smoothstep(0., .08, .5 - side); if (!gl_FrontFacing) { n = -n; ao = .35; rim = 0.; }
+  } else if (mt == 4) {
+    float h = vUv.y * 1.4, x = vUv.x, sole = smoothstep(.30, .285, h + .05 * smoothstep(.55, 1., x)), top = smoothstep(.2, .6, N.y);
+    float lace = top * step(.40, x) * step(x, .68) * smoothstep(.45, .6, abs(sin(x * 58.))), mark = smoothstep(.05, .035, abs(h - .30 - (x - .22) * 1.5)) * step(.24, x) * step(x, .62) * (1. - top);
+    alb = mix(vec3(.016), uAccent * .85 + .02, max(max(lace, mark), smoothstep(.02, .012, abs(h - .30)))); alb = mix(alb, vec3(.62), sole); rough = .5; ao = mix(.6, 1., smoothstep(.0, .25, h));
+  } else rough = .5;
+  float sh = shadow(vL); ao *= .74 + .26 * n.y;
+  vec3 K = normalize(uKey - vP), F = normalize(uF), R1 = normalize(uR1), R2 = normalize(uR2);
+  float kd = clamp((dot(n, K) + .2) / 1.2, 0., 1.) * mix(.12, 1., sh), fd = clamp(dot(n, F) * .5 + .5, 0., 1.), fr = pow(1. - max(0., dot(N, V)), 3.);
+  vec3 c = alb * (vec3(2.7, 2.6, 2.5) * kd + (vec3(.52, .56, .64) + uAccent * .10) * fd * fd * ao + vec3(.20, .20, .23) * ao);
+  c += vec3(1., .97, .92) * ggx(n, V, K, rough) * max(0., dot(n, K)) * sh * ao * spec * .8;
   // Kontra z obu stron w kolorze motywu.
-  float fr = pow(1. - max(0., dot(n, V)), 3.);
-  vec3 R1 = normalize(uR1), R2 = normalize(uR2);
-  c += (uAccent * 1.5 + .16) * (max(0., dot(n, R1)) + max(0., dot(n, R2))) * (.22 + fr * 1.5) * mix(.15, 1., cav) * mix(.5, 1., m);
-  float pulse = .75 + .25 * sin(uTime * 2.6);
-  c += col.rgb * col.a * pulse * (.35 + .65 * cav) * m * (1. - .6 * cloth);
-  c *= uLight0; c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14);
+  c += (uAccent * 1.1 + .12) * (max(0., dot(n, R1)) + max(0., dot(n, R2))) * (.10 + fr * 1.2) * ao * rim + glow;
+  c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14);
   o = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.);
 }`;
 // Podest: cień postaci, poświata i pierścień w kolorze motywu.

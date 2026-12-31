@@ -13,14 +13,13 @@ R = int(os.environ.get('RES', 2048))
 rng = np.random.default_rng(7)
 
 # ---- siatka: ciało + gałki oczne ----
-use = groups['body'] + groups['helper-l-eye'] + groups['helper-r-eye']
+use = groups['body']
 nbody = len(groups['body'])
 lean, big = bodies('male')
 W = np.zeros((len(v0), len(rig))); bones = list(rig)
 for b, ws in weights.items():
     if b in rig:
         for i, w in ws: W[i, bones.index(b)] = w
-for s in 'lr': W[groups_v[f'helper-{s}-eye'], :] = 0; W[groups_v[f'helper-{s}-eye'], bones.index('head')] = 1
 bw = {k: W[:, [i for i, b in enumerate(bones) if b.startswith(k)]].sum(1) for k in ['upperarm', 'lowerarm', 'thigh', 'calf', 'spine', 'clavicle', 'pelvis', 'neck', 'head', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky', 'foot', 'ball']}
 
 # ---- rozwinięcie UV ----
@@ -119,7 +118,7 @@ gu, gv = slope(1, lu), slope(0, lv)
 enc = lambda g: np.clip(127.5 + np.clip(g, -1.6, 1.6) / 1.6 * 127, 0, 255).astype('uint8')
 fibre = full(f); C = full(cav); 
 Image.fromarray(np.dstack([enc(gu), enc(gv), np.clip(255 * C, 0, 255).astype('uint8')])).save(f'{OUT}/normal.webp', quality=88, method=6)
-# maska: R = włókna (jasność), G = strój dolny, B = strój górny (kobieta)
+# maska: R = włókna (jasność), G = strój (majtki, a powyżej wysokości 3 góra kobiety), B = ścięgna
 def soft(x, w=.02): return np.clip(.5 + x / w * .5, 0, 1)
 y, x = pos[:, 1], pos[:, 0]
 ftorso = (c[:, 4] > .3)
@@ -128,14 +127,24 @@ low = np.where(back, .62 - .0 * x, .38 + np.maximum(0, x - .25) * .55); hi = np.
 short = soft(np.minimum(y - low, hi - y), .03) * (c[:, 2] > .2) * (pos[:, 0] < 2.6)
 topm = soft(np.minimum(np.minimum(y - 4.15, np.where(back, 5.35, 5.5 + np.maximum(0, x - .55) * 1.6) - y), 9), .03) * ftorso * (x < 2.25) * (c[:, 1] < .1)
 strap = soft(.17 - np.abs(x - 1.15), .03) * ((y > 5.2) & (y < 6.75)) * ftorso
-Image.fromarray(np.dstack([np.clip(128 + 42 * fibre, 0, 255).astype('uint8'), (255 * full(short)).astype('uint8'), (255 * full(np.maximum(topm, strap))).astype('uint8')])).resize((R // 2, R // 2), Image.LANCZOS).save(f'{OUT}/mask.webp', quality=86, method=6)
+# ścięgna: jasne końce mięśnia, postrzępione wzdłuż włókien
+lo = np.array(ndi.labeled_comprehension(along, reg, np.arange(len(M) + 1), lambda v: np.percentile(v, 2) if len(v) else 0, float, 0))
+hi_ = np.array(ndi.labeled_comprehension(along, reg, np.arange(len(M) + 1), lambda v: np.percentile(v, 98) if len(v) else 1, float, 1))
+al = np.clip((along - lo[reg]) / np.maximum(.01, hi_[reg] - lo[reg]), 0, 1); al = np.abs(al - .5) * 2
+tend = np.clip((al + .13 * f - .80) / .22, 0, 1) * (reg > 0)
+wear = np.maximum(short * 1.0, np.maximum(topm, strap))
+Image.fromarray(np.dstack([np.clip(128 + 42 * fibre, 0, 255).astype('uint8'), (255 * full(wear)).astype('uint8'), (255 * full(tend)).astype('uint8')])).resize((R // 2, R // 2), Image.LANCZOS).save(f'{OUT}/mask.webp', quality=86, method=6)
 gid = np.array([0] + [GROUPS.index(m[1]) for m in M])
 ids = full(gid[reg]).round().astype('uint8')
 Image.fromarray((ids * 16)[::2, ::2]).save(f'{OUT}/groups.png', optimize=True)
 
 # ---- wierzchołki (rozcięte na szwach UV) ----
 key, tris, vid, uid = {}, [], [], []
-for f_ in use:
+ankle = -7.45  # od tej wysokości w dół zamiast stopy jest but
+def keep(f_):
+    v = faces[f_]
+    return not (all(big[v, 1] < ankle) or (all(big[v, 1] > 7.45) and all(bw['head'][v] > .3)))
+for f_ in filter(keep, use):
     q = []
     for vv, uu in zip(faces[f_], uvfaces[f_]):
         k = (vv, uu)
@@ -167,6 +176,7 @@ Wb = np.column_stack([W[:, bones.index(b)] for b in BONES]); Wb[:, 0] += W[:, bo
 Wb[Wb.sum(1) == 0, 0] = 1
 for _ in range(2): Wb = np.where(extrem[:, None], Wb, .5 * Wb + .5 * (L @ Wb))
 SC = 3000
+from parts import build_parts, neck, wear_v
 def shape_out(sex):
     ln, bg = bodies(sex); ln, bg = ln.copy(), bg.copy()
     # wygładzenie sutków i pępka, żeby skóra nie kłóciła się z mięśniami
@@ -174,22 +184,27 @@ def shape_out(sex):
     nav = (np.abs(big[:, 1] - 2.6) < .35) & (np.abs(big[:, 0]) < .35) & (big[:, 2] > .3)
     for X in (ln, bg):
         for _ in range(12): X[ch | nav] = .5 * X[ch | nav] + .5 * (L @ X)[ch | nav]
-    dd = dv.copy()
-    for _ in range(1): dd = .6 * dd + .4 * (L @ dd)
-    body = allt[:sum(len(faces[f_]) - 2 for f_ in use[:nbody])]
-    k = 1.0 if sex == 'male' else .45
-    bg += normals(bg, body) * (dd * 1.05 * k)[:, None]
+    ln, bg = (neck(X, joint(X, rig['head']['head']), bw) for X in (ln, bg))
+    dd = .6 * dv + .4 * (L @ dv)
+    bg += normals(bg, allt) * (dd * 1.05 * (1.0 if sex == 'male' else .45))[:, None]
     n0, n1_ = normals(ln, allt), normals(bg, allt)
-    jo = [[joint(X, rig[b]['head']) for b in BONES] + [joint(X, rig['hand_' + s]['tail']) for s in 'lr'] for X in (ln, bg)]
-    o = b''.join([np.round(ln[vid] * SC).astype('<i2').tobytes(), np.round(bg[vid] * SC).astype('<i2').tobytes(),
-        np.round(n0[vid] * 127).astype('i1').tobytes(), np.round(n1_[vid] * 127).astype('i1').tobytes(), np.array(jo, '<f4').tobytes()])
-    open(f'{OUT}/{sex}.bin', 'wb').write(o); return ln, bg
-for s in ('male', 'female'): shape_out(s)
+    J = [[joint(X, rig[b]['head']) for b in BONES] + [joint(X, rig['hand_' + s]['tail']) for s in 'lr'] for X in (ln, bg)]
+    pr = build_parts(ln, bg, [dict(zip(BONES, j)) for j in J], dict(big=big, faces=faces, use=use, bw=bw, Wb=Wb, G=G, dv=dv, BONES=BONES, nv=nv))
+    cat = lambda a, k: np.vstack([a[vid]] + [p[k] for p in pr])
+    o = b''.join([np.round(cat(ln, 'ln') * SC).astype('<i2').tobytes(), np.round(cat(bg, 'bg') * SC).astype('<i2').tobytes(),
+        np.round(cat(n0, 'n0') * 127).astype('i1').tobytes(), np.round(cat(n1_, 'n1') * 127).astype('i1').tobytes(), np.array(J, '<f4').tobytes()])
+    open(f'{OUT}/{sex}.bin', 'wb').write(o); return pr
+shape_out('female'); parts = shape_out('male')
 bi, bwt = top4(Wb); gi, gw = top4(G)
-eye = np.isin(vid, np.concatenate([groups_v['helper-l-eye'], groups_v['helper-r-eye']]))
-open(f'{OUT}/mesh.bin', 'wb').write(b''.join([struct.pack('<II', len(vid), tris.size),
-    np.clip(np.round(vt[uid] * [1, -1] * 65535 + [0, 65535]), 0, 65535).astype('<u2').tobytes(), bi[vid].tobytes(), bwt[vid].tobytes(), gi[vid].tobytes(), gw[vid].tobytes(),
-    np.column_stack([np.clip(dv[vid] / .15 * 255, 0, 255), eye * 255, 0 * vid, 0 * vid]).astype('uint8').tobytes(), tris.astype('<u2').tobytes()]))
+UV = [np.clip(vt[uid] * [1, -1] + [0, 1], 0, 1)]; BI, BW, GI, GW = [bi[vid]], [bwt[vid]], [gi[vid]], [gw[vid]]
+EX = [np.column_stack([np.clip(dv[vid] / .15, 0, 1), 0 * vid, np.clip((wear_v(big, bw)[vid] + .5) / 2, 0, 1), 0 * vid])]; TR = [tris]; n = len(vid)
+for p in parts:
+    b4, w4 = top4(p['W']); g4, h4 = top4(p['G']); k = len(p['ln'])
+    UV.append(p['uv']); BI.append(b4); BW.append(w4); GI.append(g4); GW.append(h4)
+    EX.append(np.column_stack([np.clip(p.get('dome', np.zeros(k)) / .15, 0, 1), np.full(k, p['mat'] * 40 / 255), np.ones(k), np.zeros(k)])); TR.append(p['tris'] + n); n += k
+tris = np.vstack(TR); assert n < 65536
+open(f'{OUT}/mesh.bin', 'wb').write(b''.join([struct.pack('<II', n, tris.size), np.round(np.vstack(UV) * 65535).astype('<u2').tobytes(),
+    *[np.vstack(x).astype('uint8').tobytes() for x in (BI, BW, GI, GW)], np.round(np.vstack(EX) * 255).astype('uint8').tobytes(), tris.astype('<u2').tobytes()]))
 par = [BONES.index(rig[b]['parent']) if rig[b]['parent'] in BONES else -1 for b in BONES]
 json.dump({'bones': BONES, 'parent': par, 'scale': SC, 'groups': GROUPS}, open(f'{OUT}/rig.json', 'w'))
-print('wierzchołki', len(vid), 'trójkąty', len(tris))
+print('wierzchołki', n, 'trójkąty', len(tris))
