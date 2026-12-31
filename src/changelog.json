@@ -1,5 +1,18 @@
 [
   {
+    "version": "3.38.0",
+    "date": "2026-12-31",
+    "title": "Nowa postać 3D",
+    "changes": [
+      "Postać wygląda zupełnie inaczej: szara, wyrzeźbiona sylwetka, gładka głowa ze świecącymi oczami, czarne spodenki i buty z lamówką w kolorze motywu.",
+      "Trenowane mięśnie są odsłonięte: widać włókna i ścięgna, a kolor przechodzi płynnie od czerwonego (odpoczywa) przez żółty do zielonego (gotowy).",
+      "Partie bez treningu w ostatnich 7 dniach zostają szare, więc od razu widać, co było robione.",
+      "Spodenki podwijają się i znikają, gdy trzeba pokazać uda albo pośladki, a potem wracają.",
+      "W widoku Forma każda poza odsłania mięsień, który pracuje najmocniej, w kolorze motywu. Postać mruga.",
+      "Poprawka: w jasnych motywach (np. Perłowa biel) tekst na karcie postaci w Profilu jest znów czytelny."
+    ]
+  },
+  {
     "version": "3.37.0",
     "date": "2026-12-28",
     "title": "7 ścieżek rang, tytuły i gwiazdki",

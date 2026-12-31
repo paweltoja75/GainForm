@@ -5,7 +5,7 @@ import type { Part } from '../logic/physique';
 import { PARTS } from '../logic/physique';
 
 export type BodyMode = 'form' | 'rest' | 'week';
-export interface BodyData { size: Record<Part, number>; rest: Record<Part, number>; week: Record<string, number> }
+export interface BodyData { size: Record<Part, number>; rest: Record<Part, number>; week: Record<string, number>; recent: Record<Part, boolean> }
 
 const lin = (v: number) => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
 /** Kolor z CSS (także zmienna motywu) na liczby liniowe dla grafiki 3D. */
@@ -14,29 +14,31 @@ function toRgb(css: string): Rgb {
   const d = c.getImageData(0, 0, 1, 1).data; return [lin(d[0] / 255), lin(d[1] / 255), lin(d[2] / 255)];
 }
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-const STEEL: Rgb = [.075, .078, .088], SKIN: Rgb = [.022, .022, .025];
+const SKIN: Rgb = [.036, .031, .030];
+/** Partie, które zasłaniają spodenki. */
+const LEGS: Part[] = ['posladki', 'czworoglowe', 'dwuglowe'];
 
+/**
+ * Postać ma szarą skórę, a „odsłonięte” są tylko mięśnie, o których mówi dany widok:
+ * Regeneracja = trenowane w ostatnich 7 dniach, od czerwonego przez żółty do zielonego; Ten tydzień = mają serie; Forma = główny mięsień pozy.
+ * Spodenki znikają, gdy trzeba pokazać pośladki albo uda.
+ */
 export function lookFor(el: Element, mode: BodyMode, d: BodyData, pick?: Part): BodyLook {
   const css = getComputedStyle(el), v = (n: string) => toRgb(css.getPropertyValue(n));
-  const accent = v('--or'), green = v('--green'), red = v('--red'), amber = toRgb('#e0a000');
-  // Mocno nasycony, trochę przyciemniony kolor motywu: na mięśniach ma wyglądać jak rozgrzany metal, nie jak plastik.
-  const hot = accent.map(x => Math.pow(x, 1.12) * .88) as Rgb;
-  const color: Record<string, Rgb> = {}, glow: Record<string, number> = {};
+  // Trochę ciemniejsze niż w interfejsie: na mięśniu mają wyglądać jak tkanka, nie jak plastik.
+  const deep = (c: Rgb) => c.map(x => Math.pow(x, 1.15) * .72) as Rgb;
+  const accent = v('--or'), hot = deep(accent), green = deep(v('--green')), red: Rgb = [.62, .035, .025], amber: Rgb = [.70, .36, .012];
+  const color: Record<string, Rgb> = {}, glow: Record<string, number> = {}, show: Record<string, number> = {};
   PARTS.forEach(p => {
+    const r = d.rest[p], n = d.week[p] || 0;
     if (mode === 'rest') {
-      const r = d.rest[p] / 100;
-      color[p] = r >= .85 ? mix(STEEL, green, .62) : r >= .55 ? amber.map(x => x * .8) as Rgb : red.map(x => Math.pow(x, 1.5) * .9) as Rgb;
-      glow[p] = r >= .85 ? 0 : (1 - r) * .55;
-    } else if (mode === 'week') {
-      const n = d.week[p] || 0;
-      color[p] = n >= 10 ? green.map(x => x * .85) as Rgb : n > 0 ? mix(STEEL, hot, .3 + .7 * n / 10) : STEEL;
-      glow[p] = n >= 10 ? .12 : 0;
-    } else {
-      // Słabiej rozwinięta partia jest stalowa, a z rozwojem rozgrzewa się do koloru motywu.
-      color[p] = mix(STEEL, hot, Math.min(1, .3 + d.size[p] * 1.15)); glow[p] = Math.max(0, d.size[p] - .6) * .2;
-    }
+      color[p] = r <= 30 ? red : r < 65 ? mix(red, amber, (r - 30) / 35) : mix(amber, green, Math.min(1, (r - 65) / 20));
+      glow[p] = r >= 85 ? 0 : (1 - r / 100) * .35;
+    } else color[p] = mode === 'week' && n >= 10 ? green : hot;
+    show[p] = pick ? +(p === pick) : mode === 'rest' ? +d.recent[p] : mode === 'week' ? +(n > 0) : 0;
   });
-  return { grow: d.size, color, glow, accent, skin: SKIN, pick };
+  const bare = pick ? LEGS.includes(pick) : LEGS.some(p => show[p] && (mode === 'week' || d.rest[p] < 85));
+  return { grow: d.size, color, glow, show, bare, pose: mode === 'form' && !pick ? hot : undefined, accent, skin: SKIN };
 }
 
 /** Pokaz: chwila luzu, poza, znowu luz. Kolejność dobrana tak, żeby co chwilę było widać inną stronę. */

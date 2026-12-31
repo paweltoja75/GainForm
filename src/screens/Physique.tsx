@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useStore } from '../store';
 import { MUSCLE_LABEL } from '../data/exercises';
 import { computeGame } from '../logic/game';
-import { PARTS, bodyForm, bodySize, growth, hoursToReady, restState, type Part, type PartGrowth } from '../logic/physique';
+import { PARTS, bodyForm, bodySize, growth, hoursToReady, restState, trainedRecently, type Part, type PartGrowth } from '../logic/physique';
 import { recoveryMap, weeklySetsPerMuscle } from '../logic/training';
 import Body3D, { type BodyData, type BodyMode } from '../ui/Body3D';
 import type { PoseId } from '../body3d/poses';
@@ -13,7 +13,7 @@ export function useBody() {
   const st = useStore(s => s);
   return useMemo(() => {
     const g = growth(st), level = computeGame(st).level, size = bodySize(g, level);
-    const data: BodyData = { size, rest: recoveryMap(st), week: weeklySetsPerMuscle(st) };
+    const data: BodyData = { size, rest: recoveryMap(st), week: weeklySetsPerMuscle(st), recent: trainedRecently(st) };
     return { st, g, level, data, form: bodyForm(size), sex: st.profile.sex, themeKey: st.settings.theme };
   }, [st]);
 }
@@ -27,7 +27,7 @@ export function BodyCard({ onOpen, paused }: { onOpen: () => void; paused?: bool
   const best = PARTS.slice().sort((a, b) => g[b].lv - g[a].lv)[0], tired = PARTS.filter(p => restState(data.rest[p]) !== 'ready');
   return (
     <div className="card body-card" onClick={onOpen} role="button" aria-label="Twoja postać">
-      <div className="body-mini">{!paused && <Body3D sex={sex} mode="form" data={data} themeKey={themeKey} label={'Twoja postać: ' + form.name} />}</div>
+      <div className="body-mini">{!paused && <Body3D sex={sex} mode={PARTS.some(p => data.recent[p]) ? 'rest' : 'form'} data={data} themeKey={themeKey} label={'Twoja postać: ' + form.name} />}</div>
       <div className="grow">
         <div className="mono tiny or">TWOJA POSTAĆ</div>
         <div className="display h2">{form.name}</div>
@@ -47,7 +47,7 @@ export function BodyMap({ onOpen, paused }: { onOpen: () => void; paused?: boole
   const { data, sex, themeKey } = useBody();
   return <div className="body-map" onClick={onOpen} role="button" aria-label="Mapa mięśni">
     {!paused && <Body3D sex={sex} mode="rest" data={data} themeKey={themeKey} turn label="Mapa regeneracji mięśni" />}
-    <div className="body-legend"><span><i style={{ background: 'var(--green)' }} />gotowe</span><span><i style={{ background: '#e0b000' }} />regenerują się</span><span><i style={{ background: 'var(--red)' }} />odpoczywają</span></div>
+    <div className="body-legend"><span><i style={{ background: 'var(--green)' }} />gotowe</span><span><i style={{ background: '#e0b000' }} />regenerują się</span><span><i style={{ background: 'var(--red)' }} />odpoczywają</span><span><i style={{ background: '#5d5552' }} />nieruszane</span></div>
   </div>;
 }
 
@@ -96,9 +96,9 @@ export default function Physique({ onClose, initial = 'form', onMuscle }: { onCl
 
         <div className="seg3 mt12">{MODES.map(([k, t]) => <button key={k} className={'pill' + (mode === k ? ' on' : '')} onClick={() => { setMode(k); setWhen('now'); }}>{t}</button>)}</div>
         <div className="card small mt8">
-          {pick ? <PartInfo x={g[pick]} rest={data.rest[pick]} week={setsN(pick)} ready={inTime(ready[pick])} onEx={onMuscle && (() => onMuscle(pick))} /> : mode === 'form' ? <><b>{form.line}</b> Każda seria robocza buduje partię, którą ćwiczysz, i w połowie partie pomocnicze. Im więcej pracy, tym większy mięsień i mocniejszy kolor.{form.next && <> Do formy <b>{form.next}</b> masz już {Math.round(form.toNext * 100)}% drogi.</>}</>
-            : mode === 'rest' ? <>{wait.length ? <>Daj odpocząć: <b>{names(wait)}</b>.</> : 'Wszystko wypoczęte, możesz ćwiczyć, co chcesz.'}{go.length > 0 && <> Gotowe i mało ruszane w tym tygodniu: <b>{names(go.slice(0, 4))}</b>.</>}</>
-            : <>Zielone partie mają już 10 serii w tym tygodniu, stalowe jeszcze nic.{go.length > 0 && <> Do nadrobienia i wypoczęte: <b>{names(go.slice(0, 4))}</b>.</>}</>}
+          {pick ? <PartInfo x={g[pick]} rest={data.rest[pick]} week={setsN(pick)} ready={inTime(ready[pick])} onEx={onMuscle && (() => onMuscle(pick))} /> : mode === 'form' ? <><b>{form.line}</b> Każda seria robocza buduje partię, którą ćwiczysz, i w połowie partie pomocnicze. Im więcej pracy, tym większy mięsień. W pozach odsłania się ten, który pracuje najmocniej.{form.next && <> Do formy <b>{form.next}</b> masz już {Math.round(form.toNext * 100)}% drogi.</>}</>
+            : mode === 'rest' ? <>Odsłonięte są partie z ostatnich 7 dni: czerwona odpoczywa, żółta dochodzi do siebie, zielona jest gotowa. {wait.length ? <>Daj odpocząć: <b>{names(wait)}</b>.</> : 'Wszystko wypoczęte, możesz ćwiczyć, co chcesz.'}{go.length > 0 && <> Gotowe i mało ruszane w tym tygodniu: <b>{names(go.slice(0, 4))}</b>.</>}</>
+            : <>Odsłonięte partie były ćwiczone w tym tygodniu, a zielone mają już 10 serii. Szare jeszcze czekają.{go.length > 0 && <> Do nadrobienia i wypoczęte: <b>{names(go.slice(0, 4))}</b>.</>}</>}
         </div>
 
         {order.map(p => {
