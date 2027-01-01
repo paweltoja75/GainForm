@@ -11,7 +11,7 @@ type G = Motion['gear'];
 export const cp = (b: Body, v: V3): V3 => add(b.mid, mv(b.chestR, v));
 export const A = {
   back: { ...ik([3.2, .55, -1.35], [.4, -1, -.5], IN), c: 1 } as Arm,           // sztanga na plecach
-  front: { ...ik([2.15, .5, 1.5], [.1, .15, 1], IN, { bend: -35 }), c: 1 } as Arm, // sztanga na przodzie barków
+  front: { ...ik([2.3, .5, 1.5], [.15, -.15, 1], IN, { f: [.1, .15, -1], fist: .6 }), c: 1 } as Arm, // sztanga na przodzie barków
   goblet: { ...ik([.62, -1.1, 2.45], [.5, -1, .1], [.15, 1, .1]), c: 1 } as Arm,
   cross: { ...ik([-1.1, .1, 1.75], [.6, -.2, 1], [0, 1, .2], { f: [-1, .25, .1], fist: .2 }), c: 1 } as Arm,
   chest: { ...ik([.5, -1.2, 2.3], [1, -.8, -.1], [0, .6, .8], { f: [-.6, .5, .5], fist: .3 }), c: 1 } as Arm,

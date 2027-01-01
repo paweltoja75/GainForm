@@ -64,8 +64,8 @@ export function solveFrame(f: Frame, J0: V3[], out?: Float32Array): Body {
     const W = (v: V3): V3 => a.c ? mv(R[s3], v) : v, tgt = a.h && (a.c ? add(mid, W(a.h)) : a.h);
     const r1 = sub(J[fa], J[ua]), r2 = sub(J[ha], J[fa]), L1 = Math.hypot(...r1), L2 = Math.hypot(...r2), n0 = norm(cross(r1, r2));
     const k1 = J[b('middle_01')], F0 = norm(sub(k1, J[ha])), T0 = norm(sub(J[b('index_01')], J[b('pinky_01')])), H0 = axes(F0, T0);
-    const fist = a.fist ?? 1, pal0 = mul(cross(F0, norm(sub(T0, mul(F0, dot(T0, F0))))), -m); // w stronę wnętrza dłoni
-    const reach = Math.hypot(...sub(k1, J[ha])), grip = a.f ? add(mul(F0, reach * .75), mul(pal0, .3)) : add(mul(F0, reach * .92), mul(pal0, .42));
+    const fist = a.fist ?? 1, pal0 = mul(cross(F0, norm(sub(T0, mul(F0, dot(T0, F0))))), m); // w stronę wnętrza dłoni
+    const reach = Math.hypot(...sub(k1, J[ha])), grip = a.f ? add(mul(F0, reach * .75), mul(pal0, fist < .35 ? -.3 : .3)) : add(mul(F0, reach * .94), mul(pal0, .32));
     const thumb = norm(W(a.g)); let d1: V3 = [0, -1, 0], d2: V3 = [0, -1, 0], n: V3 = [1, 0, 0], Rh: M3 = I3, miss = 0;
     if (tgt) d2 = norm(sub(tgt, mid));
     for (let it = 0; it < 6; it++) {
@@ -80,7 +80,7 @@ export function solveFrame(f: Frame, J0: V3[], out?: Float32Array): Body {
         d1 = norm(W(a.u!)); const bd = W(a.b!), e = norm(sub(bd, mul(d1, dot(bd, d1)))), q = (a.x || 0) * Math.PI / 180;
         d2 = add(mul(d1, Math.cos(q)), mul(e, Math.sin(q))); n = cross(d1, e);
       }
-      const fd0 = a.f ? norm(W(a.f)) : d2, fd1 = norm(sub(fd0, mul(thumb, a.f ? 0 : dot(fd0, thumb)))), pd = mul(cross(fd1, thumb), -m);
+      const fd0 = a.f ? norm(W(a.f)) : d2, fd1 = norm(sub(fd0, mul(thumb, a.f ? 0 : dot(fd0, thumb)))), pd = mul(cross(fd1, thumb), m);
       const q = (a.bend || 0) * Math.PI / 180, fd = a.f ? fd1 : add(mul(fd1, Math.cos(q)), mul(pd, Math.sin(q)));
       Rh = mm(axes(fd, thumb), T(H0));
     }
