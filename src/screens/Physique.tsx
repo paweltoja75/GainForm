@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useStore } from '../store';
+import { update, useStore } from '../store';
 import { MUSCLE_LABEL } from '../data/exercises';
 import { computeGame } from '../logic/game';
 import { PARTS, bodyForm, bodySize, growth, hoursToReady, restState, trainedRecently, type Part, type PartGrowth } from '../logic/physique';
@@ -14,7 +14,7 @@ export function useBody() {
   return useMemo(() => {
     const g = growth(st), level = computeGame(st).level, size = bodySize(g, level);
     const data: BodyData = { size, rest: recoveryMap(st), week: weeklySetsPerMuscle(st), recent: trainedRecently(st) };
-    return { st, g, level, data, form: bodyForm(size), sex: st.profile.sex, themeKey: st.settings.theme };
+    return { st, g, level, data, form: bodyForm(size), sex: st.profile.sex, themeKey: st.settings.theme, fibres: st.settings.bodyFibres };
   }, [st]);
 }
 const label = (p: Part) => MUSCLE_LABEL[p];
@@ -23,11 +23,11 @@ const REST = { ready: ['var(--green)', 'gotowa'], mid: ['#e0b000', 'regeneruje s
 
 /** Miniaturka w Profilu. */
 export function BodyCard({ onOpen, paused }: { onOpen: () => void; paused?: boolean }) {
-  const { data, form, g, sex, themeKey } = useBody();
+  const { data, form, g, sex, themeKey, fibres } = useBody();
   const best = PARTS.slice().sort((a, b) => g[b].lv - g[a].lv)[0], tired = PARTS.filter(p => restState(data.rest[p]) !== 'ready');
   return (
     <div className="card body-card" onClick={onOpen} role="button" aria-label="Twoja postać">
-      <div className="body-mini">{!paused && <Body3D sex={sex} mode={PARTS.some(p => data.recent[p]) ? 'rest' : 'form'} data={data} themeKey={themeKey} label={'Twoja postać: ' + form.name} />}</div>
+      <div className="body-mini">{!paused && <Body3D sex={sex} mode={PARTS.some(p => data.recent[p]) ? 'rest' : 'form'} data={data} themeKey={themeKey} fibres={fibres} label={'Twoja postać: ' + form.name} />}</div>
       <div className="grow">
         <div className="mono tiny or">TWOJA POSTAĆ</div>
         <div className="display h2">{form.name}</div>
@@ -44,10 +44,10 @@ export function BodyCard({ onOpen, paused }: { onOpen: () => void; paused?: bool
 
 /** Mapa mięśni w Progresie: ta sama postać, pomalowana regeneracją, obraca się powoli. */
 export function BodyMap({ onOpen, paused }: { onOpen: () => void; paused?: boolean }) {
-  const { data, sex, themeKey } = useBody();
+  const { data, sex, themeKey, fibres } = useBody();
   return <div className="body-map" onClick={onOpen} role="button" aria-label="Mapa mięśni">
-    {!paused && <Body3D sex={sex} mode="rest" data={data} themeKey={themeKey} turn label="Mapa regeneracji mięśni" />}
-    <div className="body-legend"><span><i style={{ background: 'var(--green)' }} />gotowe</span><span><i style={{ background: '#e0b000' }} />regenerują się</span><span><i style={{ background: 'var(--red)' }} />odpoczywają</span><span><i style={{ background: '#5d5552' }} />nieruszane</span></div>
+    {!paused && <Body3D sex={sex} mode="rest" data={data} themeKey={themeKey} fibres={fibres} turn label="Mapa regeneracji mięśni" />}
+    <div className="body-legend"><span><i style={{ background: 'var(--green)' }} />gotowe</span><span><i style={{ background: '#e0b000' }} />regenerują się</span><span><i style={{ background: 'var(--red)' }} />odpoczywają</span><span><i style={{ background: '#4a4a52' }} />nieruszane</span></div>
   </div>;
 }
 
@@ -66,7 +66,7 @@ function PartInfo({ x, rest, week, ready, onEx }: { x: PartGrowth; rest: number;
 }
 
 export default function Physique({ onClose, initial = 'form', onMuscle }: { onClose: () => void; initial?: BodyMode; onMuscle?: (p: Part) => void }) {
-  const { st, g, level, data, form, sex, themeKey } = useBody();
+  const { st, g, level, data, form, sex, themeKey, fibres } = useBody();
   const [mode, setMode] = useState<BodyMode>(initial);
   const [pose, setPose] = useState<PoseId | undefined>();
   const [pick, setPick] = useState<Part | undefined>();
@@ -86,7 +86,7 @@ export default function Physique({ onClose, initial = 'form', onMuscle }: { onCl
       <div className="full-body">
         <div className="body-stage">
           <div className="body-name display">{when === 'now' ? form.name : when === 'start' ? 'Punkt startu' : 'Szczyt formy'}</div>
-          <Body3D sex={sex} mode={when === 'now' ? mode : 'form'} data={shown} pose={pose} pick={pick} themeKey={themeKey} drag label={'Twoja postać: ' + form.name}
+          <Body3D sex={sex} mode={when === 'now' ? mode : 'form'} data={shown} pose={pose} pick={pick} themeKey={themeKey} fibres={fibres} drag label={'Twoja postać: ' + form.name}
             onTap={() => { if (pick) { choose(undefined); return; } haptic('medium'); const o = POSE.filter(x => x[0]).map(x => x[0]!); setPose(o[(o.indexOf(pose || 'stand') + 1) % o.length]); }} />
           <div className="body-hint tiny">Obracaj palcem w bok. Dotknij, żeby zmienić pozę.</div>
           <div className="body-when">{([['start', 'Start'], ['now', 'Teraz'], ['max', 'Maks']] as [When, string][]).map(([k, t]) => <button key={k} className={'pill' + (when === k ? ' on' : '')} onClick={() => { haptic('light'); setWhen(k); setPick(undefined); }}>{t}</button>)}</div>
@@ -96,9 +96,9 @@ export default function Physique({ onClose, initial = 'form', onMuscle }: { onCl
 
         <div className="seg3 mt12">{MODES.map(([k, t]) => <button key={k} className={'pill' + (mode === k ? ' on' : '')} onClick={() => { setMode(k); setWhen('now'); }}>{t}</button>)}</div>
         <div className="card small mt8">
-          {pick ? <PartInfo x={g[pick]} rest={data.rest[pick]} week={setsN(pick)} ready={inTime(ready[pick])} onEx={onMuscle && (() => onMuscle(pick))} /> : mode === 'form' ? <><b>{form.line}</b> Każda seria robocza buduje partię, którą ćwiczysz, i w połowie partie pomocnicze. Im więcej pracy, tym większy mięsień. W pozach odsłania się ten, który pracuje najmocniej.{form.next && <> Do formy <b>{form.next}</b> masz już {Math.round(form.toNext * 100)}% drogi.</>}</>
-            : mode === 'rest' ? <>Odsłonięte są partie z ostatnich 7 dni: czerwona odpoczywa, żółta dochodzi do siebie, zielona jest gotowa. {wait.length ? <>Daj odpocząć: <b>{names(wait)}</b>.</> : 'Wszystko wypoczęte, możesz ćwiczyć, co chcesz.'}{go.length > 0 && <> Gotowe i mało ruszane w tym tygodniu: <b>{names(go.slice(0, 4))}</b>.</>}</>
-            : <>Odsłonięte partie były ćwiczone w tym tygodniu, a zielone mają już 10 serii. Szare jeszcze czekają.{go.length > 0 && <> Do nadrobienia i wypoczęte: <b>{names(go.slice(0, 4))}</b>.</>}</>}
+          {pick ? <PartInfo x={g[pick]} rest={data.rest[pick]} week={setsN(pick)} ready={inTime(ready[pick])} onEx={onMuscle && (() => onMuscle(pick))} /> : mode === 'form' ? <><b>{form.line}</b> Każda seria robocza buduje partię, którą ćwiczysz, i w połowie partie pomocnicze. Im więcej pracy, tym większy mięsień. W pozach świeci ten, który pracuje najmocniej.{form.next && <> Do formy <b>{form.next}</b> masz już {Math.round(form.toNext * 100)}% drogi.</>}</>
+            : mode === 'rest' ? <>Świecą partie z ostatnich 7 dni: czerwona odpoczywa, żółta dochodzi do siebie, zielona jest gotowa. {wait.length ? <>Daj odpocząć: <b>{names(wait)}</b>.</> : 'Wszystko wypoczęte, możesz ćwiczyć, co chcesz.'}{go.length > 0 && <> Gotowe i mało ruszane w tym tygodniu: <b>{names(go.slice(0, 4))}</b>.</>}</>
+            : <>Mięsień napełnia się z każdą serią, a przy 10 jest pełny i zielony. Ciemne jeszcze czekają.{go.length > 0 && <> Do nadrobienia i wypoczęte: <b>{names(go.slice(0, 4))}</b>.</>}</>}
         </div>
 
         {order.map(p => {
@@ -111,6 +111,7 @@ export default function Physique({ onClose, initial = 'form', onMuscle }: { onCl
               <div className="body-bar"><i style={{ width: Math.round(bar * 100) + '%', background: col }} /></div>
             </div>);
         })}
+        <div className="between mt12"><b className="small">Wygląd mięśni</b><div className="row" style={{ gap: 6 }}>{([[false, 'Neon'], [true, 'Włókna']] as [boolean, string][]).map(([v, t]) => <button key={t} className={'pill' + (!!fibres === v ? ' on' : '')} onClick={() => { haptic('light'); update(s => { s.settings.bodyFibres = v; }); }}>{t}</button>)}</div></div>
         <p className="tiny muted mt12">Postać to zabawa z Twoich treningów, nie pomiar ciała. Mięśnie nie maleją po przerwie. Regeneracja jest szacowana z liczby serii i czasu od treningu.</p>
       </div>
     </div>

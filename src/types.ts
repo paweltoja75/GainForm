@@ -125,6 +125,7 @@ export interface Settings {
   sleds?: Record<string, number>; // masa pustego wózka suwnicy (id ćwiczenia → kg); brak = typowa
   rankPath?: string;     // ścieżka rang (src/data/ranks.ts); brak = Wojsko Polskie
   title?: string;        // id odznaki, której nazwę nosi się jako tytuł
+  bodyFibres?: boolean;  // postać z włóknami mięśni zamiast neonu
   themeStill?: boolean;  // wyłączony ruch w tle motywu
   autoRest: boolean;
   vibrate: boolean;

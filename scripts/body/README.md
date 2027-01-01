@@ -6,7 +6,7 @@
 - `mesh.bin`, `rig.json`: trójkąty, UV, kości i udział partii mięśniowych w każdym wierzchołku,
 - `normal.webp`, `mask.webp`, `groups.png`: rzeźba, włókna ze strojem i ścięgnami, numer partii.
 
-Gładka głowa, oczy, spodenki i buty powstają w `parts.py` i są doklejone na końcu siatki (numer materiału w `mesh.bin`).
+Głowa (maska zdjęta z głowy manekina), oczy, spodenki i buty powstają w `parts.py` i są doklejone na końcu siatki (numer materiału w `mesh.bin`).
 
 Mięśnie to wielokąty w `muscles.py` (rysowane dla lewej strony, prawa jest odbiciem). Po zmianie uruchom:
 
