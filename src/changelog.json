@@ -1,5 +1,17 @@
 [
   {
+    "version": "3.39.0",
+    "date": "2027-01-01",
+    "title": "Postać w neonie",
+    "changes": [
+      "Nowy wygląd postaci: grafitowe ciało z cienkimi szwami, prawdziwy kształt głowy, świecące oczy i znak GF na czole.",
+      "Mięśnie świecą jak neon w kolorze regeneracji albo motywu i mają poświatę.",
+      "Mięsień wypełnia się światłem od dołu. W widoku „Ten tydzień” działa to jak bateria: pełny i zielony jest przy 10 seriach.",
+      "Na pełnym ekranie kamera zbliża się do postaci w niektórych pozach, a scenę oświetla lampa.",
+      "Wolisz poprzednie mięśnie? Na dole ekranu postaci wybierz „Włókna”."
+    ]
+  },
+  {
     "version": "3.38.0",
     "date": "2026-12-31",
     "title": "Nowa postać 3D",

@@ -1,5 +1,6 @@
 """Części dokładane do ciała: gładka głowa, oczy, spodenki i buty. Materiały: 1 głowa, 2 oko, 3 spodenki, 4 but."""
 import numpy as np
+from scipy import ndimage as ndi
 from mh import normals, triangulate
 
 WAIST, HEM = 2.05, -1.25  # wysokość pasa i nogawki na siatce wielkiej postaci
@@ -18,6 +19,7 @@ def neck(X, h, bw):
     """Szyja zamiast żuchwy: wszystko, co wystaje pod gładką głową, zwężamy do walca."""
     X = X.copy(); m = (bw['head'] + bw['neck'] > .3) & (X[:, 1] > h[1] - 1.05); c = np.array([0, h[2] - .13])
     k = np.clip((X[:, 1] - h[1] + 1.05) / .25, 0, 1); d = np.hypot(X[:, 0] / .60, (X[:, 2] - c[1]) / .56); s = np.where(d > 1, 1 / np.maximum(d, 1e-6), 1)
+    k = k * np.clip((X[:, 2] - c[1] + .15) / .3, 0, 1)  # z tyłu kark łączy się z głową bez zmian
     s = np.where(m, 1 + (s - 1) * k, 1); X[:, 0] *= s; X[:, 2] = c[1] + (X[:, 2] - c[1]) * s; return X
 
 def sphere(n=28, m=40):
@@ -35,24 +37,53 @@ def lap(X, tris, it, fix=None):
         X = Y
     return X
 
+NH, MH = 56, 72
+def mask(X3, h):
+    """Promień głowy w każdym kierunku od jej środka. Zwraca (środek, promienie NH×MH)."""
+    D = sphere(NH, MH)[0]; ce = h + np.array([0, .36, .10]); X = X3 - ce
+    A, B, Cc = X[HT[:, 0]], X[HT[:, 1]], X[HT[:, 2]]; e1, e2 = B - A, Cc - A; r = np.zeros(len(D)); nn = np.cross(e1, e2)
+    for i, d in enumerate(D):  # przecięcia promienia z trójkątami, liczy się najdalsze
+        pv = np.cross(d, e2); det = np.einsum('ij,ij->i', e1, pv); det = np.where(abs(det) < 1e-9, 1e-9, det)
+        u = np.einsum('ij,ij->i', -A, pv) / det; q = np.cross(-A, e1); v = q @ d / det; t = np.einsum('ij,ij->i', e2, q) / det
+        ok = (u > -1e-6) & (v > -1e-6) & (u + v < 1 + 1e-6) & (t > 0); r[i] = t[ok].max() if ok.any() else 0
+    P = D * r[:, None]; bad = (r == 0) | (P[:, 1] < -1.02)
+    bad |= (abs(P[:, 0]) > .60) & (abs(P[:, 1] + .12) < .42) & (abs(P[:, 2] + .12) < .30)  # uszy
+    low = (D[:, 1] < -.80); r[low] = .62; bad &= ~low
+    r = r.reshape(NH, MH); bad = bad.reshape(NH, MH); r[bad] = r[~bad].mean()
+    def blur(q):
+        k = np.pad(q, ((1, 1), (0, 0)), 'edge'); w = np.clip(1 / np.maximum(.06, np.sin(np.linspace(0, np.pi, NH))), 1, 6)[:, None]
+        h2 = .5 * (np.roll(q, 1, 1) + np.roll(q, -1, 1)); v2 = .5 * (k[2:] + k[:-2]); return (h2 * w + v2) / (w + 1)
+    for _ in range(400): r = np.where(bad, blur(r), r)
+    P = D * r.reshape(-1, 1); mouth = np.exp(-((P[:, 0] / .42) ** 2 + ((P[:, 1] + .52) / .22) ** 2)) * (P[:, 2] > 0); mouth = mouth.reshape(NH, MH)
+    for k in range(14): r = r + (blur(r) - r) * np.clip((.5 if k < 5 else 0) + mouth, 0, 1)
+    P = D * r.reshape(-1, 1); r = r * (1 - .13 * np.clip((-P[:, 1] - .47) / .22, 0, 1) * np.clip((.15 - P[:, 2]) / .3, 0, 1)).reshape(NH, MH)  # potylica chowa się w karku
+    r[0] = r[0].mean(); r[-1] = r[-1].mean(); return ce, r
+
+def radial(r, d):
+    n = d / np.linalg.norm(d, axis=1, keepdims=True); a = np.arccos(n[:, 1]) / np.pi * (NH - 1); b = (np.arctan2(n[:, 0], n[:, 2]) / (2 * np.pi) % 1) * MH
+    return n * (ndi.map_coordinates(np.hstack([r, r[:, :1]]), [a, b], order=1)[:, None] + .010)
+
 def build_parts(ln, bg, J, c):
+    global HT
+    HT = triangulate([c['faces'][f] for f in c['use'] if all(c['bw']['head'][c['faces'][f]] > .3)])
     B = c['BONES']; ng = c['G'].shape[1]; out = []
     one = lambda n, name: np.tile(np.eye(len(B))[B.index(name)], (n, 1))
     body0 = lambda n: np.tile(np.eye(ng)[0], (n, 1))
     def add(mat, a, b, tris, uv, W, G): out.append(dict(mat=mat, ln=a, bg=b, tris=tris, uv=uv, W=W, G=G, n0=normals(a, tris), n1=normals(b, tris)))
-    # ---- głowa: gładkie jajo, u dołu węższe ----
-    S, T = sphere()
-    egg = lambda P: np.column_stack([P[:, 0] * .86 * (1 + .10 * P[:, 1]), P[:, 1] * 1.14, P[:, 2] * .98 * (1 + .06 * P[:, 1])])
-    C = [j['head'] + np.array([0, .34, .10]) for j in J]
-    add(1, egg(S) + C[0], egg(S) + C[1], T, np.zeros((len(S), 2)), one(len(S), 'head'), body0(len(S)))
-    # ---- oczy: skośne owale przyklejone do głowy, uv = położenie w oku (do mrugania) ----
-    r = np.linspace(0, 1, 7); t = np.linspace(0, 2 * np.pi, 28, endpoint=False)
-    U = np.array([[x * np.cos(y), x * np.sin(y)] for x in r for y in t]); Q = triangulate([[i * 28 + j, (i + 1) * 28 + j, (i + 1) * 28 + (j + 1) % 28, i * 28 + (j + 1) % 28] for i in range(6) for j in range(28)])
+    # ---- głowa: maska zdjęta z głowy manekina promieniami ze środka, bez uszu, ust i powiek; potem oczy na jej powierzchni ----
+    S, T = sphere(NH, MH); HEAD = [mask(x, j['head']) for x, j in zip(c['raw'], J)]; C = [h[0] for h in HEAD]
+    P = [S * h[1].reshape(-1, 1) + h[0] for h in HEAD]
+    eye = [x[c['eyes'][0]].mean(0) for x in c['raw']]
+    d = P[1] - [0, eye[1][1] + .44, 0]; uv = .5 + d[:, :2] * [1, -1] / .92; uv[P[1][:, 2] < C[1][2]] = 0
+    add(1, P[0], P[1], T, np.clip(uv, 0, 1), one(len(S), 'head'), body0(len(S)))
+    nx, ny = 15, 9; U = np.array([[x, y] for y in np.linspace(-1, 1, ny) for x in np.linspace(-1, 1, nx)])
+    Q = triangulate([[i * nx + j, i * nx + j + 1, (i + 1) * nx + j + 1, (i + 1) * nx + j] for i in range(ny - 1) for j in range(nx - 1)])
     for s in (1, -1):
-        k = np.radians(-13 * s); X, Y = U[:, 0] * .135, U[:, 1] * .245; X, Y = X * np.cos(k) - Y * np.sin(k), X * np.sin(k) + Y * np.cos(k)
-        d = np.column_stack([X + s * .29, Y + .06, np.zeros(len(U))]); d[:, 2] = np.sqrt(np.maximum(.05, 1 - (d[:, 0] / .86) ** 2 - (d[:, 1] / 1.14) ** 2))
-        E = egg(np.column_stack([d[:, 0] / .86, d[:, 1] / 1.14, d[:, 2]])) * 1.004
-        add(2, E + C[0], E + C[1], Q, U * .5 + .5, one(len(E), 'head'), body0(len(E)))
+        E = []
+        for (ce, rr), e in zip(HEAD, eye):
+            d = np.column_stack([s * (e[0] + .015) + U[:, 0] * s * .20, e[1] + U[:, 1] * .13, np.full(len(U), e[2] + .15)]) - ce
+            E.append(radial(rr, d) + ce)
+        add(2, E[0], E[1], Q if s > 0 else Q[:, ::-1], U * .5 + .5, one(len(U), 'head'), body0(len(U)))
     # ---- spodenki: odsunięta kopia ciała od pasa do połowy uda, luźniejsza ku dołowi ----
     v = under(c['big'], c['bw']); hand = c['bw']['thigh'] + c['bw']['pelvis'] + c['bw']['spine'] + c['bw']['calf'] < .5
     F = [c['faces'][f] for f in c['use'] if all((v[c['faces'][f]] < 1.55) | ((c['big'][c['faces'][f], 1] < WAIST + .95) & (c['big'][c['faces'][f], 1] > 0))) and not any(hand[c['faces'][f]])]

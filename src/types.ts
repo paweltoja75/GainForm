@@ -116,6 +116,7 @@ export interface Settings {
   theme?: string;        // motyw aplikacji // rozmiar napisów w medytacji  // wybrany polski głos do medytacji  // własny darmowy klucz Gemini do analizy posiłków (nie trafia do kopii)
   rankPath?: string;     // ścieżka rang (src/data/ranks.ts); brak = Wojsko Polskie
   title?: string;        // id odznaki, której nazwę nosi się jako tytuł
+  bodyFibres?: boolean;  // postać z włóknami mięśni zamiast neonu
   themeStill?: boolean;  // wyłączony ruch w tle motywu
   autoRest: boolean;
   vibrate: boolean;

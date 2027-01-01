@@ -7,7 +7,7 @@ import groupsUrl from '../assets/body/groups.png?url';
 import RIG from '../assets/body/rig.json';
 import { cross, mix3, norm, sub, dot, type V3 } from './math';
 import { BONES, FLEX, FLOOR, POSES, TURN, flat, solve, type PoseId } from './poses';
-import { BODY_FS, BODY_VS, FLOOR_FS, FLOOR_VS, SHADOW_FS, SHADOW_VS } from './shaders';
+import { BLUR_FS, BODY_FS, BODY_VS, FLOOR_FS, FLOOR_VS, GLOW_FS, QUAD_VS, SHADOW_FS, SHADOW_VS } from './shaders';
 
 export const GROUPS: string[] = RIG.groups; // 0 = reszta ciała, dalej partie z data/exercises.ts
 export type Rgb = [number, number, number]; // liniowo, 0–1
@@ -17,6 +17,7 @@ export interface BodyLook {
   show: Record<string, number>;                     // 1 = mięsień odsłonięty (włókna w kolorze color), 0 = skóra
   pose?: Rgb;                                       // gdy podane, w pozach odsłania się główny mięsień w tym kolorze
   bare?: boolean;                                   // bez spodenek, żeby było widać nogi
+  neon?: boolean; level?: Record<string, number>;   // neon = świecące płyty zamiast włókien, level = do jakiej wysokości się wypełniają (0–1)
   accent: Rgb; skin: Rgb;
 }
 interface Data { mesh: ArrayBuffer; shape: ArrayBuffer; img: ImageBitmap[] }
@@ -58,7 +59,8 @@ export class BodyScene {
   private gl: WebGL2RenderingContext;
   private body!: WebGLProgram; private shad!: WebGLProgram; private floor!: WebGLProgram;
   private vao!: WebGLVertexArrayObject; private fvao!: WebGLVertexArrayObject; private count = 0; private cloth: [number, number] = [0, 0];
-  private tex: WebGLTexture[] = []; private depth!: WebGLTexture; private fbo!: WebGLFramebuffer;
+  private tex: WebGLTexture[] = []; private glow!: WebGLProgram; private blur!: WebGLProgram; private logo!: WebGLTexture; private small: { f: WebGLFramebuffer; t: WebGLTexture; d?: WebGLRenderbuffer }[] = []; private sw = 0; private sh = 0;
+  private span = new Float32Array(GROUPS.length * 2); private level = new Float32Array(GROUPS.length).fill(1); private depth!: WebGLTexture; private fbo!: WebGLFramebuffer;
   private joints: [V3[], V3[]] = [[], []]; private bones = new Float32Array(BONES.length * 12);
   private loc = new Map<WebGLProgram, Record<string, WebGLUniformLocation | null>>();
   private raf = 0; private last = 0; private time = 0; private ready = false; private dead = false;
@@ -97,6 +99,7 @@ export class BodyScene {
   private build(d: Data) {
     const gl = this.gl;
     this.body = this.prog(BODY_VS, BODY_FS); this.shad = this.prog(SHADOW_VS, SHADOW_FS); this.floor = this.prog(FLOOR_VS, FLOOR_FS);
+    this.glow = this.prog(BODY_VS, GLOW_FS); this.blur = this.prog(QUAD_VS, BLUR_FS); this.small = []; this.sw = 0; this.logo = this.mark();
     const [n, ni] = new Uint32Array(d.mesh, 0, 2); this.count = ni;
     this.vao = gl.createVertexArray()!; gl.bindVertexArray(this.vao);
     const attr = (src: ArrayBuffer, off: number, i: number, size: number, type: number, bytes: number, how: 'norm' | 'raw' | 'int') => {
@@ -120,6 +123,10 @@ export class BodyScene {
     const ex = new Uint8Array(d.mesh, o, n * 4); o = attr(d.mesh, o, 9, 4, gl.UNSIGNED_BYTE, 4, 'norm');
     const ix = new Uint16Array(d.mesh, o, ni), is3 = (i: number) => ex[ix[i] * 4 + 1] === 120;
     let c0 = 0; while (c0 < ni && !is3(c0)) c0 += 3; let c1 = c0; while (c1 < ni && is3(c1)) c1 += 3; this.cloth = [c0, c1];
+    // Od jakiej do jakiej wysokości sięga każda partia: po tym płyty wypełniają się od dołu.
+    const big = new Int16Array(d.shape, n * 6, n * 3), gi = new Uint8Array(d.mesh, 8 + n * 12, n * 4), gw = new Uint8Array(d.mesh, 8 + n * 16, n * 4), ys: number[][] = GROUPS.map(() => []);
+    for (let k = 0; k < n; k++) if (gw[k * 4] > 150 && ex[k * 4 + 1] === 0) ys[gi[k * 4]].push(big[k * 3 + 1] / RIG.scale);
+    ys.forEach((a, i) => { a.sort((x, y) => x - y); this.span.set(a.length ? [a[Math.floor(a.length * .01)] - .25, a[Math.floor(a.length * .99)] + .25] : [0, 1], i * 2); });
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(d.mesh, o, ni * 2), gl.STATIC_DRAW);
     this.fvao = gl.createVertexArray()!; gl.bindVertexArray(this.fvao);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -137,6 +144,25 @@ export class BodyScene {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     this.fbo = gl.createFramebuffer()!; gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.depth, 0); gl.drawBuffers([gl.NONE]);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.ready = true;
+  }
+
+  /** Znak GF na czoło, rysowany z kształtu logo. */
+  private mark() {
+    const gl = this.gl, c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d')!; x.scale(.32, .32); x.fillStyle = '#fff';
+    for (const d of ['M10 212 90 138H218L198 165H102L52 212 105 262H172V224H98L120 198H206V366Z', 'M230 165 250 140H385L352 182H218Z', 'M214 196H337L312 224H244V238H290L268 264H244V325L214 356Z', 'M140 134C160 70 245 70 234 6 290 50 246 92 262 122 272 104 270 92 268 82 300 120 250 140 206 190 206 150 232 130 238 92 214 124 170 120 140 134Z']) x.fill(new Path2D(d));
+    const t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t;
+  }
+  /** Dwa małe obrazki na poświatę. */
+  private sized(w: number, h: number) {
+    const gl = this.gl; if (this.sw === w && this.sh === h) return; this.sw = w; this.sh = h;
+    this.small.forEach(s => { gl.deleteFramebuffer(s.f); gl.deleteTexture(s.t); if (s.d) gl.deleteRenderbuffer(s.d); });
+    this.small = [0, 1].map(i => {
+      const f = gl.createFramebuffer()!, t = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
+      for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+      if (i) return { f, t }; const d = gl.createRenderbuffer()!; gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); return { f, t, d };
+    });
   }
 
   private tick = (now: number) => {
@@ -163,7 +189,9 @@ export class BodyScene {
       // Kolor zmienia się od razu tylko wtedy, gdy mięsień jest zakryty. Inaczej przechodzi płynnie.
       const c = L.show[g] || !L.pose ? L.color[g] || L.skin : L.pose, k = this.show[i] < .03 ? 1 : q;
       for (let a = 0; a < 3; a++) this.col[i * 4 + a] += (c[a] - this.col[i * 4 + a]) * k;
-      this.col[i * 4 + 3] += ((L.glow?.[g] || 0) - this.col[i * 4 + 3]) * k; this.show[i] += (t - this.show[i]) * q;
+      this.col[i * 4 + 3] += ((L.glow?.[g] || 0) - this.col[i * 4 + 3]) * k; this.level[i] += ((L.level?.[g] ?? 1) - this.level[i]) * q;
+      // Neon wypełnia się równym tempem, jak płyn. Włókna pojawiają się miękko.
+      this.show[i] = this.first || !L.neon ? this.show[i] + (t - this.show[i]) * q : this.show[i] + Math.max(-dt / .7, Math.min(dt / .9, t - this.show[i]));
     });
     const s = L.bare ? 0 : 1; this.shorts = this.first ? s : this.shorts + Math.max(-dt / .8, Math.min(dt / .8, s - this.shorts));
     this.zoom += (this.view.zoom - this.zoom) * j; this.camY += (this.view.y - this.camY) * j;
@@ -202,14 +230,16 @@ export class BodyScene {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, 1024, 1024); gl.clear(gl.DEPTH_BUFFER_BIT); pass(this.shad, light); tris();
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     [...this.tex, this.depth].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
-    const L = this.look, b = this.body; pass(b, view);
-    gl.uniformMatrix4fv(this.u(b, 'uLight'), false, light); ['uNormal', 'uMask', 'uGroups', 'uShadow'].forEach((n, i) => gl.uniform1i(this.u(b, n), i));
-    gl.uniform3fv(this.u(b, 'uEye'), eye); gl.uniform3fv(this.u(b, 'uKey'), key); gl.uniform3fv(this.u(b, 'uAccent'), L.accent); gl.uniform3fv(this.u(b, 'uSkin'), L.skin);
-    gl.uniform4fv(this.u(b, 'uCol'), this.col); gl.uniform1fv(this.u(b, 'uShow'), this.show);
-    // Mruga co kilka sekund, czasem dwa razy pod rząd. W napiętej pozie mruży oczy.
-    const m = t % 4.7, blink = (x: number) => Math.min(1, Math.abs(x) / .09); gl.uniform1f(this.u(b, 'uBlink'), Math.min(blink(m - 3), Math.floor(t / 4.7) % 3 ? 1 : blink(m - 3.3)) * (1 - .18 * fl));
-    gl.uniform1f(this.u(b, 'uTop'), this.female ? 1 : 0);
-    gl.uniform1f(this.u(b, 'uTime'), t);
+    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, this.logo);
+    const L = this.look, b = this.body, fl2 = (p: WebGLProgram) => {
+      pass(p, view); ['uNormal', 'uMask', 'uGroups'].forEach((n, i) => gl.uniform1i(this.u(p, n), i)); gl.uniform1i(this.u(p, 'uLogo'), 4);
+      gl.uniform3fv(this.u(p, 'uAccent'), L.accent); gl.uniform4fv(this.u(p, 'uCol'), this.col); gl.uniform1fv(this.u(p, 'uShow'), this.show); gl.uniform1fv(this.u(p, 'uLevel'), this.level); gl.uniform2fv(this.u(p, 'uSpan'), this.span);
+      gl.uniform1f(this.u(p, 'uTop'), this.female ? 1 : 0); gl.uniform1f(this.u(p, 'uTime'), t); gl.uniform1f(this.u(p, 'uNeon'), L.neon ? 1 : 0);
+      // Mruga co kilka sekund, czasem dwa razy pod rząd. W napiętej pozie mruży oczy.
+      const m = t % 4.7, blink = (x: number) => Math.min(1, Math.abs(x) / .09); gl.uniform1f(this.u(p, 'uBlink'), Math.min(blink(m - 3), Math.floor(t / 4.7) % 3 ? 1 : blink(m - 3.3)) * (1 - .18 * fl));
+    };
+    fl2(b); gl.uniform1i(this.u(b, 'uShadow'), 3);
+    gl.uniformMatrix4fv(this.u(b, 'uLight'), false, light); gl.uniform3fv(this.u(b, 'uEye'), eye); gl.uniform3fv(this.u(b, 'uKey'), key); gl.uniform3fv(this.u(b, 'uSkin'), L.skin);
     gl.uniform3fv(this.u(b, 'uF'), R([-.75, .25, .62])); gl.uniform3fv(this.u(b, 'uR1'), R([.9, .35, -.75])); gl.uniform3fv(this.u(b, 'uR2'), R([-.9, .25, -.7]));
     tris();
     if (this.ring) {
@@ -217,6 +247,15 @@ export class BodyScene {
       gl.uniformMatrix4fv(this.u(q, 'uView'), false, view); gl.uniformMatrix4fv(this.u(q, 'uLight'), false, light); gl.uniform1i(this.u(q, 'uShadow'), 3); gl.uniform3fv(this.u(q, 'uAccent'), L.accent); gl.uniform1f(this.u(q, 'uY'), FLOOR); gl.uniform1f(this.u(q, 'uR'), 5.6);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
+    // Poświata w jednej czwartej rozdzielczości: rysunek, rozmycie w poziomie i w pionie, dodanie do obrazu.
+    const gw = Math.max(1, Math.round(w / 4)), gh = Math.max(1, Math.round(h / 4)); this.sized(gw, gh); const [A, B] = this.small;
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.tex[2]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, A.f); gl.viewport(0, 0, gw, gh); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.bindVertexArray(this.vao); fl2(this.glow); tris();
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.bindVertexArray(this.fvao); gl.activeTexture(gl.TEXTURE5); gl.useProgram(this.blur); gl.uniform1i(this.u(this.blur, 'uTex'), 5);
+    const blit = (to: WebGLFramebuffer | null, from: WebGLTexture, x: number, y: number, k: number) => { gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.bindTexture(gl.TEXTURE_2D, from); gl.uniform2f(this.u(this.blur, 'uStep'), x / gw, y / gh); gl.uniform1f(this.u(this.blur, 'uGain'), k); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+    const r = Math.max(.6, gh / 330) * Math.sqrt(this.zoom); blit(B.f, A.t, r, 0, 1); blit(A.f, B.t, 0, r, 1); blit(B.f, A.t, r * 2.1, 0, 1);
+    gl.viewport(0, 0, w, h); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); blit(null, B.t, 0, r * 2.1, .6); gl.bindTexture(gl.TEXTURE_2D, null); gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
   }
 }
