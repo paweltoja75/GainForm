@@ -28,7 +28,7 @@ interface Au { w?: number; g?: Grip; on?: On; fy?: number; x?: number; one?: boo
 function inv(k: number, o: Au = {}): Frame {
   const w = o.w ?? 2.9, y = o.y ?? LY, g = o.g ?? 'over', ay = (o.fy ?? 0) + .9, sh = o.S ? o.S[k] : y - 5.9 + 3.6 * k, a = Math.asin((sh - ay) / 13.3), az = 13.3 * Math.cos(Math.asin((y - 5.9 - ay) / 13.3)) - .6, d: V3 = [0, Math.sin(a), -Math.cos(a)];
   const arm: Arm = ik([o.one ? .5 : w, y, 0], o.e ?? (g === 'over' ? [1, -.8, .7] : [.4, -1, .9]), G[g]), lg: Leg = { a: [o.one ? 2.2 : .8, ay, az], k: [.05, 1, 0], t: [.15, 1, .35] };
-  return F({ p: add([o.x ?? (o.one ? -1.4 : 0), ay, az], mul(d, 8.7)), rot: [a * 180 / Math.PI - 90, 0, 0], hd: [8, 0, 0], l: o.l ?? arm, r: o.r ?? (o.one ? FREE : mir(arm)), ...legs(lg) });
+  return F({ p: add([o.x ?? (o.one ? -1.4 : 0), ay, az], mul(d, 8.7)), rot: [a * 180 / Math.PI - 90, 0, 0], hd: [8, 0, 0], l: o.l ?? arm, r: o.r ?? (o.one ? mir(fk([.28, -d[1], -d[2]], UP, 10, UP, { fist: .3 })) : mir(arm)), ...legs(lg) });
 }
 const lowRig = (o: Au): Motion['gear'] => join(o.on === 'ring' ? (b: Body) => [...ring(b.l.at, b.l.thumb, [o.w ?? 2.9, 30, -.5]), ...ring(b.r.at, b.r.thumb, [-(o.w ?? 2.9), 30, -.5])] : highbar(o.y ?? LY, 0, 5.5), o.fy ? bench({ y: o.fy, z: 13, back: 2, seat: 2 }) : []);
 const aus = (o: Au = {}, m: Partial<Motion> = {}): Motion => pp(inv(0, o), inv(1, o), lowRig(o), { yaw: 58, pitch: .14, key: .32, ...m });

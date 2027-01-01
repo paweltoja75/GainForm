@@ -94,7 +94,13 @@ export function solveFrame(f: Frame, J0: V3[], out?: Float32Array): Body {
     [1, 2, 3].forEach(k => set(b(`thumb_0${k}`), mm(R[k > 1 ? b(`thumb_0${k - 1}`) : ha], k === 1 ? mm(rot(fdir, fist * THUMB[0] * m), rot(curl, fist * THUMB[1])) : rot(add(mul(palm, THUMB[2]), mul(curl, THUMB[3])), fist * [0, THUMB[4], THUMB[5]][k - 1]))));
     return { at: add(P[ha], mv(Rh, grip)), thumb, palm: mv(Rh, pal0), dir: mv(Rh, F0), wrist: P[ha], elbow: P[fa], sh: P[ua], miss };
   };
+  /** Stopa opisana kierunkiem nie może wejść pod ziemię: wtedy kolano zgina się mocniej, tak jak w prawdziwym ruchu. */
   const leg = (s: 'l' | 'r', g: Leg): Foot => {
+    const h = legAt(s, g), low = Math.min(h.ball[1] - .35, h.ankle[1] - .5); if (f.pin || g.a || low > -.02) return h;
+    const a = add(h.ankle, [0, -low, 0]), ax = norm(sub(a, h.hip)), kn = sub(h.knee, h.hip), k = sub(kn, mul(ax, dot(kn, ax)));
+    return legAt(s, { a, k: add(k, [0, .4, .25]), t: h.dir, tb: g.tb });
+  };
+  const legAt = (s: 'l' | 'r', g: Leg): Foot => {
     if (g.mix) g = plainL(s, g);
     const b = (n: string) => B(n + '_' + s), th = b('thigh'), ca = b('calf'), ft = b('foot'), ba = b('ball');
     const r1 = sub(J[ca], J[th]), r2 = sub(J[ft], J[ca]), L1 = Math.hypot(...r1), L2 = Math.hypot(...r2); set(th, I3);

@@ -3,7 +3,7 @@ import type { Solid } from './gear';
 import type { Motion } from './kit';
 import { solveFrame, type Body } from './solve';
 
-const rad = Math.PI / 180;
+const rad = Math.PI / 180, BIG = 1.153;
 /** Jedno ćwiczenie na scenie: ustawia kości i sprzęt oraz kadruje cały ruch. */
 export class Show {
   yaw: number; pitch: number; half: [number, number] = [10, 10]; off: V3 = [0, 0, 0]; solids: Solid[] = []; body?: Body; freeze?: number; tight = false; top = false; // tight = kadr tylko na jednej klatce (miniaturka), top = bez łydek, żeby drobny ruch rąk był czytelny
@@ -26,9 +26,10 @@ export class Show {
   }
   step(time: number, J: V3[], out: Float32Array, female: boolean, turn = 0): this {
     if (this.t0 < 0) this.t0 = time;
+    if (female) J = J.map(p => mul(p, BIG)); // ruchy są ustawione pod wzrost mężczyzny, więc niższa postać rośnie i sięga do sprzętu
     const t = this.freeze ?? ((time - this.t0) / this.m.dur) % 1, key = female + '';
     if (this.fit !== key) { this.frame(J); this.fit = key; }
-    const b = this.body = solveFrame(this.m.at(t), J, out); const sx = Math.sin((this.yaw + turn) * rad);
+    const b = this.body = solveFrame(this.m.at(t), J, out); if (female) for (let k = 0; k < out.length; k++) if (k % 4 < 3) out[k] *= BIG; const sx = Math.sin((this.yaw + turn) * rad);
     this.solids = this.m.gear(b, t).filter(s => !s.side || s.side * sx > -.6); // słupek stojący przed postacią znika
     for (let k = 0; k < out.length; k += 12) for (let i = 0; i < 3; i++) out[k + i * 4 + 3] += this.off[i];
     return this;

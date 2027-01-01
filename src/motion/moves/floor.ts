@@ -70,10 +70,10 @@ export const plank = (o: Pu = {}): Frame => { const a = fore(); return up({ ...o
 const PK = { yaw: 62, pitch: .2 };
 /** Deska bokiem: prawa ręka na ziemi, przód w stronę +x. */
 function sidep(o: { high?: boolean; hip?: number; l?: Arm; knee?: boolean; star?: boolean; cop?: boolean; tw?: number; r?: Arm } = {}): Frame {
-  const sh = o.high ? 7.7 : 4.9, ay = o.cop ? 4.6 : 1, len = o.knee ? 9 : 13.2, a = Math.asin((sh - ay) / len), d: V3 = [0, Math.sin(a), Math.cos(a)], az = -len * Math.cos(a), p = add(add([0, ay, az], mul(d, len - 4.6)), [0, -(o.hip ?? 0), 0]), zs = .1;
-  const r = o.r ?? (o.high ? ik([.1, .35, zs], [0, 0, -1], [0, 0, 1], { f: [1, 0, 0], fist: .02 }) : ik([2.9, .4, zs], [-.3, -1, 0], [0, 0, 1], { f: [1, 0, 0], fist: .1 })), D = mul(d, -1);
-  const ll: Leg = o.star ? lk([0, .55, -1], BK, 0, 0) : o.cop ? { a: [.1, 4.9, az], k: OUT, t: OUT } : o.knee ? lk(add(D, [.1, .1, 0]), [-1, 0, 0], 85, 50) : { a: [.1, 1.65, az], k: OUT, t: [1, -.1, 0] };
-  const rl: Leg = o.cop ? lk([.1, -.45, -1], BK, 0, 20) : o.knee ? lk(add(D, [.1, -.1, 0]), [-1, 0, 0], 85, 50) : { a: [.3, .55, az], k: OUT, t: [1, -.1, 0] };
+  const sh = o.high ? 6.95 : 4.9, ay = o.cop ? 4.6 : 1, len = o.knee ? 9 : 13.2, a = Math.asin((sh - ay) / len), d: V3 = [0, Math.sin(a), Math.cos(a)], az = -len * Math.cos(a), p = add(add([0, ay, az], mul(d, len - 4.6)), [0, -(o.hip ?? 0), 0]), zs = .1;
+  const r = o.r ?? (o.high ? ik([-.1, .35, zs], [0, 0, -1], [0, 0, -1], { f: [-1, 0, 0], fist: .02 }) : ik([-2.9, .4, zs], [.3, -1, 0], [0, 0, -1], { f: [-1, 0, 0], fist: .1 })), D = mul(d, -1);
+  const ll: Leg = o.star ? lk([0, .55, -1], BK, 0, 0) : o.cop ? { a: [.1, 4.9, az], k: IN, t: IN } : o.knee ? lk(add(D, [.1, .1, 0]), [1, 0, 0], 85, 50) : { a: [.1, 1.65, az], k: IN, t: [-1, -.1, 0] };
+  const rl: Leg = o.cop ? lk([-.1, -.3, -1], OUT, 12, 20) : o.knee ? lk(add(D, [.1, -.1, 0]), [1, 0, 0], 85, 50) : { a: [-.3, .55, az], k: IN, t: [-1, -.1, 0] };
   return F({ p, rot: [90 - a * 180 / Math.PI, 0, 0], tw: -(o.tw ?? 90), sp: [0, 0, (o.hip ?? 0) * 7], r: o.l ?? fk([.1, -.1, -1], [1, 0, 0], 20, [1, 0, 0], { fist: .3 }), l: r, rl: ll, ll: rl });
 }
 const SP = { yaw: 62, pitch: .16 };
