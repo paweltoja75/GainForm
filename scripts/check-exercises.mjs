@@ -31,4 +31,13 @@ if (new Set(plans).size !== plans.length) fail('powtórzone id planu');
 const groups = presets.slice(presets.indexOf('PRESET_GROUPS'));
 const lost = plans.filter(id => !groups.includes(`'${id}'`));
 if (lost.length) fail('plan bez grupy: ' + lost.join(', '));
+// Ścieżki kalisteniki i dobijanie słabszych partii: tylko istniejące ćwiczenia, a krok bez znacznika gear naprawdę bez sprzętu.
+const ladders = read('ladders.ts');
+const steps = [...ladders.matchAll(/^ {4}s\('(\w+)', (.*)$/gm)];
+if (steps.length < 40) fail('nieczytelna lista ścieżek');
+const named = [...steps.map(s => s[1]), ...[...ladders.matchAll(/\['([a-z]\w+)', \d+/g)].map(m => m[1])];
+const noEx = named.filter(id => !equip.has(id));
+if (noEx.length) fail('nieznane ćwiczenie w ścieżce: ' + noEx.join(', '));
+const noGear = steps.filter(s => !/\bgear\b/.test(s[2]) && equip.get(s[1]) !== 'masa').map(s => s[1]);
+if (noGear.length) fail('krok wymaga sprzętu, a nie ma znacznika gear: ' + noGear.join(', '));
 console.log(`check-exercises: OK ${equip.size} ćwiczeń z opisem, ${plans.length} planów`);

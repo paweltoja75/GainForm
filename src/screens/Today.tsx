@@ -23,6 +23,9 @@ import { MUSCLE_LABEL } from '../data/exercises';
 import { IdeaRow, IdeasSheet } from './Ideas';
 import { HealthScreen, ReadinessCard } from './Health';
 import Ranks from './Ranks';
+import LaddersSheet from './Ladders';
+import MiniCard from './Mini';
+import { isSmart, smartDay } from '../logic/ladders';
 import { rankName } from '../data/ranks';
 import RankBadge from '../ui/RankBadge';
 import { FeastCards } from './Feasts';
@@ -47,7 +50,11 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
   const [pick, setPick] = useState<{ p: string; d: string } | undefined>(undefined);
   const curPlan = (pick && getPlan(pick.p, st)) || plan;
   const day = curPlan?.days.find(d => d.id === pick?.d) || suggested;
-  const [minutes, setMinutes] = useState(st.profile.minutes || 75);
+  const smart = isSmart(day); // domowy dzień z ćwiczeniami dobieranymi na dziś
+  const [gymMinutes, setGymMinutes] = useState(st.profile.minutes || 75);
+  const minutes = smart ? st.settings.homeMinutes || 40 : gymMinutes;
+  const todayDay = useMemo(() => day && smartDay(st, day), [st, day]);
+  const [laddersOpen, setLaddersOpen] = useState(false);
   const [quest, setQuest] = useState<Quest | null>(null);
   const [light, setLight] = useState(false);
   const [upd, setUpd] = useState<UpdateInfo | null>(null);
@@ -74,7 +81,8 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
   const qDone = quests.filter(q => (log[q.id] || 0) >= q.target);
   const qSkip = quests.filter(q => skipped(q) && (log[q.id] || 0) < q.target);
   const shownQ = qTab === 'todo' ? qTodo : qTab === 'done' ? qDone : qSkip;
-  const exs = (day ? applyBudget(day.exercises, light ? 60 : minutes) : []).map(e => light ? { ...e, sets: Math.max(2, e.sets - 1) } : e);
+  const lightMin = smart ? 0 : 60;
+  const exs = (todayDay ? applyBudget(todayDay.exercises, light ? lightMin : minutes) : []).map(e => light ? { ...e, sets: Math.max(2, e.sets - 1) } : e);
   const doneTodayW = st.workouts.filter(w => w.date === today && w.finishedAt);
   const trainedToday = doneTodayW.length > 0;
   const thisDayDone = !!day && doneTodayW.some(w => w.planId === curPlan?.id && w.dayId === day.id);
@@ -149,17 +157,25 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
               <div className="meta"><span>{I.barbell} {exs.length} ćwiczeń</span><span>{I.timer} ~{estimateMinutes(exs)} min</span><span>{I.rows} {exs.filter(e => e.priority === 'req').length} obowiązkowe</span></div>
             </div>
           </div>
+          {smart && <div className="pills mb8" role="group" aria-label="Domowy trening">
+            <button className={'pill' + (st.settings.homeMode !== 'sets' ? ' on' : '')} onClick={() => update(s => { s.settings.homeMode = 'circuit'; })}>🔄 Obwód</button>
+            <button className={'pill' + (st.settings.homeMode === 'sets' ? ' on' : '')} onClick={() => update(s => { s.settings.homeMode = 'sets'; })}>Serie</button>
+            <button className={'pill' + (st.settings.homeNoGear ? ' on' : '')} aria-pressed={!!st.settings.homeNoGear} onClick={() => update(s => { s.settings.homeNoGear = !s.settings.homeNoGear; })}>Bez sprzętu</button>
+            <button className="pill" onClick={() => setLaddersOpen(true)}>🪜 Ścieżki</button>
+          </div>}
           <div className="row mb8">
-            <button className="pill on" onClick={() => setTimeOpen(true)} aria-label="Czas treningu">{I.timer} Czas treningu: {light ? 60 : minutes} min ({hoursLabel(light ? 60 : minutes)}) ▾</button>
+            <button className="pill on" onClick={() => setTimeOpen(true)} aria-label="Czas treningu">{I.timer} Czas treningu: {light ? lightMin || estimateMinutes(exs) : minutes} min ({hoursLabel(light ? lightMin || estimateMinutes(exs) : minutes)}) ▾</button>
             <button className={'pill' + (light ? ' on' : '')} onClick={() => setLight(!light)} title="Tylko obowiązkowe ćwiczenia, o serię mniej">{I.moon} Słabszy dzień</button>
             <button className="pill" onClick={() => { if (!st.activeWorkoutId) startWorkout(undefined, undefined, minutes); }}>+ Wolny</button>
           </div>
           <div className="card tight">
-            {exs.map((e, i) => <div key={i} className="between small tap-row" style={{ padding: '6px 0' }} onClick={() => setHist(e.exerciseId)}><span>{getExercise(e.exerciseId, st).name}{e.priority === 'opt' && <span className="badge-mini">opc.</span>}</span><span className="muted">{e.sets}×{e.repMin === e.repMax ? e.repMin : e.repMin + '–' + e.repMax}</span></div>)}
-            {tired.length > 0 && <div className="small mt8" style={{ color: 'var(--warm)' }}>⚠️ Jeszcze się regeneruje: {tired.map(m => MUSCLE_LABEL[m]).join(', ')}. Możesz zrobić lżej albo wybrać inny dzień.</div>}
+            {exs.map((e, i) => <div key={i} className="between small tap-row" style={{ padding: '6px 0' }} onClick={() => setHist(e.exerciseId)}><span>{getExercise(e.exerciseId, st).name}{e.priority === 'opt' && <span className="badge-mini">opc.</span>}</span><span className="muted">{e.sets}×{e.repMin === e.repMax ? e.repMin : e.repMin + '–' + e.repMax}{getExercise(e.exerciseId, st).kind === 'time' ? ' s' : ''}</span></div>)}
+            {todayDay?.notes.map(n => <div key={n} className="small muted mt8">{n}</div>)}
+            {!smart && tired.length > 0 && <div className="small mt8" style={{ color: 'var(--warm)' }}>⚠️ Jeszcze się regeneruje: {tired.map(m => MUSCLE_LABEL[m]).join(', ')}. Możesz zrobić lżej albo wybrać inny dzień.</div>}
           </div>
         </>
       ) : <button className="btn block" onClick={() => go('plans')}>Wybierz plan treningowy</button>}
+      {laddersOpen && <LaddersSheet onClose={() => setLaddersOpen(false)} />}
       <IdeaRow onOpen={() => setIdeasOpen(true)} />
 
       <div className="seg"><span className="sec-title" style={{ margin: 0 }}>Misje tygodnia</span><span className="chip ml-auto">{missions.filter(m => m.done).length}/{missions.length}</span></div>
@@ -185,6 +201,7 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
         <button className={qTab === 'skip' ? 'on' : ''} onClick={() => setQTab('skip')}>Pominięte<sup>{qSkip.length}</sup></button>
         <button className="ml-auto" onClick={() => setExtraOpen(true)} aria-label="Dodaj dodatkowe zadanie">＋</button>
       </div>
+      {qTab !== 'skip' && <MiniCard tab={qTab} />}
       {qTab === 'todo' && !qTodo.length && <div className="card tight center small muted">Wszystko na dziś zrobione albo pominięte. 💪</div>}
       {qTab === 'done' && !qDone.length && !extrasToday.length && <div className="card tight center small muted">Jeszcze nic. Zrób pierwsze zadanie, a pojawi się tutaj.</div>}
       {qTab === 'skip' && !qSkip.length && <div className="card tight center small muted">Nic nie pominięte.</div>}
@@ -225,7 +242,7 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
 
       {hist && <ExerciseHistory id={hist} onClose={() => setHist(null)} />}
       {ideasOpen && <IdeasSheet onClose={() => setIdeasOpen(false)} />}
-      {timeOpen && day && <TimeSheet day={day} value={minutes} onClose={() => setTimeOpen(false)} onSave={m => { setMinutes(m); setLight(false); update(x => { x.profile.minutes = m; }); setTimeOpen(false); }} />}
+      {timeOpen && todayDay && <TimeSheet day={todayDay} value={minutes} onClose={() => setTimeOpen(false)} onSave={m => { setLight(false); if (smart) update(x => { x.settings.homeMinutes = m; }); else { setGymMinutes(m); update(x => { x.profile.minutes = m; }); } setTimeOpen(false); }} />}
 
       {quest && (quest.id === 'steps'
         ? <StepsSheet q={st.quests.find(x => x.id === 'steps') || quest} value={log.steps || 0} connected={st.health.connected} onClose={() => setQuest(null)} onConnect={() => { setQuest(null); go('profile'); }} />

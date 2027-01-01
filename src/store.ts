@@ -113,7 +113,8 @@ function load(): AppState {
       DEFAULT_QUESTS.forEach(dq => { if (!st.quests.some(q => q.id === dq.id)) st.quests.push({ ...dq }); });
       PRESET_PLANS.forEach(pp => { if (!st.plans.some(p => p.id === pp.id)) st.plans.push(structuredClone(pp)); });
       // „Dom bez sprzętu” miał kiedyś podciąganie. Gotowych planów nie da się edytować, więc zapisaną kopię można bezpiecznie odświeżyć.
-      st.plans = st.plans.map(p => p.id === 'preset_home' && p.preset ? structuredClone(PRESET_PLANS.find(x => x.id === p.id)!) : p);
+      // Dom A/B dostał ćwiczenia dobierane ze ścieżek, więc też bierze świeżą wersję.
+      st.plans = st.plans.map(p => (p.id === 'preset_home' || p.id === 'preset_home_ab') && p.preset ? structuredClone(PRESET_PLANS.find(x => x.id === p.id)!) : p);
       return migrateCreatine(st);
     }
     const legacyRaw = localStorage.getItem(LEGACY_KEY);

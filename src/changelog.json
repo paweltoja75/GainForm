@@ -1,5 +1,19 @@
 [
   {
+    "version": "3.41.0",
+    "date": "2027-01-01",
+    "title": "Domowy trening, który rośnie razem z Tobą",
+    "changes": [
+      "Dom A i Dom B są zbudowane od nowa. Ćwiczenia dobierają się do Twojego poziomu z historii treningów, także z siłowni. Trening A i Trening B na siłowni zostają bez zmian.",
+      "Ścieżki kalisteniki: 9 dróg, m.in. do muscle upa, stania na rękach, pompki na jednej ręce, pistola i front levera. Zrób cel kroku we wszystkich seriach, a odblokujesz trudniejsze ćwiczenie. Znajdziesz je przy Dom A/B i w Planach.",
+      "W domu robisz obwód (po jednej serii i dalej, 30 s między ćwiczeniami, 90 s po rundzie) albo zwykłe serie. Przycisk „Bez sprzętu” zamienia trening na taki, do którego wystarczy podłoga i ściana.",
+      "Dogrywka: aplikacja dokłada ćwiczenie na partię, która ostatnio dostała mało serii. Partie zmęczone po siłowni dostają o serię mniej.",
+      "Codzienne minimum w zadaniach dnia: parę pompek, przysiadów, podciągnięć albo chwila stania na rękach. Liczy się każdy dzień, nawet z jednym powtórzeniem, a pompki z treningu wpisują się same.",
+      "Czas treningu w domu ustawiasz osobno od siłowni (na start 40 min).",
+      "Poprawka: gdy po oknie z odznakami od razu otwierało się drugie, ekran mógł przestać reagować na dotyk."
+    ]
+  },
+  {
     "version": "3.39.0",
     "date": "2027-01-01",
     "title": "Kalistenika krok po kroku",
