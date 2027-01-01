@@ -6,6 +6,8 @@ import { MUSCLE_LABEL, equipLabel, type Exercise } from '../data/exercises';
 import { addSet, discardWorkout, editWorkout, finishWorkout, lastSets, makeLog } from '../logic/ops';
 import { bestSets, checkSet, fmt, fmtTon, isFailed, maxAttempt, personalBest, platesFor, previousSet, recordLabel, recordsLabel, SET_LETTER, setScore, suggest, taggedSetLabel, warmupSets, workoutTonnage, type Suggestion } from '../logic/training';
 import { bwLine, canAddLoad, laneOf } from '../logic/strength';
+import { equivalentText, whoOf } from '../logic/machines';
+import MachineInfo from '../ui/MachineInfo';
 import { howTo } from '../data/exerciseHow';
 import { link, partnerOf, supersetsAllowed, supersetStep, unlink } from '../logic/superset';
 import { getIdea, ideaDay } from '../data/ideas';
@@ -160,6 +162,7 @@ export default function WorkoutScreen({ id, onFinished }: { id: string; onFinish
         <div className="center" style={{ background: '#101012', borderRadius: 16, padding: 8, marginBottom: 10 }}><div style={{ display: 'inline-block' }}><Stickman ex={ex} size={200} /></div></div>
         <p className="muted">{MUSCLE_LABEL[ex.muscle]}{ex.secondary.length ? ' + ' + ex.secondary.map(m => MUSCLE_LABEL[m]).join(', ') : ''} · {equipLabel(ex)}</p>
         {bwLine(ex, getState().profile.weight) && <p className="small muted">{bwLine(ex, getState().profile.weight)}</p>}
+        <MachineInfo ex={ex} w={cur ? [...cur.sets].reverse().find(s => s.done && s.w)?.w : undefined} />
         {howTo(ex.id) && <p>{howTo(ex.id)}</p>}
         {ex.tip ? <p className="small">💡 {ex.tip}</p> : !howTo(ex.id) && <p>Kontrolowany ruch, pełny zakres, stabilny tułów. Ostatnie powtórzenie ma być trudne, ale technicznie czyste.</p>}
       </Sheet>}
@@ -249,6 +252,12 @@ function ExerciseBlock({ w, log, ex, restFor, showRir, autoRest, onPlates, onTip
     editWorkout(w.id, x => { const l = x.exercises.find(e => e.id === log.id); if (l) l.sets.unshift(...ws.map(v => ({ id: Math.random().toString(36).slice(2), w: v.w, reps: v.reps, type: 'warmup' as const, done: false }))); });
   };
 
+  // Maszyna: pokaż, czemu odpowiada ostatnia zaliczona seria, a przed pierwszą ciężar, który masz zrobić.
+  const lastDone = [...log.sets].reverse().find(s => s.done && s.w);
+  const nextUp = log.sets.findIndex(s => !s.done && s.type !== 'warmup');
+  const machineW = lastDone?.w ?? (nextUp >= 0 ? log.sets[nextUp].w ?? hint(log.sets[nextUp], nextUp).w : undefined);
+  const asFree = equivalentText(ex, machineW, whoOf(st));
+
   let workNo = 0;
   return (
     <>
@@ -295,6 +304,7 @@ function ExerciseBlock({ w, log, ex, restFor, showRir, autoRest, onPlates, onTip
           </div>
         );
       })}
+      {asFree && <button className="chip mt8" style={{ whiteSpace: 'normal', textAlign: 'left' }} onClick={onTip}>⚖️ {fmt(machineW!)} kg tutaj to jak {asFree} ›</button>}
       <div className="row mt8">
         <button className="btn grow" onClick={() => addSet(w.id, log.id)}>+ Seria</button>
         <button className="btn" onClick={() => addSet(w.id, log.id, 'drop')}>+ Drop</button>

@@ -3,7 +3,8 @@
 // 1) Ciężar serii = ciężar zewnętrzny + część masy ciała, którą faktycznie podnosisz.
 //    Pompki: ok. 64% masy ciała (Ebben i in. 2011, J Strength Cond Res 25(10)); nogi wyżej ok. 74%, ręce wyżej ok. 55%.
 //    Podciąganie i dipy: ok. 95% (całe ciało bez dłoni i przedramion; tabele segmentów ciała Wintera / Dempstera).
-//    Przysiad bez sztangi: ok. 88% (bez podudzi i stóp, ok. 12% masy wg Wintera). Unoszenie nóg: ok. 32% (masa nóg).
+//    Przysiady i wykroki, także ze sztangą lub hantlami: ok. 88% (bez podudzi i stóp, ok. 12% masy wg Wintera). Unoszenie nóg: ok. 32% (masa nóg).
+//    Suwnica i hack: 70% ciężaru razem z wózkiem (machines.ts).
 // 2) Szacowany 1RM ze wzoru Wathana (LeSuer i in. 1997, J Strength Cond Res 11(4) — jeden z najdokładniejszych,
 //    także przy wielu powtórzeniach): 1RM = 100·ciężar / (48,8 + 53,8·e^(−0,075·powtórzenia)).
 //    Wzory są najdokładniejsze do ok. 10 powtórzeń (Reynolds i in. 2006, J Strength Cond Res 20(3)), dlatego serie
@@ -16,11 +17,12 @@ import type { Exercise } from '../data/exercises';
 import { finishedWorkouts, getExercise, parseDate, todayStr } from '../store';
 import { mondayOf } from './game';
 import { fairLoad, laneOf, wathan } from './strength';
+import { movedLoad, whoOf, type Who } from './machines';
 import { isCounted } from './training';
 
-export function fairE1rm(ex: Exercise, sets: SetEntry[], bw: number): number {
+export function fairE1rm(ex: Exercise, sets: SetEntry[], who: Who): number {
   if (ex.kind === 'time' || ex.kind === 'cardio') return 0;
-  return Math.max(0, ...sets.filter(isCounted).filter(s => (s.reps || 0) <= 40).map(s => wathan(fairLoad(ex, s, bw), s.reps || 0)));
+  return Math.max(0, ...sets.filter(isCounted).filter(s => (s.reps || 0) <= 40).map(s => wathan(ex.kind === 'weight' ? (s.w ? movedLoad(ex, s.w, who) : 0) : fairLoad(ex, s, who.bw), s.reps || 0)));
 }
 
 /** Końcówka klucza serii z dodatkowym ciężarem: są porównywane tylko ze sobą. */
@@ -31,7 +33,7 @@ export interface PowerReport { points: PowerPoint[]; change4w: number; changeAll
 
 /** Indeks siły całego ciała tydzień po tygodniu. Najlepszy wynik ćwiczenia liczy się z okna 4 tygodni (rotacja A/B). */
 export function powerIndex(st: AppState): PowerReport {
-  const bw = st.profile.weight || 75;
+  const who = whoOf(st);
   const ws = finishedWorkouts(st).slice().sort((a, b) => a.date.localeCompare(b.date));
   if (!ws.length) return { points: [], change4w: 0, changeAll: 0, movers: [], exercises: 0 };
   // najlepszy uczciwy 1RM każdego ćwiczenia w każdym tygodniu
@@ -41,7 +43,7 @@ export function powerIndex(st: AppState): PowerReport {
     const ex = getExercise(el.exerciseId, st);
     const k = wk(w.date);
     (['kg', 'main'] as const).forEach(lane => {
-      const v = fairE1rm(ex, el.sets.filter(s => laneOf(ex, s) === lane), bw);
+      const v = fairE1rm(ex, el.sets.filter(s => laneOf(ex, s) === lane), who);
       if (!v) return;
       const m = weekly.get(k) || new Map<string, number>(); weekly.set(k, m);
       const key = ex.id + (lane === 'kg' ? KG : '');
