@@ -50,7 +50,7 @@ function crossover(u0: V3, u1: V3, y: number, z = -1, o: { lean?: number; one?: 
   const gear: Motion['gear'] = o.band ? b => [band(b.l.at, [1.7, 13.4, -1.2]), band(b.r.at, [-1.7, 13.4, -1.2]), band([1.7, 13.4, -1.2], [-1.7, 13.4, -1.2])] : o.one ? b => [...tower(8.5, z, y, 23, 1, 0), line(b.l.at, [8, y, z]), cyl(add(b.l.at, [0, .6, 0]), add(b.l.at, [0, -.6, 0]), .17, 'rubber')] : cables(8.5, y, z);
   return pp(fr(u0, 0), fr(u1, 1), gear, { yaw: o.yaw ?? 28, pitch: .14, key: .24 });
 }
-export const HIP: Arm = mir(ik([2.3, 9.9, .5], [1, 0, -.5], [.2, .4, -1], { f: [-.5, -.3, .8], fist: .35 }));
+export const HIP: Arm = mir({ ...ik([2.35, -4.4, .5], [1, 0, -.5], [.2, .4, -1], { f: [-.5, -.3, .8], fist: .35 }), c: 1 });
 const oneArm = (f: Partial<Frame>, h: V3, e: V3, g: V3) => F({ ...f, l: ik(h, e, g), r: ik([-1.9, 6.6, -.6], [-1, 0, 0], [0, 0, -1], { f: [.8, -.3, .6], fist: .3 }) });
 function dbOne(): Motion { const L = lying(0); return pp(oneArm(L.f, add(L.S, [1.6, 6, .2]), [1, -.9, .5], IN), oneArm(L.f, add(L.S, [3.8, 1.3, 1]), [1, -.9, .5], IN), join(L.gear, b => dumbbell(b.l.at, b.l.thumb)), { yaw: 52, pitch: .3, key: .0 }); }
 function pullover(bar: boolean): Motion {

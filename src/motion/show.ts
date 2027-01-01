@@ -10,7 +10,7 @@ export class Show {
   private fit?: string; private t0 = -1;
   constructor(readonly m: Motion) { this.yaw = m.yaw; this.pitch = m.pitch; }
   private frame(J: V3[]) {
-    const e = norm([Math.sin(this.yaw * rad), this.pitch, Math.cos(this.yaw * rad)]), x = norm(cross([0, 1, 0], e)), y = cross(e, x);
+    const e = norm([-Math.sin(this.yaw * rad), this.pitch, Math.cos(this.yaw * rad)]), x = norm(cross([0, 1, 0], e)), y = cross(e, x);
     let lo: V3 = [99, 99, 99], hi: V3 = [-99, -99, -99];
     const put = (p: V3, r: number) => { const q: V3 = [dot(p, x), dot(p, y), dot(p, e)]; lo = lo.map((v, i) => Math.min(v, q[i] - r)) as V3; hi = hi.map((v, i) => Math.max(v, q[i] + r)) as V3; };
     for (let i = 0; i < (this.tight ? 1 : 16); i++) {
@@ -19,14 +19,14 @@ export class Show {
       for (const s of this.m.gear(b, t)) if (!s.bg) for (const a of [-1, 1]) for (const c of [-1, 1]) for (const d of [-1, 1]) put(add(add(s.o, mul(s.x, a * .85)), add(mul(s.y, c), mul(s.z, d * .85))), 0);
     }
     const c = lo.map((v, i) => (v + hi[i]) / 2) as V3; this.off = mul(add(add(mul(x, c[0]), mul(y, c[1])), mul(e, c[2])), -1);
-    this.half = [(hi[0] - lo[0]) / 2 * 1.13 / (this.m.zoom || 1), (hi[1] - lo[1]) / 2 * 1.13 / (this.m.zoom || 1)];
+    this.half = [(hi[0] - lo[0]) / 2 * 1.16 / (this.m.zoom || 1), (hi[1] - lo[1]) / 2 * 1.16 / (this.m.zoom || 1)];
   }
   step(time: number, J: V3[], out: Float32Array, female: boolean, turn = 0): this {
     if (this.t0 < 0) this.t0 = time;
     const t = this.freeze ?? ((time - this.t0) / this.m.dur) % 1, key = female + '';
     if (this.fit !== key) { this.frame(J); this.fit = key; }
     const b = this.body = solveFrame(this.m.at(t), J, out); const sx = Math.sin((this.yaw + turn) * rad);
-    this.solids = this.m.gear(b, t).filter(s => !s.side || s.side * sx < .6); // słupek stojący przed postacią znika
+    this.solids = this.m.gear(b, t).filter(s => !s.side || s.side * sx > -.6); // słupek stojący przed postacią znika
     for (let k = 0; k < out.length; k += 12) for (let i = 0; i < 3; i++) out[k + i * 4 + 3] += this.off[i];
     return this;
   }
