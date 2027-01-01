@@ -12,7 +12,7 @@ Object.assign(window, {
   async shot(id: string, t: number | null, size: number, sex: 'm' | 'k' = 'm', yaw?: number, bg?: string) {
     cv.style.width = cv.style.height = size + 'px';
     if (!s || s.female !== (sex === 'k')) { s?.stop(); s = new BodyScene(cv, sex, motionLook(undefined)); s.ring = false; await s.start(sex); cancelAnimationFrame((s as unknown as { raf: number }).raf); (s as unknown as { tick: () => void }).tick = () => {}; }
-    const ex = EXERCISES.find(e => e.id === id); s.look = motionLook(ex); const sh = new Show(MOVES[id]()); if (yaw !== undefined) sh.yaw = yaw; sh.freeze = t ?? sh.m.key; sh.tight = t === null; s.motion = sh;
+    const ex = EXERCISES.find(e => e.id === id); s.look = motionLook(ex); const sh = new Show(MOVES[id]()); if (yaw !== undefined) sh.yaw = yaw; sh.freeze = t ?? sh.m.key; sh.tight = t === null; sh.top = !!ex && /barki|biceps|triceps|przed|kaptur|szyja/.test(ex.muscle); s.motion = sh;
     (s as unknown as { first: boolean }).first = true; s.step(0); s.draw();
     const b = sh.body!, miss = [b.l.miss, b.r.miss, b.ll.miss, b.rl.miss].map(x => +x.toFixed(2)), o = document.createElement('canvas'); o.width = o.height = cv.width; const x = o.getContext('2d')!;
     if (bg) { x.fillStyle = bg; x.fillRect(0, 0, o.width, o.height); } x.drawImage(cv, 0, 0);
