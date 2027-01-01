@@ -7,7 +7,9 @@ import groupsUrl from '../assets/body/groups.png?url';
 import RIG from '../assets/body/rig.json';
 import { cross, mix3, norm, sub, dot, type V3 } from './math';
 import { BONES, FLEX, FLOOR, POSES, TURN, flat, solve, type PoseId } from './poses';
-import { BODY_FS, BODY_VS, FLOOR_FS, FLOOR_VS, SHADOW_FS, SHADOW_VS } from './shaders';
+import { BODY_FS, BODY_VS, FLOOR_FS, FLOOR_VS, SHADE, SHADOW_FS, SHADOW_VS } from './shaders';
+import { GearDraw } from '../motion/draw';
+import type { Show } from '../motion/show';
 
 export const GROUPS: string[] = RIG.groups; // 0 = reszta ciała, dalej partie z data/exercises.ts
 export type Rgb = [number, number, number]; // liniowo, 0–1
@@ -61,6 +63,7 @@ export class BodyScene {
   private tex: WebGLTexture[] = []; private depth!: WebGLTexture; private fbo!: WebGLFramebuffer;
   private joints: [V3[], V3[]] = [[], []]; private bones = new Float32Array(BONES.length * 12);
   private loc = new Map<WebGLProgram, Record<string, WebGLUniformLocation | null>>();
+  private gear?: GearDraw; motion?: Show; // ruch ćwiczenia (src/motion): zamiast póz postać robi ćwiczenie ze sprzętem
   private raf = 0; private last = 0; private time = 0; private ready = false; private dead = false;
   private from = flat(POSES.stand); private to = flat(POSES.stand); private cur = flat(POSES.stand); private pt = 1; private pose: PoseId = 'stand';
   private grow = new Float32Array(GROUPS.length); private flexed = new Float32Array(GROUPS.length); private first = true;
@@ -136,7 +139,7 @@ export class BodyScene {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     this.fbo = gl.createFramebuffer()!; gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.depth, 0); gl.drawBuffers([gl.NONE]);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.ready = true;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.gear = undefined; this.ready = true;
   }
 
   private tick = (now: number) => {
@@ -181,14 +184,15 @@ export class BodyScene {
     for (const o of [12, 33]) { a[o + 10] += breath * 1.3; a[o + 1] += breath * .012 + Math.sin(t * 31 + o) * .0022 * fl; a[o + 5] += Math.sin(t * .8 + o) * .05 * (1 - fl); }
     // Przenoszenie ciężaru z nogi na nogę.
     const sway = Math.sin(t * .72) * .035 * (1 - .6 * fl); a[26] += sway; a[29] += sway; a[47] -= sway; a[50] -= sway; a[2] += sway * 45; a[5] -= sway * 70;
-    const J = this.joints[0].map((p, i) => mix3(p, this.joints[1][i], g0)); solve(a, J, this.bones);
-    const yaw = (a[TURN] + this.yaw) * Math.PI / 180;
+    const J = this.joints[0].map((p, i) => mix3(p, this.joints[1][i], g0)); 
+    const mo = this.motion, sh = mo?.step(t, J, this.bones, this.female); if (!sh) solve(a, J, this.bones);
+    const yaw = ((sh ? sh.yaw : a[TURN]) + this.yaw) * Math.PI / 180;
     // Zamiast obracać postać, obracamy kamerę i światła wokół niej.
     const R = (v: V3): V3 => [v[0] * Math.cos(-yaw) + v[2] * Math.sin(-yaw), v[1], -v[0] * Math.sin(-yaw) + v[2] * Math.cos(-yaw)];
-    const fov = 24 * Math.PI / 180, asp = w / h, half = Math.max(10.1, 6.6 / asp) / this.zoom, dist = half / Math.tan(fov / 2), cy = this.camY;
-    const eye = R([0, cy + 1.6, dist]), at: V3 = [0, cy, 0], fy = 1 / Math.tan(fov / 2), N = Math.max(1, dist - 14), F = dist + 14;
+    const fov = 24 * Math.PI / 180, asp = w / h, half = sh ? Math.max(sh.half[1], sh.half[0] / asp) : Math.max(10.1, 6.6 / asp) / this.zoom, dist = half / Math.tan(fov / 2), cy = sh ? 0 : this.camY;
+    const eye = R([0, cy + (sh ? dist * sh.pitch : 1.6), dist]), at: V3 = [0, cy, 0], fy = 1 / Math.tan(fov / 2), N = Math.max(1, dist - (sh ? 24 : 14)), F = dist + (sh ? 24 : 14), lr = sh ? 1 / 14 : 1 / 11;
     const view = mat(eye, at, () => [fy / asp, fy, -(F + N) / (F - N), -2 * F * N / (F - N), -1]);
-    const key = R([9, 17, 15]), light = mat(key, [0, 0, 0], () => [1 / 11, 1 / 11, -2 / 40, -46 / 40, 0]);
+    const key = R([9, 17, 15]), light = mat(key, [0, 0, 0], () => [lr, lr, -2 / 40, -46 / 40, 0]);
     const G = new Float32Array(GROUPS.length * 4);
     GROUPS.forEach((_, i) => { G[i * 4] = this.grow[i]; G[i * 4 + 1] = this.flexed[i]; });
     const pass = (p: WebGLProgram, m: Mat4) => { gl.useProgram(p); gl.uniformMatrix4fv(this.u(p, 'uView'), false, m); gl.uniform4fv(this.u(p, 'uBone'), this.bones); gl.uniform4fv(this.u(p, 'uGrow'), G); gl.uniform1f(this.u(p, 'uScale'), 1 / RIG.scale); gl.uniform1f(this.u(p, 'uShorts'), ease(this.shorts)); };
@@ -199,7 +203,7 @@ export class BodyScene {
     };
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindVertexArray(this.vao);
     gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, 1024, 1024); gl.clear(gl.DEPTH_BUFFER_BIT); pass(this.shad, light); tris();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, 1024, 1024); gl.clear(gl.DEPTH_BUFFER_BIT); pass(this.shad, light); tris(); if (sh) { this.gear ??= new GearDraw(gl, (v, f) => this.prog(v, f), (p, n) => this.u(p, n), SHADE); this.gear.draw(sh.solids, sh.off, light); gl.bindVertexArray(this.vao); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     [...this.tex, this.depth].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
     const L = this.look, b = this.body; pass(b, view);
@@ -212,9 +216,10 @@ export class BodyScene {
     gl.uniform1f(this.u(b, 'uTime'), t);
     gl.uniform3fv(this.u(b, 'uF'), R([-.75, .25, .62])); gl.uniform3fv(this.u(b, 'uR1'), R([.9, .35, -.75])); gl.uniform3fv(this.u(b, 'uR2'), R([-.9, .25, -.7]));
     tris();
+    if (sh) this.gear!.draw(sh.solids, sh.off, view, { light, eye, key, accent: L.accent, fill: R([-.75, .25, .62]), shadowUnit: 3 });
     if (this.ring) {
       const q = this.floor; gl.useProgram(q); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(this.fvao);
-      gl.uniformMatrix4fv(this.u(q, 'uView'), false, view); gl.uniformMatrix4fv(this.u(q, 'uLight'), false, light); gl.uniform1i(this.u(q, 'uShadow'), 3); gl.uniform3fv(this.u(q, 'uAccent'), L.accent); gl.uniform1f(this.u(q, 'uY'), FLOOR); gl.uniform1f(this.u(q, 'uR'), 5.6);
+      gl.uniformMatrix4fv(this.u(q, 'uView'), false, view); gl.uniformMatrix4fv(this.u(q, 'uLight'), false, light); gl.uniform1i(this.u(q, 'uShadow'), 3); gl.uniform3fv(this.u(q, 'uAccent'), L.accent); gl.uniform1f(this.u(q, 'uY'), sh ? sh.off[1] : FLOOR); gl.uniform1f(this.u(q, 'uR'), 5.6);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     gl.bindVertexArray(null);

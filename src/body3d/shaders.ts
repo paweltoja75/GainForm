@@ -29,7 +29,7 @@ void main() { if (hidden(int(vEx.x * 6.375 + .5), vEx.y, vEx.z * 2. - .5)) disca
 export const BODY_VS = BODY + `uniform mat4 uLight; out vec3 vP; out vec3 vN; out vec2 vUv; out vec4 vL; out float vG; out vec3 vEx;
 void main() { body(vP, vN, vG); vUv = aUv; vEx = vec3(aEx.yz, aBig.y * uScale); vL = uLight * vec4(vP + vN * .06, 1.); gl_Position = uView * vec4(vP, 1.); }`;
 
-const SHADE = `
+export const SHADE = `
 uniform highp sampler2DShadow uShadow;
 float shadow(vec4 l) {
   vec3 q = l.xyz / l.w * .5 + .5; if (q.z > 1.) return 1.;
