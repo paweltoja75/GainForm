@@ -10,6 +10,8 @@ import { equivalentText, whoOf } from '../logic/machines';
 import MachineInfo from '../ui/MachineInfo';
 import { howTo } from '../data/exerciseHow';
 import { link, partnerOf, supersetsAllowed, supersetStep, unlink } from '../logic/superset';
+import { circuitStep } from '../logic/ladders';
+import { Unlocked } from './Ladders';
 import { getIdea, ideaDay } from '../data/ideas';
 import { computeGame, workoutXp } from '../logic/game';
 import { partLevelUps } from '../logic/physique';
@@ -70,7 +72,7 @@ export default function WorkoutScreen({ id, onFinished }: { id: string; onFinish
   const plan = w.planId ? getPlan(w.planId) : undefined;
   const idea = getIdea(w.idea);
   const planDay = idea ? ideaDay(idea) : plan?.days.find(d => d.id === w.dayId);
-  const restOf = (l?: ExerciseLog) => planDay?.exercises.find(e => e.exerciseId === l?.exerciseId)?.restSec || settings.restSec;
+  const restOf = (l?: ExerciseLog) => planDay?.exercises.find(e => e.exerciseId === l?.exerciseId)?.restSec || l?.rest || settings.restSec;
   const partner = cur && partnerOf(w, cur);
   const restFor = partner ? Math.max(restOf(cur), restOf(partner)) : restOf(cur);
   const goTo = (logId?: string) => setTimeout(() => {
@@ -226,6 +228,12 @@ function ExerciseBlock({ w, log, ex, restFor, showRir, autoRest, onPlates, onTip
     const lane = laneOf(ex, now), old = pb[lane], sessionBest = bestSets(ex, log.sets.filter(x => x.id !== s.id))[lane];
     const beats = (b?: SetEntry) => !b || setScore(ex, now) > setScore(ex, b);
     if (!failed && s.type !== 'warmup' && old && beats(old) && beats(sessionBest)) { haptic('success'); toast((s.type === 'max' ? '🏆 Nowy maks: ' : '🏆 Nowy rekord: ') + recordLabel(ex, now) + '!'); }
+    if (log.circuit && s.type !== 'warmup') {
+      const step = circuitStep({ ...w, exercises: w.exercises.map(e => e.id === log.id ? { ...log, sets: log.sets.map(x => x.id === s.id ? { ...x, ...p } : x) } : e) }, log.id);
+      if (autoRest) setRest(Date.now() + (step.rest || restFor) * 1000, step.rest || restFor);
+      if (step.goTo !== log.id) onGo(step.goTo);
+      return;
+    }
     if (partner && s.type !== 'warmup') {
       const step = supersetStep(w, { ...log, sets: log.sets.map(x => x.id === s.id ? { ...x, ...p } : x) }, partner);
       if (!step.rest) setRest(0, 0);
@@ -280,6 +288,10 @@ function ExerciseBlock({ w, log, ex, restFor, showRir, autoRest, onPlates, onTip
         <div><small>PODPOWIEDŹ</small><span className={'k-' + sug.kind}>{sug.text}</span></div>
       </div>
 
+      {log.circuit && (() => {
+        const all = w.exercises.filter(e => e.circuit), n = log.sets.filter(x => x.done && x.type !== 'warmup').length, total = log.sets.filter(x => x.type !== 'warmup').length;
+        return <div className="card tight small mb8">🔄 <b>Obwód</b> · runda {Math.min(n + 1, total)}/{total} · stacja {all.findIndex(e => e.id === log.id) + 1}/{all.length}<div className="tiny muted">Jedna seria i przechodzisz dalej. 30 s między stacjami, 90 s po rundzie.</div></div>;
+      })()}
       {canAddLoad(ex) && <div className="seg3 mb8" role="group" aria-label="Dodatkowy ciężar">
         <button className={'pill' + (!showW ? ' on' : '')} onClick={() => setLoad(false)}>Bez ciężaru</button>
         <button className={'pill' + (showW ? ' on' : '')} onClick={() => setLoad(true)}>Z ciężarem</button>
@@ -402,6 +414,7 @@ export function Summary({ workout, onClose }: { workout: Workout; onClose: () =>
         </div>
         <div className="sec-title">Jaki to był dzień?</div>
         <DayTags value={tags} onChange={v => update(s => { const w = s.workouts.find(x => x.id === workout.id); if (w) w.tags = v; })} />
+        <Unlocked workoutId={workout.id} />
         {facts && facts.prs.length > 0 && <>
           <div className="sec-title">🏆 Nowe rekordy</div>
           {facts.prs.map(p => { const x = getExercise(p.exerciseId); return <div key={p.to.id} className="li"><div className="grow"><div className="t">{x.name}</div><div className="s">{recordLabel(x, p.from)} → <b className="or">{recordLabel(x, p.to)}</b></div></div></div>; })}
