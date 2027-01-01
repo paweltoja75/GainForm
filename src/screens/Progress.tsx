@@ -10,6 +10,7 @@ import { useStore, getExercise, finishedWorkouts, update, todayStr, parseDate } 
 import { computeGame, weekKey, mondayOf } from '../logic/game';
 import { bestSets, exerciseHistory, fmt, fmtTon, isFailed, isScored, recordLabel, recordsLabel, recoveryMap, strengthKg, strengthSeries, taggedSetLabel, weeklySetsPerMuscle, workoutTonnage } from '../logic/training';
 import { bwLine, type Lane } from '../logic/strength';
+import MachineInfo from '../ui/MachineInfo';
 import { howTo } from '../data/exerciseHow';
 import { MUSCLE_LABEL, equipLabel, type Muscle } from '../data/exercises';
 import { BarChart, LineChart, NumInput, Sheet, toast } from '../ui/common';
@@ -110,11 +111,11 @@ export default function Progress() {
         </> : <div className="muted small">Wykresy pojawią się po pierwszym treningu.</div>}
       </div>
       {how && <Sheet onClose={() => setHow(false)} title="Jak liczymy siłę całego ciała">
-        <p className="small"><b>1. Ciężar serii.</b> Do ćwiczeń z masą ciała doliczamy tę część masy, którą naprawdę podnosisz, plus dodatkowe kilogramy z plecaka albo gumy. Pompki to ok. 64% masy ciała (z nogami wyżej 74%, z rękami wyżej 55%). Podciąganie i dipy to ok. 95%, a przysiad bez sztangi ok. 88%. Sztanga, hantle, wyciągi i maszyny liczą tylko swój ciężar.</p>
+        <p className="small"><b>1. Ciężar serii.</b> Do ćwiczeń z masą ciała doliczamy tę część masy, którą naprawdę podnosisz, plus dodatkowe kilogramy z plecaka albo gumy. Pompki to ok. 64% masy ciała (z nogami wyżej 74%, z rękami wyżej 55%). Podciąganie i dipy to ok. 95%, a przysiady i wykroki, także ze sztangą lub hantlami, ok. 88%. Na suwnicy i hacku ciężar jedzie po skosie, więc liczy się 70% talerzy razem z wózkiem. Pozostałe ćwiczenia ze sztangą, hantlami, na wyciągach i maszynach liczą swój ciężar.</p>
         <p className="small"><b>2. Siła z powtórzeń.</b> Z ciężaru i liczby powtórzeń liczymy szacowany maksymalny ciężar na 1 powtórzenie (wzór Wathana). Jest dokładny także przy wielu powtórzeniach. Serie z dodatkowym ciężarem porównujemy tylko z seriami z ciężarem, a serie bez ciężaru z seriami bez ciężaru.</p>
         <p className="small"><b>3. Uczciwe sumowanie.</b> Każde ćwiczenie porównujemy tylko z nim samym (postęp w %), więc ciężki martwy ciąg nie przytłacza pompek. Co tydzień liczymy średnią zmianę ćwiczeń, które robiłeś w obu okresach. Wielostawowe mają wagę 1, izolowane 0,5. Najlepszy wynik bierzemy z 4 tygodni, żeby plan A/B się wyrównał. Start = 100.</p>
         <p className="small"><b>Pomijamy</b> ćwiczenia na czas, cardio i gumy, bo nie znamy ich oporu.</p>
-        <p className="tiny muted">Źródła: Ebben W.P. i in. (2011), J Strength Cond Res 25(10): siły w pompkach. LeSuer D.A. i in. (1997), J Strength Cond Res 11(4): dokładność wzorów na 1RM (Wathan). Winter D.A., Biomechanics and Motor Control of Human Movement: masa segmentów ciała.</p>
+        <p className="tiny muted">Źródła: Ebben W.P. i in. (2011), J Strength Cond Res 25(10): siły w pompkach. LeSuer D.A. i in. (1997), J Strength Cond Res 11(4): dokładność wzorów na 1RM (Wathan). Winter D.A., Biomechanics and Motor Control of Human Movement: masa segmentów ciała. Przeliczenia maszyn, J Strength Cond Res: suwnica 45° i przysiad (2004), Smith i sztanga (2005), ściąganie drążka i podciąganie (2009), maszyny Hammer Strength i wolny ciężar (2010).</p>
       </Sheet>}
 
       <div className="sec-title" id="p-ton">Tonaż tygodniowy (t)</div>
@@ -225,6 +226,7 @@ export function ExerciseHistory({ id, onClose }: { id: string; onClose: () => vo
         <div className="ico stk" style={{ width: 110, height: 110, flexShrink: 0 }}><Stickman ex={ex} size={110} thick /></div>
         <div className="grow small"><div className="muted">{[ex.muscle, ...ex.secondary].map(m => MUSCLE_LABEL[m]).join(', ')}<br />{equipLabel(ex)}</div>{bwLine(ex, st.profile.weight) && <div className="mt8 muted">{bwLine(ex, st.profile.weight)}</div>}</div>
       </div>
+      <MachineInfo ex={ex} w={best.main?.w} />
       {howTo(ex.id) && <div className="mt12"><b className="small">Jak to zrobić</b><p style={{ margin: '4px 0 0' }}>{howTo(ex.id)}</p></div>}
       {ex.tip && <div className="mt8 small">💡 {ex.tip}</div>}
       <div className="stats3 mt12">
