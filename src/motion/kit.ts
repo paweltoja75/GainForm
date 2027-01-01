@@ -18,7 +18,7 @@ const rad = Math.PI / 180;
 export const sin = (d: number) => Math.sin(d * rad), cos = (d: number) => Math.cos(d * rad);
 export const sm = (t: number) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); };
 export const mx = (v: V3): V3 => [-v[0], v[1], v[2]];
-export const mir = <X extends Arm | Leg>(a: X): X => { const o = { ...a } as Record<string, unknown>; for (const k in o) if (Array.isArray(o[k])) o[k] = mx(o[k] as V3); return o as unknown as X; };
+export const mir = <X extends Arm | Leg>(a: X): X => { if (a.mix) return { ...a, mix: [mir(a.mix[0]), mir(a.mix[1]), a.mix[2]] } as X; const o = { ...a } as Record<string, unknown>; for (const k in o) if (Array.isArray(o[k])) o[k] = mx(o[k] as V3); return o as unknown as X; };
 export const arms = (l: Arm, r: Arm = mir(l)) => ({ l, r });
 export const legs = (ll: Leg, rl: Leg = mir(ll)) => ({ ll, rl });
 
