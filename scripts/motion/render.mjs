@@ -6,7 +6,7 @@ const [mode, ...a] = process.argv.slice(2), srv = await createServer({ server: {
 const br = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const pg = await br.newPage({ viewport: { width: 1300, height: 900 }, deviceScaleFactor: 1 }); pg.on('console', m => m.type() === 'error' && console.log(m.text())); pg.on('pageerror', e => console.log(e.message));
 await pg.goto('http://localhost:5199/scripts/motion/lab.html'); await pg.waitForFunction(() => 'shot' in window);
-try {
+try { if (mode === "sheet") await pg.evaluate(() => 1);
   if (mode === 'sheet') {
     const has = await pg.evaluate(() => window.has()), ids = a[1].startsWith('/') ? has.filter(i => new RegExp(a[1].slice(1)).test(i)) : a[1].split(','), ph = (a[2] || '0,key').split(','), size = +(process.env.SIZE || 190), out = [];
     for (const id of ids) for (const p of ph) { const r = await pg.evaluate(([i, t, s, y, x]) => window.shot(i, t, s, x, y, '#24262c'), [id, p === 'key' ? null : +p, size, a[3] === undefined ? undefined : +a[3], process.env.SEX || 'm']); out.push([id, p, r]); }

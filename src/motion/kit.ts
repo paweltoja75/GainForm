@@ -10,6 +10,8 @@ export interface Motion {
   dur: number; key: number;                     // długość pętli w sekundach i faza na miniaturkę
   zoom?: number; bare?: boolean;
 }
+export type GearSrc = Motion['gear'] | Solid[];
+const fn = (g: GearSrc): Motion['gear'] => typeof g === 'function' ? g : () => g;
 type Opt = Partial<Omit<Motion, 'at'>>;
 const rad = Math.PI / 180;
 export const sin = (d: number) => Math.sin(d * rad), cos = (d: number) => Math.cos(d * rad);
@@ -41,22 +43,22 @@ export const prone = (ank: V3, a: number): Pick<Frame, 'p' | 'rot'> => ({ p: [0,
 export const shoulders = (p: V3, lean: number): V3 => add(p, [0, 4.6 * cos(lean), 4.6 * sin(lean)]);
 
 /** Ruch tam i z powrotem między a i b, z krótkim zatrzymaniem na końcach. */
-export function pp(a: Frame, b: Frame, gear: Motion['gear'] = () => [], o: Opt & { up?: number } = {}): Motion {
+export function pp(a: Frame, b: Frame, gear: GearSrc = [], o: Opt & { up?: number } = {}): Motion {
   const up = o.up ?? .42, h = .06;
   const at = (t: number) => blend(a, b, t < up ? sm(t / up) : t < up + h ? 1 : t < 1 - h ? 1 - sm((t - up - h) / (1 - h - up - h)) : 0);
-  return { at, gear, yaw: 50, pitch: .12, dur: 2.8, key: up + h / 2, ...o };
+  return { at, gear: fn(gear), yaw: 50, pitch: .12, dur: 2.8, key: up + h / 2, ...o };
 }
 /** Ciąg klatek [czas, klatka]; loop = ostatnia przechodzi w pierwszą, a bez niego ruch wraca tą samą drogą. */
-export function seq(ks: [number, Frame][], gear: Motion['gear'] = () => [], o: Opt & { back?: boolean } = {}): Motion {
+export function seq(ks: [number, Frame][], gear: GearSrc = [], o: Opt & { back?: boolean } = {}): Motion {
   let all = ks; if (o.back) { const T = ks[ks.length - 1][0]; all = [...ks, ...ks.slice(0, -1).reverse().map(([t, f]) => [2 * T + .25 - t, f] as [number, Frame])]; }
   const T = all[all.length - 1][0];
   const at = (t: number) => { const x = t * T; let i = 0; while (i < all.length - 2 && x >= all[i + 1][0]) i++; const [t0, f0] = all[i], [t1, f1] = all[i + 1]; return blend(f0, f1, sm((x - t0) / (t1 - t0 || 1))); };
-  return { at, gear, yaw: 50, pitch: .12, dur: T, key: .5, ...o };
+  return { at, gear: fn(gear), yaw: 50, pitch: .12, dur: T, key: .5, ...o };
 }
 /** Trzymanie pozycji: lekki ruch między a i b. */
-export const hold = (a: Frame, gear: Motion['gear'] = () => [], o: Opt & { b?: Frame } = {}): Motion => { const { b, ...m } = o; return { at: t => blend(a, b || { ...a, ch: add(a.ch, [1.2, 0, 0]), hd: add(a.hd, [-1, 0, 0]) }, .5 - .5 * Math.cos(t * 2 * Math.PI)), gear, yaw: 50, pitch: .12, dur: 3.4, key: 0, ...m }; };
+export const hold = (a: Frame, gear: GearSrc = [], o: Opt & { b?: Frame } = {}): Motion => { const { b, ...m } = o; return { at: t => blend(a, b || { ...a, ch: add(a.ch, [1.2, 0, 0]), hd: add(a.hd, [-1, 0, 0]) }, .5 - .5 * Math.cos(t * 2 * Math.PI)), gear: fn(gear), yaw: 50, pitch: .12, dur: 3.4, key: 0, ...m }; };
 /** Ruch cykliczny (chód, bieg, pedałowanie): klatka jako funkcja fazy. */
-export const cycle = (at: (t: number) => Frame, gear: Motion['gear'] = () => [], o: Opt = {}): Motion => ({ at, gear, yaw: 60, pitch: .1, dur: 1.1, key: .1, ...o });
+export const cycle = (at: (t: number) => Frame, gear: GearSrc = [], o: Opt = {}): Motion => ({ at, gear: fn(gear), yaw: 60, pitch: .1, dur: 1.1, key: .1, ...o });
 export const join = (...g: (Motion['gear'] | Solid[])[]): Motion['gear'] => (b, t) => g.flatMap(x => typeof x === 'function' ? x(b, t) : x);
 export const between = (b: Body): V3 => mul(add(b.l.at, b.r.at), .5);
 export const barDir = (b: Body): V3 => norm(sub(b.l.at, b.r.at));
@@ -90,3 +92,5 @@ export function gait(t: number, o: { s?: number; lift?: number; x?: number; heel
   return { ll: one(t % 1), rl: mir(one((t + .5) % 1)), bob: -Math.abs(Math.cos(t * 2 * Math.PI)) * .1 * s };
 }
 export const swing = (t: number, amp: number, x: number, out = .2): { l: Arm; r: Arm } => { const k = Math.cos(t * 2 * Math.PI), one = (q: number): Arm => fk([out, -1, q * amp], FR, x, [-.2, .4, 1], { fist: .8 }); return { l: one(-k), r: mir(one(k)) }; };
+/** Kierunki ciała obróconego w przód o x stopni: D = do stóp, Q = przód, U = do głowy. */
+export const dirs = (x: number): { D: V3; Q: V3; U: V3 } => ({ D: [0, -cos(x), -sin(x)], Q: [0, -sin(x), cos(x)], U: [0, cos(x), sin(x)] });

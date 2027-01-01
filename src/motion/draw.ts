@@ -15,7 +15,7 @@ void main() {
   vec3 c = uCol * (vec3(2.3, 2.25, 2.2) * kd + vec3(.62, .65, .72) * fd + .22 + .15 * n.y) + mix(.05, .5, uMetal) * pow(max(0., dot(n, h)), mix(18., 42., uMetal)) * sh + (uAccent * .25 + .06) * fr;
   c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); o = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.) * uAlpha;
 }`;
-const COL: Record<Tint, [number, number, number, number]> = { steel: [.34, .35, .37, 1], plate: [.085, .09, .105, .6], pad: [.03, .032, .04, 0], frame: [.07, .073, .085, .4], rubber: [.16, .165, .18, 0], wood: [.17, .11, .06, 0], wall: [.03, .032, .038, 0], hot: [.9, .3, .05, 0] };
+const COL: Record<Tint, [number, number, number, number]> = { steel: [.34, .35, .37, 1], plate: [.085, .09, .105, .6], pad: [.03, .032, .04, 0], frame: [.07, .073, .085, .4], rubber: [.16, .165, .18, 0], wood: [.17, .11, .06, 0], wall: [.03, .032, .038, 0], hot: [.80, .22, .02, 0] };
 
 function meshes(): Record<Solid['k'], [number[], number[]]> {
   const quad = (v: number[], ix: number[], rows: number, cols: number, f: (i: number, j: number) => number[]) => { const o = v.length / 6; for (let i = 0; i <= rows; i++) for (let j = 0; j <= cols; j++) v.push(...f(i / rows, j / cols)); for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const a = o + i * (cols + 1) + j, b = a + cols + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); } };
@@ -50,7 +50,7 @@ export class GearDraw {
       if (!lit && s.c === 'wall') continue;
       const m = this.mesh[s.k]; gl.bindVertexArray(m.vao);
       gl.uniform3f(u(p, 'uO'), s.o[0] + off[0], s.o[1] + off[1], s.o[2] + off[2]); gl.uniform3fv(u(p, 'uX'), s.x); gl.uniform3fv(u(p, 'uY'), s.y); gl.uniform3fv(u(p, 'uZ'), s.z);
-      if (lit) { const c = COL[s.c]; if (s.c === 'hot') gl.uniform3fv(u(p, 'uCol'), lit.accent); else gl.uniform3f(u(p, 'uCol'), c[0], c[1], c[2]); gl.uniform1f(u(p, 'uMetal'), c[3]); }
+      if (lit) { const c = COL[s.c]; gl.uniform3f(u(p, 'uCol'), c[0], c[1], c[2]); gl.uniform1f(u(p, 'uMetal'), c[3]); }
       gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
     }
   }

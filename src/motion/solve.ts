@@ -12,14 +12,16 @@ export interface Arm {
   g: V3;                          // dokąd wskazuje kciuk (oś trzymanego drążka)
   f?: V3;                         // kierunek palców, gdy dłoń leży płasko; bez tego dłoń jest przedłużeniem przedramienia
   fist?: number; lift?: number; fwd?: number; bend?: number; // zaciśnięcie, uniesienie i wysunięcie barku, zgięcie nadgarstka (+ w stronę dłoni)
+  mix?: [Arm, Arm, number];       // przejście między dwoma różnymi opisami
   c?: number;                     // 1 = współrzędne względem klatki (od środka barków)
 }
 export interface Leg {
   a?: V3; k?: V3;                 // cel kostki i strona kolana
   u?: V3; b?: V3; x?: number;     // albo: kierunek uda, strona, w którą idzie łydka, i kąt zgięcia
   t?: V3; pt?: number; tb?: number; // kierunek palców stopy albo obciągnięcie stopy (stopnie); zgięcie palców
+  mix?: [Leg, Leg, number];
 }
-export interface Frame { p: V3; rot: V3; sp: V3; ch: V3; hd: V3; l: Arm; r: Arm; ll: Leg; rl: Leg; pin?: V3; pinR?: number }
+export interface Frame { p: V3; rot: V3; sp: V3; ch: V3; hd: V3; l: Arm; r: Arm; ll: Leg; rl: Leg; tw?: number; pin?: V3; pinR?: number } // tw = obrót wokół własnej osi ciała, pin = punkt, w którym mają być dłonie
 export interface Hand { at: V3; thumb: V3; palm: V3; dir: V3; wrist: V3; elbow: V3; sh: V3; miss: number }
 export interface Foot { ankle: V3; ball: V3; dir: V3; up: V3; knee: V3; hip: V3; miss: number }
 export interface Body { P: V3[]; R: M3[]; l: Hand; r: Hand; ll: Foot; rl: Foot; pelvis: V3; chest: V3; chestR: M3; head: V3; headR: M3; mid: V3 }
@@ -29,11 +31,15 @@ const PARENT: number[] = RIG.parent, B = (n: string) => BONES.indexOf(n), T = (a
 export const axes = (a: V3, b: V3): M3 => { const x = norm(a), y = norm(sub(b, mul(x, dot(b, x)))), z = cross(x, y); return [x[0], y[0], z[0], x[1], y[1], z[1], x[2], y[2], z[2]]; };
 const THUMB = [35, -20, -1, 0, 45, 55];
 
+/** Kończyn opisanych inaczej (cel i kierunek) nie da się mieszać liczbami, więc solver liczy obie i miesza wynik. */
+const differ = (a: object, b: object) => 'mix' in a || 'mix' in b || ('g' in a && 'g' in b ? 'h' in a !== 'h' in b || !(a as Arm).f !== !(b as Arm).f || !(a as Arm).c !== !(b as Arm).c : ('k' in a || 'x' in a) && ('k' in b || 'x' in b) && ('a' in a !== 'a' in b || !(a as Leg).t !== !(b as Leg).t));
 /** Miesza dwie klatki: wszystkie liczby płynnie przechodzą z a do b. */
 export function blend<X>(a: X, b: X, k: number): X {
   if (typeof a === 'number' && typeof b === 'number') return a + (b - a) * k as X;
   if (Array.isArray(a) && Array.isArray(b)) return a.map((v, i) => blend(v, b[i], k)) as X;
-  if (a && b && typeof a === 'object') { const o: Record<string, unknown> = { ...b }; for (const q in a) { const v = (b as Record<string, unknown>)[q]; o[q] = v === undefined ? a[q] : blend(a[q] as unknown, v, k); } return o as X; }
+  if (a && b && typeof a === 'object') {
+    if (differ(a, b as object)) return (k <= 0 ? a : k >= 1 ? b : { mix: [a, b, k], g: [0, 0, 0] }) as X;
+    const o: Record<string, unknown> = { ...b }; for (const q in a) { const v = (b as Record<string, unknown>)[q]; o[q] = v === undefined ? a[q] : blend(a[q] as unknown, v, k); } return o as X; }
   return (a === undefined ? b : a) as X;
 }
 
@@ -43,13 +49,17 @@ export function solveFrame(f: Frame, J0: V3[], out?: Float32Array): Body {
   J[B('clavicle_l')] = [.25, cl0[1] + .15, cl0[2] + .1]; J[B('clavicle_r')] = [-.25, cl0[1] + .15, cl0[2] + .1];
   const R: M3[] = BONES.map(() => I3), P: V3[] = BONES.map(() => [0, 0, 0]);
   const set = (n: number, r: M3) => { const p = PARENT[n]; R[n] = r; P[n] = p < 0 ? f.p : add(P[p], mv(R[p], sub(J[n], J[p]))); };
-  set(0, euler(...f.rot));
+  set(0, f.tw ? mm(euler(...f.rot), rot([0, 1, 0], f.tw)) : euler(...f.rot));
   const sp = euler(f.sp[0] / 2, f.sp[1] / 2, f.sp[2] / 2), s3 = B('spine_03');
   set(B('spine_01'), mm(R[0], sp)); set(B('spine_02'), mm(R[B('spine_01')], sp)); set(s3, mm(R[B('spine_02')], euler(...f.ch)));
   const hd = euler(f.hd[0] / 2, f.hd[1] / 2, f.hd[2] / 2); set(B('neck_01'), mm(R[s3], hd)); set(B('head'), mm(R[B('neck_01')], hd));
   const mid = add(P[s3], mv(R[s3], sub([0, cl0[1], cl0[2]], J[s3])));
 
+  /** Dowolny opis ręki zamienia na kierunki, żeby dało się go zmieszać z innym. */
+  const plainA = (s: 'l' | 'r', a: Arm): Arm => { if (a.mix) return blend(plainA(s, a.mix[0]), plainA(s, a.mix[1]), a.mix[2]); const h = arm(s, a), d1 = norm(sub(h.elbow, h.sh)), d2 = norm(sub(h.wrist, h.elbow)), x = Math.acos(Math.max(-1, Math.min(1, dot(d1, d2)))) * 180 / Math.PI, e = a.c ? mv(R[s3], a.e || a.b!) : a.e || a.b!; return { u: d1, b: x < 4 ? (a.h ? mul(e, -1) : e) : d2, x, g: h.thumb, f: a.f ? h.dir : d2, fist: a.fist ?? 1, lift: a.lift || 0, fwd: a.fwd || 0, bend: 0 }; };
+  const plainL = (s: 'l' | 'r', g: Leg): Leg => { if (g.mix) return blend(plainL(s, g.mix[0]), plainL(s, g.mix[1]), g.mix[2]); const q = leg(s, g), d1 = norm(sub(q.knee, q.hip)), d2 = norm(sub(q.ankle, q.knee)), x = Math.acos(Math.max(-1, Math.min(1, dot(d1, d2)))) * 180 / Math.PI; return { u: d1, b: x < 4 ? (g.k ? mul(g.k, -1) : g.b!) : d2, x, t: q.dir, tb: g.tb || 0 }; };
   const arm = (s: 'l' | 'r', a: Arm): Hand => {
+    if (a.mix) a = plainA(s, a);
     const m = s === 'r' ? -1 : 1, b = (n: string) => B(n + '_' + s), cl = b('clavicle'), ua = b('upperarm'), fa = b('lowerarm'), ha = b('hand');
     const W = (v: V3): V3 => a.c ? mv(R[s3], v) : v, tgt = a.h && (a.c ? add(mid, W(a.h)) : a.h);
     const r1 = sub(J[fa], J[ua]), r2 = sub(J[ha], J[fa]), L1 = Math.hypot(...r1), L2 = Math.hypot(...r2), n0 = norm(cross(r1, r2));
@@ -85,6 +95,7 @@ export function solveFrame(f: Frame, J0: V3[], out?: Float32Array): Body {
     return { at: add(P[ha], mv(Rh, grip)), thumb, palm: mv(Rh, pal0), dir: mv(Rh, F0), wrist: P[ha], elbow: P[fa], sh: P[ua], miss };
   };
   const leg = (s: 'l' | 'r', g: Leg): Foot => {
+    if (g.mix) g = plainL(s, g);
     const b = (n: string) => B(n + '_' + s), th = b('thigh'), ca = b('calf'), ft = b('foot'), ba = b('ball');
     const r1 = sub(J[ca], J[th]), r2 = sub(J[ft], J[ca]), L1 = Math.hypot(...r1), L2 = Math.hypot(...r2); set(th, I3);
     let d1: V3, d2: V3, n: V3, miss = 0;
