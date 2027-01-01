@@ -1,5 +1,15 @@
 [
   {
+    "version": "3.39.0",
+    "date": "2027-01-01",
+    "title": "Kalistenika krok po kroku",
+    "changes": [
+      "Doszło 91 ćwiczeń kalistenicznych, razem jest ich w bazie 819. Każde ma opis „Jak to zrobić”.",
+      "Stanie na rękach jest rozłożone na kroki: od rozgrzewki nadgarstków i ściany po stanie na jednej ręce. Osobno jest stanie na paraletkach.",
+      "Baza ćwiczeń → Kalistenika: wybierz umiejętność, np. Muscle up, Planche albo Front lever, a zobaczysz ćwiczenia od najłatwiejszego do najtrudniejszego."
+    ]
+  },
+  {
     "version": "3.38.0",
     "date": "2026-12-31",
     "title": "Nowa postać 3D",

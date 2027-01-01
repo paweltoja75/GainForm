@@ -13,6 +13,12 @@ const missing = [...equip.keys()].filter(id => !howIds.has(id));
 if (missing.length) fail('brak opisu wykonania: ' + missing.join(', '));
 const extra = [...howIds].filter(id => !equip.has(id));
 if (extra.length) fail('opis bez ćwiczenia: ' + extra.join(', '));
+const skills = read('skills.ts');
+for (const s of skills.matchAll(/name: '([^']+)', steps: \[([^\]]+)\]/g)) {
+  const steps = [...s[2].matchAll(/'(\w+)'/g)].map(m => m[1]);
+  const bad = steps.filter((id, i) => !equip.has(id) || steps.indexOf(id) !== i);
+  if (bad.length) fail(`umiejętność „${s[1]}”: nieznane albo powtórzone ćwiczenie ${bad.join(', ')}`);
+}
 const presets = read('presets.ts');
 const used = s => [...s.matchAll(/\bex\('(\w+)'/g)].map(m => m[1]);
 const unknown = used(presets).filter(id => !equip.has(id));

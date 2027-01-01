@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { ExThumb } from '../ui/Stickman';
 import { useStore, update, uid, allExercises, finishedWorkouts } from '../store';
 import { EQUIP_LABEL, MUSCLE_LABEL, equipLabel, isBasic, nearScore, searchScore, styleOf, usesEquip, type Equip, type Exercise, type Kind, type Muscle, type Style } from '../data/exercises';
+import { SKILLS } from '../data/skills';
 import { howTo } from '../data/exerciseHow';
 import { I, Sheet, toast } from '../ui/common';
 
@@ -17,6 +18,8 @@ export default function Picker({ onPick, onClose, muscle, title = 'Wybierz ćwic
   const [m, setM] = useState<Muscle | ''>(muscle || '');
   const [eq, setEq] = useState<Equip | ''>('');
   const [style, setStyle] = useState<Style | ''>('');
+  const [skillId, setSkillId] = useState('');
+  const steps = style === 'kalistenika' ? SKILLS.find(s => s.id === skillId)?.steps : undefined;
   const [limit, setLimit] = useState(PAGE);
   const [sel, setSel] = useState<string[]>([]);
   const [info, setInfo] = useState('');
@@ -24,14 +27,16 @@ export default function Picker({ onPick, onClose, muscle, title = 'Wybierz ćwic
   const { list, near } = useMemo(() => {
     const used = new Map<string, number>();
     finishedWorkouts().forEach(w => w.exercises.forEach(e => used.set(e.exerciseId, (used.get(e.exerciseId) || 0) + 1)));
-    const pool = all.filter(e => (!m || e.muscle === m || e.secondary.includes(m)) && (!eq || usesEquip(e, eq)) && (!style || styleOf(e.equip) === style));
+    const pool = all.filter(e => (!steps || steps.includes(e.id)) && (!m || e.muscle === m || e.secondary.includes(m)) && (!eq || usesEquip(e, eq)) && (!style || styleOf(e.equip) === style));
     const rank = (score: typeof searchScore) => pool.map(e => ({ e, hit: score(e, q), n: used.get(e.id) || 0 })).filter(x => x.hit)
       .sort((a, b) => b.hit - a.hit || (m ? Number(b.e.muscle === m) - Number(a.e.muscle === m) : 0) || b.n - a.n || Number(isBasic(b.e)) - Number(isBasic(a.e)) || a.e.level - b.e.level || Number(b.e.compound) - Number(a.e.compound) || a.e.name.localeCompare(b.e.name, 'pl'))
       .map(x => x.e);
     const exact = rank(searchScore);
+    // Umiejętność z kalisteniki: kroki w kolejności nauki, od najłatwiejszego
+    if (steps) exact.sort((a, b) => steps.indexOf(a.id) - steps.indexOf(b.id));
     return exact.length ? { list: exact, near: false } : { list: rank(nearScore), near: true };
-  }, [all, q, m, eq, style]);
-  useEffect(() => setLimit(PAGE), [q, m, eq, style]);
+  }, [all, q, m, eq, style, steps]);
+  useEffect(() => setLimit(PAGE), [q, m, eq, style, steps]);
 
   const pick = (id: string) => {
     if (!multi) { onPick([id]); return; }
@@ -47,6 +52,10 @@ export default function Picker({ onPick, onClose, muscle, title = 'Wybierz ćwic
         {([['', 'Wszystko'], ['kalistenika', 'Kalistenika'], ['silownia', 'Siłownia']] as [Style | '', string][]).map(([k, t]) =>
           <button key={k} className={'pill' + (style === k ? ' on' : '')} onClick={() => { setStyle(k); if (k && eq && styleOf(eq) !== k) setEq(''); }}>{t}</button>)}
       </div>
+      {style === 'kalistenika' && <div className="pills mb8">
+        <button className={'pill' + (!steps ? ' on' : '')} onClick={() => setSkillId('')}>Cała kalistenika</button>
+        {SKILLS.map(s => <button key={s.id} className={'pill' + (skillId === s.id ? ' on' : '')} onClick={() => { setSkillId(s.id); setM(''); setEq(''); }}>{s.name}</button>)}
+      </div>}
       <div className="pills mb8">
         <button className={'pill' + (!m ? ' on' : '')} onClick={() => setM('')}>Wszystkie partie</button>
         {(Object.keys(MUSCLE_LABEL) as Muscle[]).map(k => <button key={k} className={'pill' + (m === k ? ' on' : '')} onClick={() => setM(k)}>{MUSCLE_LABEL[k]}</button>)}
@@ -57,10 +66,11 @@ export default function Picker({ onPick, onClose, muscle, title = 'Wybierz ćwic
       </div>
       <button className="btn block mb8" onClick={() => setCreating(true)}>+ Własne ćwiczenie{q ? ': „' + q + '”' : ''}</button>
       {near && list.length > 0 && <div className="muted small mb8">Nie ma dokładnie takiej nazwy. Najbliższe:</div>}
+      {steps && !near && <div className="muted small mb8">Od najłatwiejszego do najtrudniejszego. Nie musisz zaliczać każdego kroku.</div>}
       {list.slice(0, limit).map(e => (
         <Fragment key={e.id}><div className="li" onClick={() => pick(e.id)} style={sel.includes(e.id) ? { borderColor: 'var(--or)' } : undefined}>
           <ExThumb ex={e} />
-          <div className="grow"><div className="t">{e.name}{e.custom && <span className="badge-mini">własne</span>}</div><div className="s">{MUSCLE_LABEL[e.muscle]} · {equipLabel(e)}{e.level === 3 ? ' · trudne' : ''}</div></div>
+          <div className="grow"><div className="t">{e.name}{e.custom && <span className="badge-mini">własne</span>}</div><div className="s">{steps ? `Krok ${steps.indexOf(e.id) + 1} z ${steps.length} · ` : ''}{MUSCLE_LABEL[e.muscle]} · {equipLabel(e)}{e.level === 3 ? ' · trudne' : ''}</div></div>
           {sel.includes(e.id) && <span className="or">{I.check}</span>}
           {howTo(e.id) && <button className="iconbtn" aria-label={'Jak zrobić: ' + e.name} aria-expanded={info === e.id} onClick={ev => { ev.stopPropagation(); setInfo(info === e.id ? '' : e.id); }}>{I.info}</button>}
         </div>
