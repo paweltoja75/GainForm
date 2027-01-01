@@ -729,6 +729,97 @@ single_leg_balance|Stań na jednej nodze przy ścianie lub krześle. Trzymaj ró
 ankle_circles|Usiądź i unieś jedną stopę. Rób nią wolne, duże koła w obie strony. Potem druga stopa.
 towel_scrunch|Usiądź boso, ręcznik pod stopą. Palcami stopy przyciągaj go do siebie, pięta zostaje na ziemi. Potem druga stopa.
 calf_slow|Trzymając się ściany, wspnij się na palce obu nóg. Przenieś ciężar na jedną i opuszczaj piętę przez 3–5 sekund.
+wrist_rocks|Uklęknij na czworakach, dłonie płasko. Przesuwaj barki przed palce i z powrotem, potem obróć palce do siebie i powtórz. Rób to przed staniem na rękach.
+handstand_shoulder_open|Uklęknij przed krzesłem i oprzyj na nim łokcie. Opuść klatkę w stronę podłogi, aż poczujesz rozciąganie pod pachami. Trzymaj i oddychaj.
+handstand_line|Połóż się na plecach, ręce za głową przy uszach. Dociśnij lędźwie do podłogi, wydłuż ręce i nogi i napnij całe ciało. To ten sam kształt co stanie na rękach.
+handstand_chest_wall|Oprzyj dłonie przed ścianą i wejdź po niej stopami, aż brzuch będzie blisko ściany. Wypchnij barki, napnij brzuch i trzymaj prostą linię. Zejdź krokami w dół.
+handstand_toe_pull|Stań na rękach przodem do ściany, palce stóp oparte. Dociśnij palce dłoni do podłogi, aż stopy odejdą od ściany, złap równowagę na chwilę i wróć.
+handstand_heel_pull|Stań na rękach plecami do ściany, pięty oparte. Naciśnij palcami dłoni i delikatnie odciągnij pięty od ściany, złap równowagę na chwilę i wróć.
+handstand_scissor|W staniu na rękach przy ścianie zostaw na niej jedną stopę, a drugą odsuń. Powoli zamieniaj nogi, szukając momentu, gdy żadna nie dotyka ściany.
+handstand_weight_shift|Stojąc na rękach przy ścianie, przenieś ciężar na jedną dłoń, a drugą tylko odciąż. Zatrzymaj chwilę i przejdź na drugą stronę. Łokcie proste.
+handstand_wall_side_walk|Stań na rękach przodem do ściany. Przestawiaj dłonie i stopy małymi krokami w bok, potem wróć. Jeden krok każdej dłoni to jedno powtórzenie.
+handstand_bail|Wejdź lekko do stania na rękach. Gdy lecisz za daleko, przestaw jedną dłoń do przodu, obróć biodra i zejdź nogami w bok. Ćwicz to, zanim odejdziesz od ściany.
+handstand_forearm_wall|Oprzyj przedramiona blisko ściany, łokcie na szerokość barków. Wykop nogi do ściany, odepchnij barki od podłogi i trzymaj, głowa w powietrzu.
+handstand_head_tripod|Oprzyj czubek głowy i dłonie na macie w trójkącie. Podejdź stopami i połóż kolana na łokciach. Trzymaj większość ciężaru na rękach. To krok do stania na głowie.
+handstand_tuck_jump|Oprzyj dłonie, ugnij nogi i odbij się obunóż. Unieś biodra nad barki z kolanami przy klatce, złap na chwilę równowagę i wolno wróć.
+frog_straight|Kucnij, oprzyj dłonie i połóż kolana na ramionach. Wychyl się, oderwij stopy i wyprostuj łokcie. Trzymaj, patrząc lekko przed dłonie.
+frog_to_handstand|Zacznij w stójce żaby na ugiętych rękach. Wychyl się, unieś biodra nad barki, a potem wyprostuj ręce i nogi do stania na rękach. Wróć powoli.
+handstand_pike|Stojąc na rękach, opuść złączone proste nogi do przodu, aż ciało złoży się w biodrach. Biodra cofnij za dłonie i trzymaj równowagę.
+handstand_stag|Stojąc na rękach, zegnij jedną nogę do przodu, a drugą do tyłu, jak w skoku jelenia. Trzymaj równowagę, potem zmień nogi.
+handstand_diamond|Stojąc na rękach, ugnij kolana na boki i złącz podeszwy stóp nad sobą. Barki wypchnięte, brzuch napięty. Trzymaj.
+handstand_split|Stojąc na rękach, rozłóż proste nogi w przód i w tył tak szeroko, jak możesz. Trzymaj biodra prosto nad barkami, potem zmień nogi.
+handstand_shape_change|W staniu na rękach przechodź powoli: nogi proste, rozkrok, kolana do klatki i znów proste. Jedno przejście tam i z powrotem to jedno powtórzenie.
+handstand_hop|Stojąc na rękach, lekko opuść barki i wypchnij się tak, by obie dłonie na moment oderwały się od ziemi. Wyląduj miękko na prostych rękach.
+handstand_one_arm_wall|Stań na rękach przy ścianie w rozkroku. Przenieś biodra nad jedną dłoń i oderwij drugą, stopa lekko dotyka ściany. Trzymaj, potem zmień rękę.
+handstand_one_arm_fingers|Stojąc na rękach w rozkroku, przenieś ciężar na jedną dłoń, a drugą oprzyj tylko na czubkach palców. Zmniejszaj liczbę palców z czasem.
+straddle_leg_lift|Usiądź w szerokim rozkroku, dłonie na podłodze przed sobą. Unieś obie proste nogi, zatrzymaj na chwilę i wolno opuść. To siła do wejść na ręce.
+handstand_press_negative|Ze stania na rękach rozstaw nogi, wychyl barki i opuszczaj proste nogi jak najwolniej, aż stopy dotkną podłogi. Ręce cały czas proste.
+handstand_press_elevated|Stań na niskim podwyższeniu, dłonie na podłodze przed nim. Wychyl barki, unieś biodra i oderwij nogi do pionu bez skoku. Im niższe podwyższenie, tym trudniej.
+handstand_press_bent|Oprzyj dłonie, ugnij łokcie i przenieś na nie ciężar. Unieś biodra i nogi nad siebie, a potem wyprostuj ręce do stania na rękach.
+dolphin_pushup|Oprzyj przedramiona na podłodze, biodra wysoko, ciało jak odwrócone V. Przesuń barki przed dłonie i odepchnij się z powrotem.
+hspu_partial|Przy ścianie ułóż pod głową poduszkę lub książki. Stań na rękach, zejdź głową do podkładki i wypchnij się. Z czasem zmniejszaj jej wysokość.
+hspu_chest_wall|Stań na rękach przodem do ściany. Zejdź głową przed dłonie, tworząc trójkąt, i wypchnij się, nie wyginając pleców.
+hspu_close|Stań na rękach przy ścianie z dłońmi blisko siebie. Zejdź głową do podłogi, łokcie przy uszach, i wypchnij się.
+hspu_archer|Stań na rękach przy ścianie, dłonie szeroko. Ugnij jedną rękę, a drugą trzymaj prawie prostą. Wypchnij się i zmień stronę.
+tiger_bend_negative|Stań na rękach przy ścianie. Ugnij łokcie i wolno opuść przedramiona na podłogę, zachowując pion. Zejdź nogami i zacznij od nowa.
+paralettes_support|Chwyć paraletki i wyprostuj ręce, stopy lekko oprzyj lub unieś. Wypchnij barki w dół i trzymaj napięty brzuch.
+paralettes_support_scap|W podporze na paraletkach, na prostych rękach, pozwól ciału opaść między barki, a potem wypchnij je jak najwyżej.
+pushup_paralettes_decline|Oprzyj stopy na krześle, dłonie na paraletkach. Zejdź klatką poniżej poziomu dłoni i wypchnij się, ciało w jednej linii.
+pushup_paralettes_archer|Ustaw paraletki szeroko. Zejdź w stronę jednej dłoni, drugą rękę prostując. Wypchnij się i zmień stronę.
+l_sit_one_leg|W podporze na prostych rękach unieś obie nogi: jedną wyprostuj, drugą trzymaj zgiętą przy klatce. Trzymaj, potem zmień nogi.
+l_sit_leg_ext|W L-sit skulonym powoli wyprostuj obie nogi przed siebie, zatrzymaj na chwilę i przyciągnij kolana. Stopy nie dotykają ziemi.
+l_sit_to_v|Z L-sit unieś proste nogi jak najwyżej, wypychając biodra lekko w przód. Zatrzymaj na chwilę i wróć do poziomu.
+frog_paralettes|Chwyć paraletki, kucnij i oprzyj kolana na łokciach. Wychyl się w przód, oderwij stopy i trzymaj równowagę.
+elbow_lever_paralettes|Chwyć paraletki i wbij łokcie w boki brzucha. Wychyl się, unieś proste nogi i utrzymaj ciało poziomo.
+handstand_pike_box_paralettes|Dłonie na paraletkach, stopy na skrzyni lub łóżku. Ustaw biodra nad barkami, wypchnij barki i trzymaj tułów pionowo głową w dół.
+handstand_wall_paralettes|Ustaw paraletki przy ścianie i sprawdź, czy się nie ślizgają. Wejdź do stania na rękach, oprzyj pięty o ścianę i trzymaj prostą linię.
+handstand_heel_pull_paralettes|Stań na paraletkach plecami do ściany. Obróć uchwyty nadgarstkami tak, by pięty odeszły od ściany, złap równowagę na chwilę i wróć.
+handstand_kick_paralettes|Chwyć paraletki, barki nad dłońmi. Odbij się jedną nogą, drugą unieś do pionu, złap na chwilę równowagę i zejdź z kontrolą.
+handstand_shrug_paralettes|Stań na paraletkach przy ścianie. Na prostych rękach opuść ciało między barki i wypchnij je jak najwyżej.
+handstand_weight_shift_paralettes|Stojąc na paraletkach przy ścianie, przenieś ciężar na jedną dłoń, drugą tylko odciąż. Zatrzymaj i przejdź na drugą stronę.
+handstand_tuck_paralettes|Stojąc na paraletkach, przyciągnij kolana do klatki. Trzymaj biodra nad barkami i łokcie proste.
+handstand_straddle_paralettes|Stojąc na paraletkach, rozstaw proste nogi szeroko na boki. Barki wypchnięte, brzuch napięty. Trzymaj.
+handstand_press_tuck_paralettes|Z podporu na paraletkach przyciągnij kolana. Wychyl barki, unieś biodra nad dłonie i wyprostuj nogi do pionu bez skoku.
+handstand_press_paralettes|Chwyć paraletki, nogi w szerokim rozkroku. Wychyl barki, unieś biodra nad dłonie i złącz nogi w pionie, ręce proste.
+handstand_press_bent_paralettes|Z L-sit lub podporu ugnij łokcie i wychyl się. Unieś nogi nad siebie, a potem wyprostuj ręce do stania na paraletkach.
+handstand_to_lsit|Ze stania na paraletkach wychyl barki i wolno opuść biodra. Przenieś nogi między rękami i zatrzymaj się w L-sit.
+handstand_walk_paralettes|Ustaw kilka stabilnych paraletek blisko siebie. Stojąc na rękach, przenieś ciężar i przełóż jedną dłoń na kolejny uchwyt, potem drugą.
+handstand_one_arm_paralettes|Stojąc na paraletkach w rozkroku, przenieś ciężar na jedną dłoń i powoli oderwij drugą. Trzymaj, potem zmień rękę.
+hspu_negative_paralettes|Stań na paraletkach przy ścianie. Opuszczaj się 3–5 sekund tak nisko, jak kontrolujesz, zejdź nogami i zacznij od nowa.
+hspu_free_paralettes|Stojąc na paraletkach bez ściany, ugnij łokcie i zejdź głową między uchwyty. Wypchnij się, trzymając równowagę.
+planche_scap_lean|Ustaw się jak do pompki i wychyl barki przed dłonie. Na prostych rękach opuść klatkę między łopatki i wypchnij plecy jak najwyżej.
+planche_lean_paralettes|Ustaw się jak do pompki na paraletkach. Wychyl barki daleko przed dłonie, łokcie proste, plecy lekko zaokrąglone, i trzymaj.
+planche_lean_elevated|Oprzyj stopy na podwyższeniu na wysokości bioder, dłonie na podłodze. Wychyl barki przed dłonie na prostych rękach i trzymaj.
+planche_tuck_hops|Wychyl się na prostych rękach, stopy na ziemi. Odbij się lekko, przyciągnij kolana i zatrzymaj na chwilę skulone planche. Wróć miękko.
+planche_tuck_raise|Ze skulonego planche unieś biodra nad barki na prostych rękach, a potem wolno wróć do poziomu.
+planche_straddle_pushup|W planche w rozkroku ugnij łokcie, zejdź nisko z ciałem w poziomie i wypchnij się do prostych rąk.
+front_lever_scap|W skulonym front leverze, na prostych rękach, ściągnij łopatki do siebie i w dół, aż tułów lekko się uniesie. Wróć powoli.
+front_lever_tuck_raise|Ze zwisu z kolanami przy klatce unieś biodra na prostych rękach, aż plecy będą poziomo. Zatrzymaj na chwilę i wolno opuść.
+front_lever_leg_ext|W skulonym front leverze wyprostuj nogi na moment, nie opuszczając bioder, i przyciągnij je z powrotem.
+front_lever_row_adv|Trzymaj plecy proste i poziome, uda odsunięte od klatki. Przyciągnij biodra do drążka i wolno wyprostuj ręce.
+front_lever_row_straddle|W front leverze z szeroko rozstawionymi nogami przyciągnij ciało do drążka, cały czas poziomo, i wolno wyprostuj ręce.
+back_lever_negative|Z pionowego zwisu głową w dół opuszczaj proste ciało do tyłu, twarzą do ziemi, aż do poziomu. Jak najwolniej, ręce proste.
+back_lever_half|W zwisie tyłem, twarzą do ziemi, utrzymaj tułów i uda w poziomej linii, kolana zgięte. Ręce proste.
+muscle_up_swing|Rozbujaj się lekko w zwisie. Gdy ciało wraca do tyłu, pociągnij drążek w stronę bioder i unieś kolana. Nie przechodź nad drążek, wróć do zwisu.
+muscle_up_box|Stań na skrzyni pod drążkiem. Podciągnij się wysoko, pomóż nogami przełożyć łokcie nad drążek i wyprostuj ręce. Zejdź wolno.
+pullup_false_high|Ułóż nadgarstki nad drążkiem. Podciągnij się jak najwyżej, prowadząc drążek do dolnej części klatki, i wolno opuść bez utraty chwytu.
+scap_pullup_one_arm|Zawiśnij na jednej ręce. Bez zginania łokcia ściągnij łopatkę w dół, unosząc się o kilka centymetrów, i wróć.
+pullup_uneven|Jedną dłonią chwyć drążek, drugą ręcznik przewieszony niżej. Podciągnij się, pracując głównie górną ręką. Potem zmień strony.
+human_flag_support|Chwyć pionowy słupek: dolna ręka prosta pcha, górna ciągnie. Odsuń biodra w bok, stopy lekko na ziemi, i przenoś coraz więcej ciężaru na ręce.
+human_flag_one_leg|Chwyć słupek jak do flagi. Utrzymaj ciało bokiem, poziomo, jedna noga prosta, druga zgięta. Potem zmień nogi.
+human_flag_negative|Chwyć słupek i wskocz z biodrami wysoko nad poziom. Opuszczaj proste ciało bokiem do poziomu i niżej, jak najwolniej.
+l_sit_rings|W podporze na kółkach, na prostych rękach, unieś proste nogi do poziomu. Kółka trzymaj blisko bioder.
+dips_support_rings_rto|W podporze na kółkach wyprostuj łokcie i obróć dłonie wnętrzem do przodu. Kółka nie opierają się o ręce. Trzymaj.
+planche_tuck_rings|Z podporu na kółkach wychyl barki w przód i przyciągnij kolana. Trzymaj plecy poziomo na prostych rękach.
+iron_cross_negative|Z podporu na kółkach powoli rozsuwaj proste ręce na boki, opuszczając ciało jak najwolniej. Gdy tracisz kontrolę, ugnij łokcie. Dla bardzo zaawansowanych.
+pushup_one_arm_negative|Oprzyj się na jednej dłoni, stopy szeroko. Opuszczaj się 3–5 sekund bez skręcania tułowia, na dole dołóż drugą rękę i wypchnij się.
+pistol_negative|Stań na jednej nodze, drugą wyprostuj przed siebie. Opuszczaj się 3–5 sekund do pełnego przysiadu i wstań, pomagając drugą nogą.
+shrimp_assisted|Trzymaj się słupka. Stań na jednej nodze, drugą zegnij za sobą. Zejdź, aż tylne kolano lekko dotknie ziemi, i wstań.
+wall_sit_single|Oprzyj plecy o ścianę i zjedź do ud równolegle do ziemi. Unieś jedną stopę i trzymaj na drugiej nodze. Potem zmiana.
+bridge_hold_short|Leżąc na plecach, oprzyj dłonie przy uszach i stopy na ziemi. Unieś biodra i lekko oprzyj czubek głowy na macie, ciężar na rękach i nogach.
+bridge_hold_wall|Stań tyłem do ściany w odległości kroku lub dwóch. Odchyl się, oprzyj dłonie i schodź nimi po ścianie tak nisko, jak kontrolujesz. Wróć tą samą drogą.
+bridge_hold_pushup|Leżąc na plecach, oprzyj dłonie przy uszach i stopy na ziemi. Wypchnij się do mostka na prostych rękach i wolno opuść głowę do maty.
+dragon_flag_one_leg|Leżąc na ławce, chwyć ją za głową i unieś ciało na barki. Opuszczaj proste plecy z jedną nogą wyprostowaną, drugą zgiętą. Zmieniaj nogi.
 `;
 
 let map: Map<string, string> | undefined;
