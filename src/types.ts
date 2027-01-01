@@ -122,6 +122,7 @@ export interface Settings {
   journeyStart?: string; // początek drogi 66 dni
   pledgeMonth?: string;  // miesiąc, w którym złożono przysięgę sezonu
   theme?: string;        // motyw aplikacji // rozmiar napisów w medytacji  // wybrany polski głos do medytacji  // własny darmowy klucz Gemini do analizy posiłków (nie trafia do kopii)
+  sleds?: Record<string, number>; // masa pustego wózka suwnicy (id ćwiczenia → kg); brak = typowa
   rankPath?: string;     // ścieżka rang (src/data/ranks.ts); brak = Wojsko Polskie
   title?: string;        // id odznaki, której nazwę nosi się jako tytuł
   themeStill?: boolean;  // wyłączony ruch w tle motywu

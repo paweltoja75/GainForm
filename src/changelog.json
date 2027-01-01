@@ -14,6 +14,19 @@
     ]
   },
   {
+    "version": "3.40.0",
+    "date": "2027-01-01",
+    "title": "Uczciwy ciężar na maszynach",
+    "changes": [
+      "Suwnica na nogi, hack, Smith, wyciskanie na maszynie (klatka i barki), modlitewnik na maszynie i ściąganie drążka pokazują, jakiemu ćwiczeniu z wolnym ciężarem odpowiada Twoja seria.",
+      "Suwnica i hack: liczy się 70% ciężaru razem z wózkiem, bo ciężar jedzie po skosie. Przy przeliczeniu na przysiad odejmujemy masę ciała, którą w przysiadzie dźwigasz. Wagę wózka poprawisz w „Technika”.",
+      "Ściąganie drążka jest porównane z podciąganiem razem z Twoją masą ciała.",
+      "Indeks siły całego ciała: przysiady i wykroki z ciężarem liczą też ok. 88% masy ciała, tak jak wcześniej podciąganie i pompki. Liczba na wykresie może się trochę zmienić.",
+      "Poziomy siły: gdy nie robisz boju ze sztangą, widać szacunek z maszyny. Nie liczy się do poziomu.",
+      "Rekordy, tonaż, XP i podpowiedzi ciężaru zostają w kilogramach z maszyny. Przy maszynach, których nie da się uczciwie przeliczyć, aplikacja mówi o tym wprost."
+    ]
+  },
+  {
     "version": "3.39.0",
     "date": "2027-01-01",
     "title": "Kalistenika krok po kroku",
