@@ -1,5 +1,15 @@
 [
   {
+    "version": "3.44.0",
+    "date": "2027-01-01",
+    "title": "T-bar i szybka zamiana",
+    "changes": [
+      "Wiosłowanie T-bar nazywa się teraz po prostu T-bar. Historia, rekordy i podpowiedzi zostają.",
+      "W treningu przy T-barze jest przycisk, który jednym dotknięciem zmienia go na wiosłowanie sztangą w opadzie. Tak samo działa powrót.",
+      "Ćwiczenie na tył barków z hantlami, przodem na skośnej ławce, ma jaśniejszą nazwę: Unoszenie hantli na tył barków na ławce skośnej. Wcześniej były to odwrotne rozpiętki i trudno było je znaleźć."
+    ]
+  },
+  {
     "version": "3.43.0",
     "date": "2027-01-01",
     "title": "Każde ćwiczenie w ruchu",
