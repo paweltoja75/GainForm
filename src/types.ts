@@ -19,9 +19,14 @@ export interface ExerciseLog {
   sets: SetEntry[];
   note?: string;
   load?: boolean;          // wybór „Z ciężarem” / „Bez ciężaru”; brak = tak jak ostatnio
+  circuit?: boolean;       // stacja obwodu: po każdej serii przejście do następnej stacji
+  rest?: number;           // przerwa w sekundach, gdy ćwiczenie dobrała ścieżka i nie ma go wprost w planie
   superset?: string;       // wspólny znacznik dwóch ćwiczeń robionych na przemian
   target?: { sets: number; repMin: number; repMax: number };
 }
+
+/** Ścieżki kalisteniki (src/data/ladders.ts). */
+export type LadderId = 'pull' | 'push' | 'dip' | 'row' | 'handstand' | 'press' | 'squat' | 'hinge' | 'core';
 
 /** Pomysły treningowe: dodatki poza planem (src/data/ideas.ts). */
 export type IdeaId = 'core' | 'grip' | 'gripMini' | 'legs' | 'upper';
@@ -54,6 +59,9 @@ export interface PlanExercise {
   repMax: number;
   priority: 'req' | 'opt';
   restSec?: number;
+  ladder?: LadderId;  // ćwiczenie dobierane na dziś z tej ścieżki
+  weak?: boolean;     // miejsce na partię, która ostatnio dostała mało serii
+  station?: boolean;  // może być stacją obwodu
 }
 
 export interface PlanDay {
@@ -135,6 +143,11 @@ export interface Settings {
   creatineFrom: string;    // pierwsze przypomnienie, potem co 3 h do 22:00
   ideasOff?: boolean;    // ukryta sugestia dodatku na ekranie Dziś
   weeklyTarget: number;
+  homeMode?: 'circuit' | 'sets'; // domowy trening jako obwód (domyślnie) albo zwykłe serie
+  homeNoGear?: boolean;          // domowy trening bez żadnego sprzętu
+  homeMinutes?: number;          // czas treningu w domu, osobno od siłowni
+  steps?: Partial<Record<LadderId, { ex: string; at: number }>>; // ręcznie wybrany krok ścieżki
+  mini?: { move: 'pushup' | 'squat' | 'pullup' | 'handstand'; target: number; since: string; off?: boolean }; // codzienne minimum
   showRir: boolean;
   compact: boolean;
   lastBackupAt?: number;

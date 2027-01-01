@@ -4,24 +4,26 @@ import { getExercise, getPlan, getState, migrateLegacy, replaceState, freshState
 import { getIdea, ideaDay, type Idea } from '../data/ideas';
 import { migrateCreatine } from './creatine';
 import { applyBudget, comparableHistory } from './training';
+import { isSmart, smartDay } from './ladders';
 import { copySupersets, link, supersetsAllowed } from './superset';
 import { autoBackup, cancelNotifications, N_REST, N_WORKOUT, notifyOngoing, scheduleReminders, N_REMIND } from '../native';
 
 const emptySet = (type: SetEntry['type'] = 'work'): SetEntry => ({ id: uid(), type, done: false });
 
-export function makeLog(pe: Pick<PlanExercise, 'exerciseId' | 'sets' | 'repMin' | 'repMax'>): ExerciseLog {
-  return { id: uid(), exerciseId: pe.exerciseId, sets: Array.from({ length: pe.sets }, () => emptySet()), target: { sets: pe.sets, repMin: pe.repMin, repMax: pe.repMax } };
+export function makeLog(pe: Pick<PlanExercise, 'exerciseId' | 'sets' | 'repMin' | 'repMax' | 'restSec' | 'station'>): ExerciseLog {
+  return { id: uid(), exerciseId: pe.exerciseId, sets: Array.from({ length: pe.sets }, () => emptySet()), target: { sets: pe.sets, repMin: pe.repMin, repMax: pe.repMax }, ...(pe.restSec ? { rest: pe.restSec } : {}), ...(pe.station ? { circuit: true } : {}) };
 }
 
 /** Start treningu z dnia planu. Serie są PUSTE: podpowiedzi to tylko placeholdery, nic nie jest zapisywane z góry. */
-export function startWorkout(planId: string | undefined, day: PlanDay | undefined, minutes: number, light = false, idea?: Idea, variant = false): string {
+export function startWorkout(planId: string | undefined, planDay: PlanDay | undefined, minutes: number, light = false, idea?: Idea, variant = false): string {
   const id = uid();
+  const day = planDay && smartDay(getState(), planDay);
   update(st => {
     // „Słabszy dzień” (pomysł z NeuroMove): tylko obowiązkowe ćwiczenia i o jedną serię mniej
-    const exs = (day ? applyBudget(day.exercises, light ? 60 : minutes) : []).map(e => light ? { ...e, sets: Math.max(2, e.sets - 1) } : e);
+    const exs = (day ? applyBudget(day.exercises, light ? (isSmart(planDay) ? 0 : 60) : minutes) : []).map(e => light ? { ...e, sets: Math.max(2, e.sets - 1) } : e);
     const w: Workout = {
       id, date: todayStr(), name: day ? day.name + (light ? ' (lżej)' : '') : 'Wolny trening', planId, dayId: idea ? undefined : day?.id, idea: idea?.id, ...(variant ? { variant } : {}), ...(light ? { tags: ['weak' as const] } : {}),
-      startedAt: Date.now(), exercises: exs.map(makeLog)
+      startedAt: Date.now(), exercises: exs.map(e => makeLog(e))
     };
     if (idea?.pair) {
       const [a, b] = idea.pair.map(x => w.exercises.find(e => e.exerciseId === x));
