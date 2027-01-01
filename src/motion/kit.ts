@@ -9,6 +9,7 @@ export interface Motion {
   yaw: number; pitch: number;                   // skąd patrzy kamera: 0 = z przodu, 90 = z boku, 180 = z tyłu
   dur: number; key: number;                     // długość pętli w sekundach i faza na miniaturkę
   zoom?: number; bare?: boolean;
+  see?: (b: Body) => [V3, number][];            // zbliżenie: kadr obejmuje tylko te punkty (środek, promień)
 }
 export type GearSrc = Motion['gear'] | Solid[];
 const fn = (g: GearSrc): Motion['gear'] => typeof g === 'function' ? g : () => g;

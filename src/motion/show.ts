@@ -15,7 +15,8 @@ export class Show {
     const put = (p: V3, r: number) => { const q: V3 = [dot(p, x), dot(p, y), dot(p, e)]; lo = lo.map((v, i) => Math.min(v, q[i] - r)) as V3; hi = hi.map((v, i) => Math.max(v, q[i] + r)) as V3; };
     for (let i = 0; i < (this.tight ? 1 : 16); i++) {
       const t = this.tight ? this.freeze ?? this.m.key : i / 16, b = solveFrame(this.m.at(t), J);
-      b.P.forEach(p => put(p, .55)); put(add(b.head, mul([b.headR[1], b.headR[4], b.headR[7]], .75)), 1.1); put(b.ll.ball, .9); put(b.rl.ball, .9);
+      if (this.m.see) { this.m.see(b).forEach(([p, r]) => put(p, r)); continue; }
+      b.P.forEach((p, i) => put(p, i && i < 5 ? 1.15 : .55)); put(add(b.head, mul([b.headR[1], b.headR[4], b.headR[7]], .75)), 1.1); put(b.ll.ball, .9); put(b.rl.ball, .9);
       for (const s of this.m.gear(b, t)) if (!s.bg) for (const a of [-1, 1]) for (const c of [-1, 1]) for (const d of [-1, 1]) put(add(add(s.o, mul(s.x, a * .85)), add(mul(s.y, c), mul(s.z, d * .85))), 0);
     }
     const c = lo.map((v, i) => (v + hi[i]) / 2) as V3; this.off = mul(add(add(mul(x, c[0]), mul(y, c[1])), mul(e, c[2])), -1);
