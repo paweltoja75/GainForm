@@ -7,6 +7,7 @@ import { initNotifications, isNative } from './native';
 import { onWaterAdded, syncWater, waterKey } from './logic/water';
 import { healthDenied, healthReadHistory, healthReadToday, healthWorkoutHr, healthWorkouts, takeSources } from './health';
 import { I, Toast, toast } from './ui/common';
+import { MovePopup } from './ui/Move';
 import type { Workout } from './types';
 import Onboarding from './screens/Onboarding';
 import Today from './screens/Today';
@@ -146,7 +147,7 @@ export default function App() {
     const subs = [
       CapApp.addListener('appStateChange', s => { if (!s.isActive) return; syncWater(); if (getState().health.connected) syncHealth(); }),
       CapApp.addListener('backButton', () => {
-        const bg = document.querySelector('.sheet-bg') as HTMLElement | null;
+        const bg = (document.querySelector('.move-bg') || document.querySelector('.sheet-bg')) as HTMLElement | null;
         if (bg) { bg.click(); return; }
         const full = document.querySelectorAll('.full-head .btn');
         if (full.length) { (full[full.length - 1] as HTMLElement).click(); return; }
@@ -184,6 +185,7 @@ export default function App() {
       {activeId && <WorkoutScreen id={activeId} onFinished={w => { setSummary(w); refreshReminders(); syncWorkoutHr(w.id); }} />}
       {summary && <Summary workout={summary} onClose={() => { setSummary(null); setTab('today'); }} />}
       {!activeId && !summary && <Unlocks />}
+      <MovePopup />
       <Toast />
     </>
   );

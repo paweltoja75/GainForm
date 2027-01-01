@@ -5,7 +5,7 @@ import { backupNow, editWorkout } from '../logic/ops';
 import { checkSet, isFailed, SET_LETTER } from '../logic/training';
 import { unlink } from '../logic/superset';
 import { Full, I, Sheet, toast } from '../ui/common';
-import { ExThumb } from '../ui/Stickman';
+import { ExThumb } from '../ui/Move';
 import { NEXT_TYPE, SetFields, SetHeader, TYPE_NAME } from '../ui/SetFields';
 import DayTags from '../ui/DayTags';
 import Picker from './Picker';
@@ -57,7 +57,7 @@ export default function EditWorkout({ workout, title, onClose }: { workout: Work
         let no = 0;
         return (
           <div key={l.id} className="card mt12">
-            <div className="row mb8"><ExThumb ex={ex} /><div className="grow" style={{ fontWeight: 800 }}>{ex.name}</div></div>
+            <div className="row mb8"><ExThumb ex={ex} tap /><div className="grow" style={{ fontWeight: 800 }}>{ex.name}</div></div>
             {l.sets.length > 0 ? <SetHeader ex={ex} last="" /> : <div className="small muted">Bez serii to ćwiczenie zniknie z treningu po zapisaniu.</div>}
             {l.sets.map(s => {
               if (s.type !== 'warmup' && s.type !== 'max') no++;

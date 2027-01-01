@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ExThumb } from '../ui/Stickman';
+import { ExThumb } from '../ui/Move';
 import { useStore, update, uid, getExercise } from '../store';
 import type { Plan, PlanDay, PlanExercise } from '../types';
 import { estimateMinutes } from '../logic/training';
@@ -166,7 +166,7 @@ function PlanEditor({ plan: initial, onClose }: { plan: Plan; onClose: () => voi
           return (
             <div key={i} className="card tight mt8">
               <div className="row">
-                <ExThumb ex={x} size={34} />
+                <ExThumb ex={x} size={44} tap />
                 <div className="grow"><div className="t small" style={{ fontWeight: 800 }}>{x.name}</div><div className="tiny muted">{MUSCLE_LABEL[x.muscle]} · {equipLabel(x)}</div></div>
                 <button className="iconbtn" onClick={() => move(i, -1)} aria-label="W górę">{I.up}</button>
                 <button className="iconbtn" onClick={() => move(i, 1)} aria-label="W dół">{I.down}</button>

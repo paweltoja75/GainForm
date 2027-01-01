@@ -70,7 +70,7 @@ export class BodyScene {
   private from = flat(POSES.stand); private to = flat(POSES.stand); private cur = flat(POSES.stand); private pt = 1; private pose: PoseId = 'stand';
   private grow = new Float32Array(GROUPS.length); private flexed = new Float32Array(GROUPS.length); private first = true;
   private show = new Float32Array(GROUPS.length); private shorts = 1; private col = new Float32Array(GROUPS.length * 4);
-  look: BodyLook; yaw = 0; spin = 0; zoom = 1; camY = .2; view = { zoom: 1, y: .2 }; female: boolean; still = false; ring = true; paused = false; fps = 60;
+  look: BodyLook; yaw = 0; spin = 0; zoom = 1; camY = .2; view = { zoom: 1, y: .2 }; female: boolean; still = false; ring = true; paused = false; fps = 60; rate = 1; // rate = tempo ruchu
 
   constructor(private canvas: HTMLCanvasElement, sex: 'm' | 'k', look: BodyLook, private onReady?: () => void) {
     const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' });
@@ -178,7 +178,7 @@ export class BodyScene {
   };
   /** Przesuwa animację o dt sekund. */
   step(dt: number) {
-    if (!this.still) this.time += dt;
+    if (!this.still) this.time += dt * this.rate;
     this.pt = Math.min(1, this.pt + dt / .9); this.yaw += this.spin * dt; this.spin *= Math.exp(-dt * 2.4);
     const k = ease(this.pt); this.cur = this.from.map((x, i) => x + (this.to[i] - x) * k);
     const on = FLEXED[this.pose], j = this.first ? 1 : 1 - Math.exp(-dt * 4);

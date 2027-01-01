@@ -3,7 +3,7 @@ import wordmark from '../assets/wordmark.webp';
 import { useStore, update, getPlan, todayStr, getExercise, uid } from '../store';
 import { computeGame, dni, weekKey } from '../logic/game';
 import { WeekDots, streakHint, LEGEND } from '../ui/StreakWeek';
-import Stickman from '../ui/Stickman';
+import { ExPic } from '../ui/Move';
 import { missionProgress } from '../logic/missions';
 import { checkUpdate, isNewer, APK_URL, type UpdateInfo } from '../logic/update';
 import { applyBudget, estimateMinutes, fmtTon, nextDay, recoveryMap } from '../logic/training';
@@ -149,7 +149,7 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
           </div>
           {trainedToday && !thisDayDone && <div className="small mb8" style={{ color: 'var(--green)' }}>✓ Dziś zrobione: {doneTodayW.map(w => w.name).join(', ')}. Poniżej następny trening.</div>}
           <div className={'task big ' + (thisDayDone ? 'done' : '')} onClick={() => { if (!st.activeWorkoutId) { startWorkout(curPlan!.id, day, minutes, light); haptic('medium'); } }}>
-            <div className="bg g-orange wo-bg" /><div className="art stk-art">{exs[0] && <Stickman ex={getExercise(exs[0].exerciseId, st)} size={106} solid />}</div><div className="shade" />
+            <div className="bg g-orange wo-bg" /><div className="art stk-art">{exs[0] && <ExPic ex={getExercise(exs[0].exerciseId, st)} />}</div><div className="shade" />
             <span className="tag or">{thisDayDone ? 'ZROBIONE ✓' : trainedToday ? 'NASTĘPNY ▶' : 'START ▶'}</span>
             <div className="body">
               <div className="mono tiny" style={{ color: 'var(--or2)' }}>{curPlan?.name}</div>
@@ -163,7 +163,7 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
             <button className={'pill' + (st.settings.homeNoGear ? ' on' : '')} aria-pressed={!!st.settings.homeNoGear} onClick={() => update(s => { s.settings.homeNoGear = !s.settings.homeNoGear; })}>Bez sprzętu</button>
             <button className="pill" onClick={() => setLaddersOpen(true)}>🪜 Ścieżki</button>
           </div>}
-          <div className="row mb8">
+          <div className="row mb8" style={{ flexWrap: 'wrap' }}>
             <button className="pill on" onClick={() => setTimeOpen(true)} aria-label="Czas treningu">{I.timer} Czas treningu: {light ? lightMin || estimateMinutes(exs) : minutes} min ({hoursLabel(light ? lightMin || estimateMinutes(exs) : minutes)}) ▾</button>
             <button className={'pill' + (light ? ' on' : '')} onClick={() => setLight(!light)} title="Tylko obowiązkowe ćwiczenia, o serię mniej">{I.moon} Słabszy dzień</button>
             <button className="pill" onClick={() => { if (!st.activeWorkoutId) startWorkout(undefined, undefined, minutes); }}>+ Wolny</button>

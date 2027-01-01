@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
-import { ExThumb } from '../ui/Stickman';
+import { ExThumb } from '../ui/Move';
 import { useStore, update, uid, allExercises, finishedWorkouts } from '../store';
 import { EQUIP_LABEL, MUSCLE_LABEL, equipLabel, isBasic, nearScore, searchScore, styleOf, usesEquip, type Equip, type Exercise, type Kind, type Muscle, type Style } from '../data/exercises';
 import { SKILLS } from '../data/skills';
@@ -65,6 +65,7 @@ export default function Picker({ onPick, onClose, muscle, title = 'Wybierz ćwic
         {(Object.keys(EQUIP_LABEL) as Equip[]).filter(k => !style || styleOf(k) === style).map(k => <button key={k} className={'pill' + (eq === k ? ' on' : '')} onClick={() => setEq(k)}>{EQUIP_LABEL[k]}</button>)}
       </div>
       <button className="btn block mb8" onClick={() => setCreating(true)}>+ Własne ćwiczenie{q ? ': „' + q + '”' : ''}</button>
+      <div className="muted small mb8">Przytrzymaj obrazek, żeby zobaczyć ruch.</div>
       {near && list.length > 0 && <div className="muted small mb8">Nie ma dokładnie takiej nazwy. Najbliższe:</div>}
       {steps && !near && <div className="muted small mb8">Od najłatwiejszego do najtrudniejszego. Nie musisz zaliczać każdego kroku.</div>}
       {list.slice(0, limit).map(e => (

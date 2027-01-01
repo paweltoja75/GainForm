@@ -4,7 +4,7 @@ import { LADDERS, type Ladder } from '../data/ladders';
 import { howTo } from '../data/exerciseHow';
 import { ladderState, stepLabel, unlockedBy } from '../logic/ladders';
 import { Sheet, toast } from '../ui/common';
-import { ExThumb } from '../ui/Stickman';
+import { ExThumb } from '../ui/Move';
 import { haptic } from '../native';
 
 /** Ścieżki kalisteniki: co zaliczone, co teraz i co się odblokuje. */
