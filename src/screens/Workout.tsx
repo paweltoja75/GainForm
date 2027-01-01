@@ -2,7 +2,7 @@ import { MinuteDial, fmtMin, hoursLabel } from '../ui/Dial';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useStore, getExercise, getPlan, getState, update } from '../store';
 import type { ExerciseLog, SetEntry, Workout } from '../types';
-import { MUSCLE_LABEL, equipLabel, type Exercise } from '../data/exercises';
+import { QUICK_SWAP, MUSCLE_LABEL, equipLabel, type Exercise } from '../data/exercises';
 import { addSet, discardWorkout, editWorkout, finishWorkout, lastSets, makeLog } from '../logic/ops';
 import { bestSets, checkSet, fmt, fmtTon, isFailed, maxAttempt, personalBest, platesFor, previousSet, recordLabel, recordsLabel, SET_LETTER, setScore, suggest, taggedSetLabel, warmupSets, workoutTonnage, type Suggestion } from '../logic/training';
 import { bwLine, canAddLoad, laneOf } from '../logic/strength';
@@ -81,6 +81,11 @@ export default function WorkoutScreen({ id, onFinished }: { id: string; onFinish
     if (i >= 0) setIdx(i);
   }, 600);
 
+  const swapTo = (exerciseId: string) => editWorkout(w.id, x => {
+    const l = x.exercises.find(e => e.id === cur?.id);
+    if (l) { l.exerciseId = exerciseId; l.sets = l.sets.map(s => s.done ? s : { id: s.id, type: s.type, done: false }); }
+  });
+
   const finish = () => {
     setRest(0, 0);
     const res = finishWorkout(w.id);
@@ -101,7 +106,7 @@ export default function WorkoutScreen({ id, onFinished }: { id: string; onFinish
       <div className="wo-body">
         {cur && ex ? (
           <ExerciseBlock key={cur.id} w={w} log={cur} ex={ex} restFor={restFor} showRir={settings.showRir} autoRest={settings.autoRest}
-            onPlates={setPlates} onTip={() => setShowTip(true)} onSwap={() => setPicker('swap')}
+            onPlates={setPlates} onTip={() => setShowTip(true)} onSwap={() => setPicker('swap')} onQuickSwap={swapTo}
             partner={partner} onSuperset={supersetsAllowed(w) ? () => setPairing(true) : undefined} onGo={goTo}
             onRemove={() => { editWorkout(w.id, x => { unlink(x, cur.id); x.exercises = x.exercises.filter(e => e.id !== cur.id); }); setIdx(Math.max(0, idx - 1)); }}
             onAllDone={() => { if (idx < w.exercises.length - 1) setTimeout(() => setIdx(i => i + 1), 600); }} />
@@ -135,7 +140,7 @@ export default function WorkoutScreen({ id, onFinished }: { id: string; onFinish
       {picker && <Picker title={picker === 'swap' ? 'Zamień ćwiczenie' : 'Dodaj ćwiczenia'} muscle={picker === 'swap' ? ex?.muscle : undefined} multi={picker === 'add'}
         onClose={() => setPicker(null)}
         onPick={ids => {
-          if (picker === 'swap' && cur) editWorkout(w.id, x => { const l = x.exercises.find(e => e.id === cur.id); if (l) { l.exerciseId = ids[0]; l.sets = l.sets.map(s => s.done ? s : { id: s.id, type: s.type, done: false }); } });
+          if (picker === 'swap' && cur) swapTo(ids[0]);
           else { editWorkout(w.id, x => { ids.forEach(eid => x.exercises.push(makeLog({ exerciseId: eid, sets: 3, repMin: 8, repMax: 12 }))); }); setIdx(w.exercises.length); }
           setPicker(null);
         }} />}
@@ -172,9 +177,9 @@ export default function WorkoutScreen({ id, onFinished }: { id: string; onFinish
   );
 }
 
-function ExerciseBlock({ w, log, ex, restFor, showRir, autoRest, onPlates, onTip, onSwap, onRemove, onAllDone, partner, onSuperset, onGo }: {
+function ExerciseBlock({ w, log, ex, restFor, showRir, autoRest, onPlates, onTip, onSwap, onQuickSwap, onRemove, onAllDone, partner, onSuperset, onGo }: {
   w: Workout; log: ExerciseLog; ex: Exercise; restFor: number; showRir: boolean; autoRest: boolean;
-  onPlates: (n: number) => void; onTip: () => void; onSwap: () => void; onRemove: () => void; onAllDone: () => void;
+  onPlates: (n: number) => void; onTip: () => void; onSwap: () => void; onQuickSwap: (exerciseId: string) => void; onRemove: () => void; onAllDone: () => void;
   partner?: ExerciseLog; onSuperset?: () => void; onGo: (logId?: string) => void;
 }) {
   const st = getState();
@@ -266,6 +271,9 @@ function ExerciseBlock({ w, log, ex, restFor, showRir, autoRest, onPlates, onTip
   const machineW = lastDone?.w ?? (nextUp >= 0 ? log.sets[nextUp].w ?? hint(log.sets[nextUp], nextUp).w : undefined);
   const asFree = equivalentText(ex, machineW, whoOf(st));
 
+  // Po pierwszej zaliczonej serii przycisk znika, żeby zrobione serie nie przeszły na inne ćwiczenie.
+  const quick = log.sets.some(s => s.done) ? undefined : QUICK_SWAP[ex.id];
+
   let workNo = 0;
   return (
     <>
@@ -279,6 +287,7 @@ function ExerciseBlock({ w, log, ex, restFor, showRir, autoRest, onPlates, onTip
           {ex.equip === 'sztanga' && <button className="chip" onClick={() => onPlates(sug.w || 60)}>🧮 Talerze</button>}
           <button className="chip ml-auto" onClick={onRemove} aria-label="Usuń ćwiczenie">{I.trash}</button>
         </div>
+        {quick && <div className="row mt8"><button className="chip" onClick={() => onQuickSwap(quick)}>{I.swap} Zmień na: {getExercise(quick).name}</button></div>}
       </div>
 
       <div className="wo-info">

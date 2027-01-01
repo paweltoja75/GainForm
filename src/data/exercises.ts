@@ -108,7 +108,7 @@ export const EXERCISES: Exercise[] = [
     ['lat_pulldown_m', 'Ściąganie na maszynie (lat pulldown)', 'plecy', 'maszyna', 'weight', ['biceps'], 1],
     ['row_bb', 'Wiosłowanie sztangą w opadzie', 'plecy', 'sztanga', 'weight', ['biceps', 'dwuglowe'], 2],
     ['row_pendlay', 'Wiosłowanie Pendlay', 'plecy', 'sztanga', 'weight', ['biceps'], 2],
-    ['row_tbar', 'Wiosłowanie T-bar', 'plecy', 'sztanga', 'weight', ['biceps'], 1],
+    ['row_tbar', 'T-bar', 'plecy', 'sztanga', 'weight', ['biceps'], 1, { aka: 'wiosłowanie t-bar row końcem sztangi' }],
     ['row_db', 'Wiosłowanie hantlem jednorącz', 'plecy', 'hantle', 'weight', ['biceps'], 1],
     ['row_db_chest', 'Wiosłowanie hantlami na ławce skośnej', 'plecy', 'hantle', 'weight', ['biceps'], 1],
     ['row_cable', 'Wiosłowanie siedząc na wyciągu', 'plecy', 'wyciag', 'weight', ['biceps'], 1],
@@ -710,7 +710,7 @@ export const EXERCISES: Exercise[] = [
     ['row_cable_one', 'Wiosłowanie jednorącz na wyciągu', 'plecy', 'wyciag', 'weight', ['biceps'], 1, { aka: 'single arm cable row' }],
     ['row_cable_wide', 'Wiosłowanie na wyciągu szerokim chwytem', 'plecy', 'wyciag', 'weight', ['barki', 'biceps'], 1, { aka: 'wide grip cable row' }],
     ['row_m_high', 'Wiosłowanie z góry na maszynie (high row)', 'plecy', 'maszyna', 'weight', ['biceps'], 1, { aka: 'high row hammer' }],
-    ['row_m_tbar', 'Wiosłowanie T-bar z podparciem', 'plecy', 'maszyna', 'weight', ['biceps'], 1, { aka: 'chest supported t-bar row' }],
+    ['row_m_tbar', 'T-bar z podparciem klatki', 'plecy', 'maszyna', 'weight', ['biceps'], 1, { aka: 'wiosłowanie chest supported t-bar row' }],
     ['row_band', 'Wiosłowanie z gumą', 'plecy', 'gumy', 'bodyweight', ['biceps'], 1, { aka: 'band row' }],
     ['lat_pulldown_wide', 'Ściąganie drążka bardzo szeroko', 'plecy', 'wyciag', 'weight', ['biceps'], 1, { aka: 'wide grip lat pulldown' }],
     ['lat_pulldown_neutral', 'Ściąganie chwytem neutralnym', 'plecy', 'wyciag', 'weight', ['biceps'], 1, { aka: 'neutral grip lat pulldown' }],
@@ -751,7 +751,7 @@ export const EXERCISES: Exercise[] = [
     ['lateral_y', 'Unoszenie Y na ławce skośnej', 'barki', 'hantle', 'weight', ['kaptury'], 1, { aka: 'incline y raise prone' }],
     ['front_raise_cable', 'Unoszenie przodem na wyciągu', 'barki', 'wyciag', 'weight', [], 1, { aka: 'cable front raise' }],
     ['front_raise_bb', 'Unoszenie sztangi przodem', 'barki', 'sztanga', 'weight', [], 1, { aka: 'barbell front raise' }],
-    ['rear_delt_incline', 'Odwrotne rozpiętki na ławce skośnej', 'barki', 'hantle', 'weight', ['plecy'], 1, { aka: 'incline rear delt fly' }],
+    ['rear_delt_incline', 'Unoszenie hantli na tył barków na ławce skośnej', 'barki', 'hantle', 'weight', ['plecy'], 1, { aka: 'odwrotne rozpiętki przodem do ławki w oparciu leżąc na brzuchu uniesienie hantlami tyłem barku tylny akton incline rear delt fly raise' }],
     ['rear_delt_row', 'Wiosłowanie na tył barku', 'barki', 'hantle', 'weight', ['plecy'], 1, { aka: 'rear delt row' }],
     ['face_pull_band', 'Face pull z gumą', 'barki', 'gumy', 'bodyweight', ['plecy', 'kaptury'], 1, { aka: 'band face pull' }],
     ['upright_row_cable', 'Podciąganie wzdłuż tułowia na wyciągu', 'barki', 'wyciag', 'weight', ['kaptury'], 1, { aka: 'cable upright row' }],
@@ -1166,6 +1166,9 @@ const AKA: Record<string, string> = {
   pushdown_rope: 'triceps pushdown', skullcrusher: 'skull crusher', leg_ext: 'leg extension', leg_curl_lying: 'lying leg curl', leg_curl_seated: 'seated leg curl', bulgarian: 'bulgarian split squat', lunge_db: 'dumbbell lunge',
   calf_standing: 'standing calf raise łydki', calf_seated: 'seated calf raise łydki', leg_raise_hang: 'hanging leg raise', crunch: 'crunch', side_plank: 'side plank', farmers_walk: 'farmers walk carry', shrug_bb: 'barbell shrug', rear_delt_db: 'rear delt fly'
 };
+
+/** Zamiana jednym dotknięciem w treningu, bez szukania na liście. Działa w obie strony. */
+export const QUICK_SWAP: Record<string, string> = { row_tbar: 'row_bb', row_bb: 'row_tbar' };
 
 export const usesEquip = (e: Exercise, q: Equip) => e.equip === q || !!e.also?.includes(q);
 export const equipLabel = (e: Exercise) => [e.equip, ...(e.also || [])].map(k => EQUIP_LABEL[k]).join(', ');
