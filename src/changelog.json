@@ -1,5 +1,18 @@
 [
   {
+    "version": "3.43.0",
+    "date": "2027-01-01",
+    "title": "Każde ćwiczenie w ruchu",
+    "changes": [
+      "W trakcie treningu postać wykonuje dokładnie to ćwiczenie, które robisz, z właściwym sprzętem, chwytem i ustawieniem ciała.",
+      "Każde z 819 ćwiczeń ma własny obrazek. Mięsień główny świeci na czerwono, a pomocnicze na pomarańczowo.",
+      "Przytrzymaj obrazek ćwiczenia, a otworzy się okienko z animacją ruchu. Działa w treningu, na liście ćwiczeń, w planach, ścieżkach i progresie.",
+      "W okienku obrócisz postać palcem i zwolnisz ruch przyciskiem „Wolniej”.",
+      "Własne ćwiczenia pokazują ruch najbardziej podobnego ćwiczenia z bazy.",
+      "Poprawka: na węższych telefonach ekran Dziś nie wystaje już poza prawą krawędź."
+    ]
+  },
+  {
     "version": "3.42.0",
     "date": "2027-01-01",
     "title": "Postać w neonie",

@@ -44,7 +44,7 @@ float eye(vec2 uv, float open) {
   vec2 e = uv * 2. - 1.; float x = clamp(e.x, -1., 1.), up = .62 * (1. - x * x) + .22 * x, dn = -.62 * (1. - x * x) + .10 * x, m = .5 * (up + dn), d = min(mix(m, up, open) - e.y, e.y - mix(m, dn, open)); return smoothstep(0., .16, d);
 }
 float logo(sampler2D t, vec2 uv) { vec2 q = (uv - .5) * 2. + .5; return q.x < 0. || q.y < 0. || q.x > 1. || q.y > 1. ? 0. : texture(t, q).a; }`;
-const SHADE = `
+export const SHADE = `
 uniform highp sampler2DShadow uShadow;
 float shadow(vec4 l) {
   vec3 q = l.xyz / l.w * .5 + .5; if (q.z > 1.) return 1.;

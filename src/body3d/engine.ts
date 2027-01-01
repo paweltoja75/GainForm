@@ -7,7 +7,9 @@ import groupsUrl from '../assets/body/groups.png?url';
 import RIG from '../assets/body/rig.json';
 import { cross, mix3, norm, sub, dot, type V3 } from './math';
 import { BONES, FLEX, FLOOR, POSES, TURN, flat, solve, type PoseId } from './poses';
-import { BLUR_FS, BODY_FS, BODY_VS, FLOOR_FS, FLOOR_VS, GLOW_FS, QUAD_VS, SHADOW_FS, SHADOW_VS } from './shaders';
+import { BLUR_FS, BODY_FS, BODY_VS, FLOOR_FS, FLOOR_VS, GLOW_FS, QUAD_VS, SHADE, SHADOW_FS, SHADOW_VS } from './shaders';
+import { GearDraw } from '../motion/draw';
+import type { Show } from '../motion/show';
 
 export const GROUPS: string[] = RIG.groups; // 0 = reszta ciała, dalej partie z data/exercises.ts
 export type Rgb = [number, number, number]; // liniowo, 0–1
@@ -63,11 +65,12 @@ export class BodyScene {
   private span = new Float32Array(GROUPS.length * 2); private level = new Float32Array(GROUPS.length).fill(1); private depth!: WebGLTexture; private fbo!: WebGLFramebuffer;
   private joints: [V3[], V3[]] = [[], []]; private bones = new Float32Array(BONES.length * 12);
   private loc = new Map<WebGLProgram, Record<string, WebGLUniformLocation | null>>();
+  private gear?: GearDraw; motion?: Show; // ruch ćwiczenia (src/motion): zamiast póz postać robi ćwiczenie ze sprzętem
   private raf = 0; private last = 0; private time = 0; private ready = false; private dead = false;
   private from = flat(POSES.stand); private to = flat(POSES.stand); private cur = flat(POSES.stand); private pt = 1; private pose: PoseId = 'stand';
   private grow = new Float32Array(GROUPS.length); private flexed = new Float32Array(GROUPS.length); private first = true;
   private show = new Float32Array(GROUPS.length); private shorts = 1; private col = new Float32Array(GROUPS.length * 4);
-  look: BodyLook; yaw = 0; spin = 0; zoom = 1; camY = .2; view = { zoom: 1, y: .2 }; female: boolean; still = false; ring = true; paused = false; fps = 60;
+  look: BodyLook; yaw = 0; spin = 0; zoom = 1; camY = .2; view = { zoom: 1, y: .2 }; female: boolean; still = false; ring = true; paused = false; fps = 60; rate = 1; // rate = tempo ruchu
 
   constructor(private canvas: HTMLCanvasElement, sex: 'm' | 'k', look: BodyLook, private onReady?: () => void) {
     const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'low-power' });
@@ -143,7 +146,7 @@ export class BodyScene {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     this.fbo = gl.createFramebuffer()!; gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.depth, 0); gl.drawBuffers([gl.NONE]);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.ready = true;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.gear = undefined; this.ready = true;
   }
 
   /** Znak GF na czoło, rysowany z kształtu logo. */
@@ -175,7 +178,7 @@ export class BodyScene {
   };
   /** Przesuwa animację o dt sekund. */
   step(dt: number) {
-    if (!this.still) this.time += dt;
+    if (!this.still) this.time += dt * this.rate;
     this.pt = Math.min(1, this.pt + dt / .9); this.yaw += this.spin * dt; this.spin *= Math.exp(-dt * 2.4);
     const k = ease(this.pt); this.cur = this.from.map((x, i) => x + (this.to[i] - x) * k);
     const on = FLEXED[this.pose], j = this.first ? 1 : 1 - Math.exp(-dt * 4);
@@ -209,14 +212,15 @@ export class BodyScene {
     for (const o of [12, 33]) { a[o + 10] += breath * 1.3; a[o + 1] += breath * .012 + Math.sin(t * 31 + o) * .0022 * fl; a[o + 5] += Math.sin(t * .8 + o) * .05 * (1 - fl); }
     // Przenoszenie ciężaru z nogi na nogę.
     const sway = Math.sin(t * .72) * .035 * (1 - .6 * fl); a[26] += sway; a[29] += sway; a[47] -= sway; a[50] -= sway; a[2] += sway * 45; a[5] -= sway * 70;
-    const J = this.joints[0].map((p, i) => mix3(p, this.joints[1][i], g0)); solve(a, J, this.bones);
-    const yaw = (a[TURN] + this.yaw) * Math.PI / 180;
+    const J = this.joints[0].map((p, i) => mix3(p, this.joints[1][i], g0)); 
+    const mo = this.motion, sh = mo?.step(t, J, this.bones, this.female, this.yaw); if (!sh) solve(a, J, this.bones);
+    const yaw = ((sh ? sh.yaw : a[TURN]) + this.yaw) * Math.PI / 180;
     // Zamiast obracać postać, obracamy kamerę i światła wokół niej.
     const R = (v: V3): V3 => [v[0] * Math.cos(-yaw) + v[2] * Math.sin(-yaw), v[1], -v[0] * Math.sin(-yaw) + v[2] * Math.cos(-yaw)];
-    const fov = 24 * Math.PI / 180, asp = w / h, half = Math.max(10.1, 6.6 / asp) / this.zoom, dist = half / Math.tan(fov / 2), cy = this.camY;
-    const eye = R([0, cy + 1.6, dist]), at: V3 = [0, cy, 0], fy = 1 / Math.tan(fov / 2), N = Math.max(1, dist - 14), F = dist + 14;
+    const fov = 24 * Math.PI / 180, asp = w / h, half = sh ? Math.max(sh.half[1], sh.half[0] / asp) : Math.max(10.1, 6.6 / asp) / this.zoom, dist = half / Math.tan(fov / 2), cy = sh ? 0 : this.camY;
+    const eye = R([0, cy + (sh ? dist * sh.pitch : 1.6), dist]), at: V3 = [0, cy, 0], fy = 1 / Math.tan(fov / 2), N = Math.max(1, dist - (sh ? 24 : 14)), F = dist + (sh ? 24 : 14), lr = sh ? 1 / 14 : 1 / 11;
     const view = mat(eye, at, () => [fy / asp, fy, -(F + N) / (F - N), -2 * F * N / (F - N), -1]);
-    const key = R([9, 17, 15]), light = mat(key, [0, 0, 0], () => [1 / 11, 1 / 11, -2 / 40, -46 / 40, 0]);
+    const key = R([9, 17, 15]), light = mat(key, [0, 0, 0], () => [lr, lr, -2 / 40, -46 / 40, 0]);
     const G = new Float32Array(GROUPS.length * 4);
     GROUPS.forEach((_, i) => { G[i * 4] = this.grow[i]; G[i * 4 + 1] = this.flexed[i]; });
     const pass = (p: WebGLProgram, m: Mat4) => { gl.useProgram(p); gl.uniformMatrix4fv(this.u(p, 'uView'), false, m); gl.uniform4fv(this.u(p, 'uBone'), this.bones); gl.uniform4fv(this.u(p, 'uGrow'), G); gl.uniform1f(this.u(p, 'uScale'), 1 / RIG.scale); gl.uniform1f(this.u(p, 'uShorts'), ease(this.shorts)); };
@@ -227,7 +231,7 @@ export class BodyScene {
     };
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindVertexArray(this.vao);
     gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, 1024, 1024); gl.clear(gl.DEPTH_BUFFER_BIT); pass(this.shad, light); tris();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, 1024, 1024); gl.clear(gl.DEPTH_BUFFER_BIT); pass(this.shad, light); tris(); if (sh) { this.gear ??= new GearDraw(gl, (v, f) => this.prog(v, f), (p, n) => this.u(p, n), SHADE); this.gear.draw(sh.solids, sh.off, light); gl.bindVertexArray(this.vao); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     [...this.tex, this.depth].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
     gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, this.logo);
@@ -242,15 +246,18 @@ export class BodyScene {
     gl.uniformMatrix4fv(this.u(b, 'uLight'), false, light); gl.uniform3fv(this.u(b, 'uEye'), eye); gl.uniform3fv(this.u(b, 'uKey'), key); gl.uniform3fv(this.u(b, 'uSkin'), L.skin);
     gl.uniform3fv(this.u(b, 'uF'), R([-.75, .25, .62])); gl.uniform3fv(this.u(b, 'uR1'), R([.9, .35, -.75])); gl.uniform3fv(this.u(b, 'uR2'), R([-.9, .25, -.7]));
     tris();
+    if (sh) this.gear!.draw(sh.solids, sh.off, view, { light, eye, key, accent: L.accent, fill: R([-.75, .25, .62]), shadowUnit: 3 });
     if (this.ring) {
       const q = this.floor; gl.useProgram(q); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(this.fvao);
-      gl.uniformMatrix4fv(this.u(q, 'uView'), false, view); gl.uniformMatrix4fv(this.u(q, 'uLight'), false, light); gl.uniform1i(this.u(q, 'uShadow'), 3); gl.uniform3fv(this.u(q, 'uAccent'), L.accent); gl.uniform1f(this.u(q, 'uY'), FLOOR); gl.uniform1f(this.u(q, 'uR'), 5.6);
+      gl.uniformMatrix4fv(this.u(q, 'uView'), false, view); gl.uniformMatrix4fv(this.u(q, 'uLight'), false, light); gl.uniform1i(this.u(q, 'uShadow'), 3); gl.uniform3fv(this.u(q, 'uAccent'), L.accent); gl.uniform1f(this.u(q, 'uY'), sh ? sh.off[1] : FLOOR); gl.uniform1f(this.u(q, 'uR'), 5.6);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     // Poświata w jednej czwartej rozdzielczości: rysunek, rozmycie w poziomie i w pionie, dodanie do obrazu.
     const gw = Math.max(1, Math.round(w / 4)), gh = Math.max(1, Math.round(h / 4)); this.sized(gw, gh); const [A, B] = this.small;
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.tex[2]);
     gl.bindFramebuffer(gl.FRAMEBUFFER, A.f); gl.viewport(0, 0, gw, gh); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    if (sh) { gl.colorMask(false, false, false, false); this.gear!.draw(sh.solids, sh.off, view); gl.colorMask(true, true, true, true); } // sprzęt zasłania poświatę
     gl.bindVertexArray(this.vao); fl2(this.glow); tris();
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.bindVertexArray(this.fvao); gl.activeTexture(gl.TEXTURE5); gl.useProgram(this.blur); gl.uniform1i(this.u(this.blur, 'uTex'), 5);
     const blit = (to: WebGLFramebuffer | null, from: WebGLTexture, x: number, y: number, k: number) => { gl.bindFramebuffer(gl.FRAMEBUFFER, to); gl.bindTexture(gl.TEXTURE_2D, from); gl.uniform2f(this.u(this.blur, 'uStep'), x / gw, y / gh); gl.uniform1f(this.u(this.blur, 'uGain'), k); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };

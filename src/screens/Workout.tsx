@@ -23,7 +23,7 @@ import RankBadge from '../ui/RankBadge';
 import DayTags from '../ui/DayTags';
 import { BadgeLine } from '../ui/Badge';
 import Picker from './Picker';
-import Stickman, { ExThumb } from '../ui/Stickman';
+import { ExMotion, ExThumb } from '../ui/Move';
 import { syncWorkoutHr } from '../App';
 
 // ---------- minutnik przerwy (przetrwa przeładowanie) ----------
@@ -161,7 +161,7 @@ export default function WorkoutScreen({ id, onFinished }: { id: string; onFinish
       </Sheet>}
       {plates !== null && <PlatesSheet initial={plates} onClose={() => setPlates(null)} />}
       {showTip && ex && <Sheet onClose={() => setShowTip(false)} title={ex.name}>
-        <div className="center" style={{ background: '#101012', borderRadius: 16, padding: 8, marginBottom: 10 }}><div style={{ display: 'inline-block' }}><Stickman ex={ex} size={200} /></div></div>
+        <div className="move-stage" style={{ marginBottom: 10 }}><ExMotion ex={ex} drag always /></div>
         <p className="muted">{MUSCLE_LABEL[ex.muscle]}{ex.secondary.length ? ' + ' + ex.secondary.map(m => MUSCLE_LABEL[m]).join(', ') : ''} · {equipLabel(ex)}</p>
         {bwLine(ex, getState().profile.weight) && <p className="small muted">{bwLine(ex, getState().profile.weight)}</p>}
         <MachineInfo ex={ex} w={cur ? [...cur.sets].reverse().find(s => s.done && s.w)?.w : undefined} />
@@ -270,9 +270,9 @@ function ExerciseBlock({ w, log, ex, restFor, showRir, autoRest, onPlates, onTip
   return (
     <>
       <div className={'wo-head ' + MUSCLE_GRAD[ex.muscle]}>
-        <div className="stick"><Stickman ex={ex} size={104} /></div>
-        <div className="mono tiny" style={{ color: '#ffd2b0', paddingRight: 112 }}>{MUSCLE_LABEL[ex.muscle]} · {equipLabel(ex)}</div>
-        <div className="display" style={{ fontSize: 22, lineHeight: 1.1, marginTop: 3, paddingRight: 112, minHeight: 82 }}>{ex.name}</div>
+        <div className="stick"><ExMotion ex={ex} tap /></div>
+        <div className="mono tiny" style={{ color: '#ffd2b0', paddingRight: 142 }}>{MUSCLE_LABEL[ex.muscle]} · {equipLabel(ex)}</div>
+        <div className="display" style={{ fontSize: 22, lineHeight: 1.1, marginTop: 3, paddingRight: 142, minHeight: 108 }}>{ex.name}</div>
         <div className="row mt8">
           <button className="chip" onClick={onTip}>{I.info} Technika</button>
           <button className="chip" onClick={onSwap}>{I.swap} Zamień</button>
@@ -428,7 +428,7 @@ export function Summary({ workout, onClose }: { workout: Workout; onClose: () =>
           {newBadges.map(b => <BadgeLine key={b.badge.id} b={b} />)}
         </>}
         <div className="sec-title">Co zrobiłeś</div>
-        {workout.exercises.map(e => { const x = getExercise(e.exerciseId); return <div key={e.id} className="li"><ExThumb ex={x} /><div className="grow"><div className="t">{x.name}</div><div className="s">{e.sets.map(s => taggedSetLabel(x, s)).join(' · ')}</div></div></div>; })}
+        {workout.exercises.map(e => { const x = getExercise(e.exerciseId); return <div key={e.id} className="li"><ExThumb ex={x} tap /><div className="grow"><div className="t">{x.name}</div><div className="s">{e.sets.map(s => taggedSetLabel(x, s)).join(' · ')}</div></div></div>; })}
         <button className="btn or block big mt16" onClick={close}>Super, dalej!</button>
       </div>
     </div>

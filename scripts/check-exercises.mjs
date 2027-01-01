@@ -1,6 +1,6 @@
 // Pilnuje bazy ćwiczeń: unikalne id, opis wykonania przy każdym ćwiczeniu, istniejące ćwiczenia w gotowych planach
 // i plan „Dom bez sprzętu” wyłącznie z ćwiczeń z masą ciała.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 const read = f => readFileSync(new URL('../src/data/' + f, import.meta.url), 'utf8');
 const fail = msg => { console.error('check-exercises: ' + msg); process.exit(1); };
 const rows = [...read('exercises.ts').matchAll(/^ {4}\['(\w+)', (?:'[^']*'|"[^"]*"), '(\w+)', '([^']+)'/gm)];
@@ -40,4 +40,14 @@ const noEx = named.filter(id => !equip.has(id));
 if (noEx.length) fail('nieznane ćwiczenie w ścieżce: ' + noEx.join(', '));
 const noGear = steps.filter(s => !/\bgear\b/.test(s[2]) && equip.get(s[1]) !== 'masa').map(s => s[1]);
 if (noGear.length) fail('krok wymaga sprzętu, a nie ma znacznika gear: ' + noGear.join(', '));
+// Ruch i miniaturka każdego ćwiczenia (src/motion, public/cw). Miniaturki robi: node scripts/motion/render.mjs thumbs id
+const moves = readdirSync(new URL('../src/motion/moves/', import.meta.url)).map(f => readFileSync(new URL('../src/motion/moves/' + f, import.meta.url), 'utf8')).join('\n');
+const moving = new Set([...moves.matchAll(/(?<![\w.])([a-z]\w*): (?:\(\)|[a-zA-Z_]\w*[,\s(])/g)].map(m => m[1]));
+const still = [...equip.keys()].filter(id => !moving.has(id));
+if (still.length) fail('brak ruchu w src/motion/moves: ' + still.join(', '));
+const pics = new Set(readdirSync(new URL('../public/cw/', import.meta.url)));
+const noPic = [...equip.keys()].filter(id => !pics.has(id + '.webp'));
+if (noPic.length) fail('brak miniaturki, uruchom: node scripts/motion/render.mjs thumbs ' + noPic.join(','));
+const oldPic = [...pics].filter(f => !equip.has(f.replace('.webp', '')));
+if (oldPic.length) fail('miniaturka bez ćwiczenia: ' + oldPic.join(', '));
 console.log(`check-exercises: OK ${equip.size} ćwiczeń z opisem, ${plans.length} planów`);

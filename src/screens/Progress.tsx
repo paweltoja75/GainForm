@@ -5,7 +5,7 @@ import { Insights } from './Insights';
 import EditWorkout from './EditWorkout';
 import Physique, { BodyMap } from './Physique';
 import { useMemo, useState } from 'react';
-import Stickman, { ExThumb } from '../ui/Stickman';
+import { ExMotion, ExThumb } from '../ui/Move';
 import { useStore, getExercise, finishedWorkouts, update, todayStr, parseDate } from '../store';
 import { computeGame, weekKey, mondayOf } from '../logic/game';
 import { bestSets, exerciseHistory, fmt, fmtTon, isFailed, isScored, recordLabel, recordsLabel, recoveryMap, strengthKg, strengthSeries, taggedSetLabel, weeklySetsPerMuscle, workoutTonnage } from '../logic/training';
@@ -223,7 +223,7 @@ export function ExerciseHistory({ id, onClose }: { id: string; onClose: () => vo
   return (
     <Sheet onClose={onClose} title={ex.name}>
       <div className="row" style={{ alignItems: 'flex-start' }}>
-        <div className="ico stk" style={{ width: 110, height: 110, flexShrink: 0 }}><Stickman ex={ex} size={110} thick /></div>
+        <div className="ico stk" style={{ width: 132, height: 132, flexShrink: 0 }}><ExMotion ex={ex} tap /></div>
         <div className="grow small"><div className="muted">{[ex.muscle, ...ex.secondary].map(m => MUSCLE_LABEL[m]).join(', ')}<br />{equipLabel(ex)}</div>{bwLine(ex, st.profile.weight) && <div className="mt8 muted">{bwLine(ex, st.profile.weight)}</div>}</div>
       </div>
       <MachineInfo ex={ex} w={best.main?.w} />
