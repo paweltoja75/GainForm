@@ -1,5 +1,44 @@
 [
   {
+    "version": "3.42.0",
+    "date": "2027-01-01",
+    "title": "Postać w neonie",
+    "changes": [
+      "Nowy wygląd postaci: grafitowe ciało z cienkimi szwami, prawdziwy kształt głowy, świecące oczy i znak GF na czole.",
+      "Mięśnie świecą jak neon w kolorze regeneracji albo motywu i mają poświatę.",
+      "Mięsień wypełnia się światłem od dołu. W widoku „Ten tydzień” działa to jak bateria: pełny i zielony jest przy 10 seriach.",
+      "Na pełnym ekranie kamera zbliża się do postaci w niektórych pozach, a scenę oświetla lampa.",
+      "Wolisz poprzednie mięśnie? Na dole ekranu postaci wybierz „Włókna”."
+    ]
+  },
+  {
+    "version": "3.41.0",
+    "date": "2027-01-01",
+    "title": "Domowy trening, który rośnie razem z Tobą",
+    "changes": [
+      "Dom A i Dom B są zbudowane od nowa. Ćwiczenia dobierają się do Twojego poziomu z historii treningów, także z siłowni. Trening A i Trening B na siłowni zostają bez zmian.",
+      "Ścieżki kalisteniki: 9 dróg, m.in. do muscle upa, stania na rękach, pompki na jednej ręce, pistola i front levera. Zrób cel kroku we wszystkich seriach, a odblokujesz trudniejsze ćwiczenie. Znajdziesz je przy Dom A/B i w Planach.",
+      "W domu robisz obwód (po jednej serii i dalej, 30 s między ćwiczeniami, 90 s po rundzie) albo zwykłe serie. Przycisk „Bez sprzętu” zamienia trening na taki, do którego wystarczy podłoga i ściana.",
+      "Dogrywka: aplikacja dokłada ćwiczenie na partię, która ostatnio dostała mało serii. Partie zmęczone po siłowni dostają o serię mniej.",
+      "Codzienne minimum w zadaniach dnia: parę pompek, przysiadów, podciągnięć albo chwila stania na rękach. Liczy się każdy dzień, nawet z jednym powtórzeniem, a pompki z treningu wpisują się same.",
+      "Czas treningu w domu ustawiasz osobno od siłowni (na start 40 min).",
+      "Poprawka: gdy po oknie z odznakami od razu otwierało się drugie, ekran mógł przestać reagować na dotyk."
+    ]
+  },
+  {
+    "version": "3.40.0",
+    "date": "2027-01-01",
+    "title": "Uczciwy ciężar na maszynach",
+    "changes": [
+      "Suwnica na nogi, hack, Smith, wyciskanie na maszynie (klatka i barki), modlitewnik na maszynie i ściąganie drążka pokazują, jakiemu ćwiczeniu z wolnym ciężarem odpowiada Twoja seria.",
+      "Suwnica i hack: liczy się 70% ciężaru razem z wózkiem, bo ciężar jedzie po skosie. Przy przeliczeniu na przysiad odejmujemy masę ciała, którą w przysiadzie dźwigasz. Wagę wózka poprawisz w „Technika”.",
+      "Ściąganie drążka jest porównane z podciąganiem razem z Twoją masą ciała.",
+      "Indeks siły całego ciała: przysiady i wykroki z ciężarem liczą też ok. 88% masy ciała, tak jak wcześniej podciąganie i pompki. Liczba na wykresie może się trochę zmienić.",
+      "Poziomy siły: gdy nie robisz boju ze sztangą, widać szacunek z maszyny. Nie liczy się do poziomu.",
+      "Rekordy, tonaż, XP i podpowiedzi ciężaru zostają w kilogramach z maszyny. Przy maszynach, których nie da się uczciwie przeliczyć, aplikacja mówi o tym wprost."
+    ]
+  },
+  {
     "version": "3.39.0",
     "date": "2027-01-01",
     "title": "Kalistenika krok po kroku",

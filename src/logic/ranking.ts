@@ -1,6 +1,7 @@
 import type { AppState, FriendCard } from '../types';
 import { finishedWorkouts, getExercise, uid } from '../store';
-import { best1RM, isCounted } from './training';
+import { best1RM, e1rm, isCounted, isScored } from './training';
+import { equivalent, whoOf } from './machines';
 import { computeGame, weekKey, workoutXp, type GameSummary } from './game';
 import { parseDate } from '../store';
 
@@ -17,7 +18,7 @@ export const STANDARDS: Std[] = [
   { id: 'pullup', name: 'Podciąganie (powt.)', reps: true, m: [1, 5, 10, 18, 25], k: [0, 1, 4, 9, 15] }
 ];
 
-export interface StrengthRow { id: string; name: string; value: number; unit: string; level: string; levelIdx: number; pct: number; next?: { level: string; need: number } }
+export interface StrengthRow { id: string; name: string; value: number; unit: string; level: string; levelIdx: number; pct: number; next?: { level: string; need: number }; est?: { kg: number; from: string } }
 
 function percentile(v: number, th: number[]): number {
   if (v <= 0) return 0;
@@ -44,9 +45,24 @@ export function bests(st: AppState): Record<string, number> {
   return out;
 }
 
+/** Szacunek boju ze sztangą z maszyny (ostrożniejsza granica). Nie wchodzi do poziomów, ligi ani odznak. */
+function machineEstimates(st: AppState): Record<string, { kg: number; from: string }> {
+  const who = whoOf(st), out: Record<string, { kg: number; from: string }> = {};
+  finishedWorkouts(st).forEach(w => w.exercises.forEach(el => {
+    const ex = getExercise(el.exerciseId, st);
+    el.sets.filter(isScored).forEach(s => {
+      const e = equivalent(ex, s.w, who);
+      if (!e || e.to === 'pullup') return;
+      const kg = Math.round(e1rm(e.lo, s.reps || 0));
+      if (kg > 0 && kg > (out[e.to]?.kg || 0)) out[e.to] = { kg, from: ex.name };
+    });
+  }));
+  return out;
+}
+
 export function strengthTable(st: AppState): { rows: StrengthRow[]; score: number } {
   const bw = st.profile.weight || 75;
-  const b = bests(st);
+  const b = bests(st), est = machineEstimates(st);
   const rows = STANDARDS.map(s => {
     const th = st.profile.sex === 'k' ? s.k : s.m;
     const value = Math.round((b[s.id] || 0) * 10) / 10;
@@ -56,7 +72,7 @@ export function strengthTable(st: AppState): { rows: StrengthRow[]; score: numbe
     th.forEach((t, i) => { if (ratio >= t && value > 0) levelIdx = i; });
     const ni = levelIdx + 1;
     const next = ni < th.length ? { level: LEVELS[ni], need: s.reps ? th[ni] : Math.round(th[ni] * bw * 2) / 2 } : undefined;
-    return { id: s.id, name: s.name, value, unit: s.reps ? 'powt.' : 'kg', level: levelIdx < 0 ? 'Brak' : LEVELS[levelIdx], levelIdx, pct, next };
+    return { id: s.id, name: s.name, value, unit: s.reps ? 'powt.' : 'kg', level: levelIdx < 0 ? 'Brak' : LEVELS[levelIdx], levelIdx, pct, next, est: value ? undefined : est[s.id] };
   });
   const scored = rows.filter(r => r.value > 0);
   const score = scored.length ? Math.round(scored.reduce((s, r) => s + r.pct, 0) / scored.length) : 0;

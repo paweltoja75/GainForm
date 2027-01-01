@@ -22,8 +22,9 @@ export default function Unlocks() {
     s.game.themes = [...knownThemes(st, g.stats), ...themes.map(t => t.id)];
     s.game.badgeRank = Object.fromEntries(g.badges.map(b => [b.badge.id, Math.max(b.rank, ranks?.[b.badge.id] || 0)]));
   });
+  // Nowy klucz = nowe okno. Bez niego drugie okno z rzędu przejmowało stan „zamykam się” i niewidoczne blokowało ekran.
   return (
-    <Sheet onClose={seen} title={first ? '🏅 Odznaki mają teraz poziomy' : themes.length ? (themes.length > 1 ? '✨ Nowe motywy odkryte' : '✨ Nowy motyw odkryty') : '🏅 Odznaka: nowy poziom'}>
+    <Sheet key={[first, ...themes.map(t => t.id), ...badges.map(b => b.badge.id + b.rank)].join()} onClose={seen} title={first ? '🏅 Odznaki mają teraz poziomy' : themes.length ? (themes.length > 1 ? '✨ Nowe motywy odkryte' : '✨ Nowy motyw odkryty') : '🏅 Odznaka: nowy poziom'}>
       {first && <p className="small">Policzyłem całą Twoją historię: masz już <b>{g.badges.filter(b => b.done).length} odznak</b> i <b>{levels} poziomów</b>. Każda rośnie od brązu do legendy. Znajdziesz je w Lidze, razem z nowymi motywami aplikacji.</p>}
       {themes.slice(0, BIG).map(t => (
         <div key={t.id} className="card pop">

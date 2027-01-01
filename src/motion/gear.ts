@@ -2,7 +2,7 @@ import { add, cross, mix3, mul, norm, sub, type V3 } from '../body3d/math';
 
 // Sprzęt: proste bryły składane w sztangi, ławki, wyciągi i maszyny.
 export type Tint = 'steel' | 'plate' | 'pad' | 'frame' | 'rubber' | 'wood' | 'wall' | 'hot';
-export interface Solid { k: 'cyl' | 'box' | 'sph' | 'tor'; o: V3; x: V3; y: V3; z: V3; c: Tint; bg?: boolean } // bg = tło: nie liczy się do kadru
+export interface Solid { k: 'cyl' | 'box' | 'sph' | 'tor'; o: V3; x: V3; y: V3; z: V3; c: Tint; bg?: boolean; side?: number } // bg = tło: nie liczy się do kadru
 export type Gear = Solid[];
 const V = (a: V3, k: number) => mul(norm(a), k);
 const side = (d: V3): V3 => Math.abs(d[1]) > .9 ? [1, 0, 0] : [0, 1, 0];
@@ -45,7 +45,7 @@ export function bench(o: { y?: number; inc?: number; seat?: number; back?: numbe
 }
 export const plinth = (x: number, z: number, h: number, w = 2.6, l = 2.6, c: Tint = 'wood'): Solid => box([x, h / 2, z], w, h / 2, l, [0, 0, 1], [0, 1, 0], c);
 /** Drążek na słupkach. */
-export const highbar = (y: number, z = 0, half = 6, posts = true): Gear => [cyl([-half, y, z], [half, y, z], .17), ...(posts ? [-1, 1].map(s => cyl([s * half, 0, z], [s * half, y + .2, z], .24, 'frame', true)) : [])];
+export const highbar = (y: number, z = 0, half = 6, posts = true): Gear => [cyl([-half, y, z], [half, y, z], .17), ...(posts ? [-1, 1].map(s => ({ ...cyl([s * half, 0, z], [s * half, y + .2, z], .24, 'frame', true), side: s })) : [])];
 /** Poręcze wzdłuż z. */
 export const pbars = (y: number, w = 2.6, len = 5, z = 0): Gear => [-1, 1].flatMap(s => [cyl([s * w, y, z - len], [s * w, y, z + len], .2), cyl([s * w, 0, z - len * .8], [s * w, y, z - len * .8], .17, 'frame'), cyl([s * w, 0, z + len * .8], [s * w, y, z + len * .8], .17, 'frame')]);
 export const parallette = (x: number, z: number, y = 1.5, l = 1.9): Gear => [cyl([x, y, z - l], [x, y, z + l], .18), ...[-1, 1].flatMap(s => [cyl([x, .15, z + s * l * .8], [x, y, z + s * l * .8], .14, 'frame'), cyl([x - .8, .15, z + s * l * .8], [x + .8, .15, z + s * l * .8], .14, 'frame')])];

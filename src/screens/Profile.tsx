@@ -1,3 +1,4 @@
+import { miniCfg } from '../logic/mini';
 import { useEffect, useRef, useState } from 'react';
 import { useStore, update, getState, uid } from '../store';
 import type { Profile as P, Quest } from '../types';
@@ -219,12 +220,14 @@ function ProfileSheet({ onClose }: { onClose: () => void }) {
 
 function QuestsSheet({ onClose }: { onClose: () => void }) {
   const quests = useStore(s => s.quests);
+  const mini: { off?: boolean } = useStore(s => s.settings.mini) || {};
   const bw = useStore(s => s.profile.weight);
   const [title, setTitle] = useState('');
   const upd = (id: string, patch: Partial<Quest>) => update(x => { const q = x.quests.find(y => y.id === id); if (q) Object.assign(q, patch); });
   return (
     <Sheet onClose={onClose} title="Zadania dnia">
       <p className="muted small">Nawyki budują statystykę Dyscypliny (poziom LV liczy się tylko z treningów). Cel wody to zawsze 40 ml na kg Twojej masy ciała. Kroki, sen i wodę może wpisywać zegarek przez Health Connect.</p>
+      <div className="card tight"><div className="between"><div><b>🔥 Codzienne minimum</b><div className="tiny muted">parę powtórzeń dziennie, np. pompki</div></div><Toggle on={!mini.off} onChange={v => update(x => { x.settings.mini = { ...miniCfg(x), off: !v }; })} label="Codzienne minimum" /></div></div>
       {quests.map(q => (
         <div key={q.id} className="card tight">
           <div className="between"><b>{q.icon} {q.title}</b><Toggle on={q.active} onChange={v => upd(q.id, { active: v })} /></div>

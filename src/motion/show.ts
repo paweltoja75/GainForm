@@ -21,11 +21,12 @@ export class Show {
     const c = lo.map((v, i) => (v + hi[i]) / 2) as V3; this.off = mul(add(add(mul(x, c[0]), mul(y, c[1])), mul(e, c[2])), -1);
     this.half = [(hi[0] - lo[0]) / 2 * 1.13 / (this.m.zoom || 1), (hi[1] - lo[1]) / 2 * 1.13 / (this.m.zoom || 1)];
   }
-  step(time: number, J: V3[], out: Float32Array, female: boolean): this {
+  step(time: number, J: V3[], out: Float32Array, female: boolean, turn = 0): this {
     if (this.t0 < 0) this.t0 = time;
     const t = this.freeze ?? ((time - this.t0) / this.m.dur) % 1, key = female + '';
     if (this.fit !== key) { this.frame(J); this.fit = key; }
-    const b = this.body = solveFrame(this.m.at(t), J, out); this.solids = this.m.gear(b, t);
+    const b = this.body = solveFrame(this.m.at(t), J, out); const sx = Math.sin((this.yaw + turn) * rad);
+    this.solids = this.m.gear(b, t).filter(s => !s.side || s.side * sx < .6); // słupek stojący przed postacią znika
     for (let k = 0; k < out.length; k += 12) for (let i = 0; i < 3; i++) out[k + i * 4 + 3] += this.off[i];
     return this;
   }

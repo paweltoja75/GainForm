@@ -11,6 +11,8 @@ import { I, NumInput, Sheet, toast } from '../ui/common';
 import Picker from './Picker';
 import { adaptToHome } from '../logic/home';
 import { IdeasSheet } from './Ideas';
+import LaddersSheet from './Ladders';
+import { smartDay } from '../logic/ladders';
 import { ExerciseHistory } from './Progress';
 
 /** Plany, które już są domowe albo oszczędzają bolące miejsce. Podmiana ćwiczeń (np. suwnicy na przysiad z plecakiem) popsułaby ich sens. */
@@ -22,6 +24,8 @@ export default function Plans() {
   const homeId = useStore(s => s.settings.homePlanId);
   const [edit, setEdit] = useState<Plan | null>(null);
   const [ideas, setIdeas] = useState(false);
+  const [ladders, setLadders] = useState(false);
+  const all = useStore(s => s);
   const [browse, setBrowse] = useState(false);
   const [hist, setHist] = useState<string | null>(null);
   const [slot, setSlot] = useState<null | 'gym' | 'home'>(null);
@@ -45,7 +49,7 @@ export default function Plans() {
     { name: 'Pozostałe', note: undefined, list: presets.filter(p => !grouped.has(p.id)) }].filter(g => g.list.length);
 
   const newPlan = () => setEdit({ id: 'plan_' + uid(), name: 'Mój plan', days: [{ id: 'D1', name: 'Dzień 1', exercises: [] }] });
-  const copy = (p: Plan) => setEdit({ ...structuredClone(p), id: 'plan_' + uid(), name: p.name + ' (moja wersja)', preset: false });
+  const copy = (p: Plan) => setEdit({ ...structuredClone(p), id: 'plan_' + uid(), name: p.name + ' (moja wersja)', preset: false, days: p.days.map(d => { const { notes: _, ...x } = smartDay({ ...all, settings: { ...all.settings, homeMode: 'sets' } }, d); return structuredClone(x); }) });
 
   const slotRow = (p: Plan) => {
     const on = p.id === (slot === 'gym' ? activeId : homeId);
@@ -72,7 +76,7 @@ export default function Plans() {
         }}>🏠 Dopasuj do domu</button>}
         {p.preset ? <button className="btn" onClick={() => copy(p)}>Kopiuj i edytuj</button> : <button className="btn" onClick={() => setEdit(structuredClone(p))}>Edytuj</button>}
         <details style={{ flexBasis: '100%' }}><summary className="small muted" style={{ padding: '10px 4px' }}>Ćwiczenia i start</summary>
-          {p.days.map(d => <div key={d.id} className="mt8"><b className="small">{d.name}</b> <span className="muted tiny">~{estimateMinutes(d.exercises)} min</span>
+          {p.days.map(d => smartDay(all, d)).map(d => <div key={d.id} className="mt8"><b className="small">{d.name}</b> <span className="muted tiny">~{estimateMinutes(d.exercises)} min</span>
             {d.exercises.map((e, i) => <div key={i} className="between small tap-row" style={{ padding: '5px 0' }} onClick={() => setHist(e.exerciseId)}><span>{getExercise(e.exerciseId).name}{e.priority === 'opt' && <span className="badge-mini">opc.</span>}</span><span className="muted">{e.sets}×{e.repMin === e.repMax ? e.repMin : e.repMin + '–' + e.repMax}{getExercise(e.exerciseId).kind === 'time' ? ' s' : ''}</span></div>)}
             {d.exercises.length > 0 && <button className="btn block small mt8" disabled={busy} onClick={() => { startPlanDay(p.id, d); haptic('medium'); }}>▶ Zrób teraz: {d.name}</button>}
           </div>)}
@@ -96,6 +100,8 @@ export default function Plans() {
         {slot === 'home' && homeP && <button className="btn block mt8" onClick={() => pickSlot(undefined)}>Bez planu domowego</button>}
       </Sheet>}
       <button className="btn block" onClick={() => setIdeas(true)}>💡 Pomysły treningowe: nogi, góra, core, chwyt</button>
+      <button className="btn block mt8" onClick={() => setLadders(true)}>🪜 Ścieżki kalisteniki: pompki, muscle up, stanie na rękach</button>
+      {ladders && <LaddersSheet onClose={() => setLadders(false)} />}
       {ideas && <IdeasSheet onClose={() => setIdeas(false)} />}
       <div className="sec-title">Twoje plany</div>
       {own.length ? own.map(card) : <div className="card muted small">Nie masz jeszcze własnego planu. Stwórz go od zera albo skopiuj gotowy i zmień pod siebie.</div>}

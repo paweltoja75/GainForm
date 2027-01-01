@@ -143,7 +143,7 @@ key, tris, vid, uid = {}, [], [], []
 ankle = -7.45  # od tej wysokości w dół zamiast stopy jest but
 def keep(f_):
     v = faces[f_]
-    return not (all(big[v, 1] < ankle) or (all(big[v, 1] > 7.45) and all(bw['head'][v] > .3)))
+    return not (all(big[v, 1] < ankle) or (all(big[v, 1] > 7.74) and all(bw['head'][v] > .3)))
 for f_ in filter(keep, use):
     q = []
     for vv, uu in zip(faces[f_], uvfaces[f_]):
@@ -184,12 +184,16 @@ def shape_out(sex):
     nav = (np.abs(big[:, 1] - 2.6) < .35) & (np.abs(big[:, 0]) < .35) & (big[:, 2] > .3)
     for X in (ln, bg):
         for _ in range(12): X[ch | nav] = .5 * X[ch | nav] + .5 * (L @ X)[ch | nav]
+    raw = (ln.copy(), bg.copy())
     ln, bg = (neck(X, joint(X, rig['head']['head']), bw) for X in (ln, bg))
+    for X in (ln, bg):
+        hy = joint(raw[0], rig['head']['head'])[1]; nk = (np.asarray(Ad.sum(1)).ravel() > 0) & (bw['head'] + bw['neck'] > .3) & (X[:, 1] > hy - 1.05) & (X[:, 1] < hy + .2)
+        for _ in range(10): X[nk] = .5 * X[nk] + .5 * (L @ X)[nk]
     dd = .6 * dv + .4 * (L @ dv)
     bg += normals(bg, allt) * (dd * 1.05 * (1.0 if sex == 'male' else .45))[:, None]
     n0, n1_ = normals(ln, allt), normals(bg, allt)
     J = [[joint(X, rig[b]['head']) for b in BONES] + [joint(X, rig['hand_' + s]['tail']) for s in 'lr'] for X in (ln, bg)]
-    pr = build_parts(ln, bg, [dict(zip(BONES, j)) for j in J], dict(big=big, faces=faces, use=use, bw=bw, Wb=Wb, G=G, dv=dv, BONES=BONES, nv=nv))
+    pr = build_parts(ln, bg, [dict(zip(BONES, j)) for j in J], dict(big=big, faces=faces, use=use, bw=bw, Wb=Wb, G=G, dv=dv, raw=raw, eyes=[groups_v[f'helper-{e}-eye'] for e in 'lr'], BONES=BONES, nv=nv))
     cat = lambda a, k: np.vstack([a[vid]] + [p[k] for p in pr])
     o = b''.join([np.round(cat(ln, 'ln') * SC).astype('<i2').tobytes(), np.round(cat(bg, 'bg') * SC).astype('<i2').tobytes(),
         np.round(cat(n0, 'n0') * 127).astype('i1').tobytes(), np.round(cat(n1_, 'n1') * 127).astype('i1').tobytes(), np.array(J, '<f4').tobytes()])

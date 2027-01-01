@@ -92,6 +92,7 @@ export default function Badges() {
           <div key={r.id} className="mt12 tap-row" onClick={() => setHist(r.id === 'pullup' ? 'pullup' : r.id)}>
             <div className="between small"><b>{r.name}</b><span>{r.value ? fmt(r.value) + ' ' + r.unit : '–'} · <span className="or">{r.level}</span></span></div>
             <div className="row" style={{ gap: 3, marginTop: 5 }}>{LEVELS.map((l, i) => <div key={l} style={{ flex: 1, height: 6, borderRadius: 2, background: i <= r.levelIdx ? 'var(--or)' : 'var(--track)' }} />)}</div>
+            {r.est && <div className="tiny mt8">⚖️ Szacunek: ok. {r.est.kg} kg (1RM), z: {r.est.from}. Nie liczy się do poziomu.</div>}
             <div className="tiny muted mt8">{r.next ? `${r.next.level}: ${fmt(r.next.need)} ${r.unit}${r.unit === 'kg' ? ' (1RM)' : ''}` : 'Poziom elity!'}</div>
           </div>
         ))}
