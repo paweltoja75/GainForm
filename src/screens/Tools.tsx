@@ -10,6 +10,9 @@ import { listenOnce } from '../logic/voice';
 import { haptic, notifyAt, cancelNotifications, N_FOCUS } from '../native';
 import { Sheet, toast, Stepper, Full } from '../ui/common';
 import type { ToolKind, JournalEntry, ExpertTip } from '../types';
+import { JOINTS, ROUTINES, routineMin, type Joint, type Routine } from '../data/joints';
+import { getExercise } from '../store';
+import { ExThumb } from '../ui/Move';
 import { DietScreen } from './Diet';
 import { ExpertBubble, ExpertInbox, ExpertSection, RoutinePlayer, TipCard } from './Experts';
 import { pendingTips, savedTips, TOOL_INFO, tipBreath, tipSession, useExperts } from '../logic/experts';
@@ -99,7 +102,7 @@ export default function Tools({ go }: { go: (t: Tab) => void }) {
   const [rec, setRec] = useState<MindSession | null>(null);
   const [inbox, setInbox] = useState(false);
   useExperts();
-  const saved = (k: 'stretch' | 'strength' | 'recovery') => { const n = savedTips(st, k).length, p = pendingTips(st, k).length; return n ? 'Twoje techniki: ' + n : p ? 'Nowe propozycje: ' + p : 'Z filmów specjalistów'; };
+  const saved = (k: 'strength' | 'recovery') => { const n = savedTips(st, k).length, p = pendingTips(st, k).length; return n ? 'Twoje techniki: ' + n : p ? 'Nowe propozycje: ' + p : 'Z filmów specjalistów'; };
   const tools = st.tools || [];
   const last = (k: ToolKind) => tools.filter(t => t.tool === k).sort((a, b) => b.at - a.at)[0];
   const today = todayStr();
@@ -120,7 +123,7 @@ export default function Tools({ go }: { go: (t: Tab) => void }) {
     { k: 'focus', icon: '⏱️', grad: '#d63a3a,#ff7a6b', title: 'Skupienie', sub: minToday('focus') ? minToday('focus') + ' min dziś' : 'Timer pracy i nauki', on: () => setOpen('focus') },
     { k: 'diet', icon: '🍽️', grad: '#2f9a4a,#8fd16a', title: 'Dieta', sub: Math.round(tot.kcal) + ' / ' + kcal + ' kcal', on: () => setOpen('diet') },
     { k: 'journal', icon: '📓', grad: '#8a5a2b,#e0a96d', title: 'Dziennik', sub: lastJ ? 'Ostatnio ' + when(lastJ.at) : 'Pytanie dnia i nastrój', on: () => setOpen('journal') },
-    { k: 'stretch', icon: '🤸', grad: '#0f8a7e,#5fe0c8', title: 'Rozciąganie', sub: last('stretch') ? 'Ostatnio ' + when(last('stretch')!.at) + ' · ' + last('stretch')!.min + ' min' : saved('stretch'), on: () => setOpen('stretch') },
+    { k: 'stretch', icon: '🤸', grad: '#0f8a7e,#5fe0c8', title: 'Rozciąganie i stawy', sub: last('stretch') ? 'Ostatnio ' + when(last('stretch')!.at) + ' · ' + last('stretch')!.min + ' min' : 'Nadgarstki, biodra, kolana', on: () => setOpen('stretch') },
     { k: 'strength', icon: '💪', grad: '#a8741a,#f2c65a', title: 'Technika siłowa', sub: saved('strength'), on: () => setOpen('strength') },
     { k: 'recovery', icon: '🌙', grad: '#26408f,#7f9bff', title: 'Sen i regeneracja', sub: saved('recovery'), on: () => setOpen('recovery') }
   ];
@@ -170,17 +173,46 @@ function Opt<T extends string | number>({ items, value, onChange }: { items: [T,
 const fmt = (s: number) => Math.floor(Math.max(0, s) / 60) + ':' + String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0');
 
 // ---------------- Rozciąganie i technika siłowa (treść od specjalistów) ----------------
-function TechniqueScreen({ tool, onClose }: { tool: 'stretch' | 'strength' | 'recovery'; onClose: () => void }) {
+/** Zestawy na stawy: wybór partii, lista i podgląd pozycji przed startem. */
+function JointSection({ onRun }: { onRun: (r: Routine) => void }) {
+  const st = useStore(s => s);
+  const lastId = [...(st.tools || [])].reverse().find(t => t.tool === 'stretch' && ROUTINES.some(r => r.title + ' · ' + JOINTS.find(j => j.id === r.joint)!.name === t.name))?.name;
+  const [j, setJ] = useState<Joint>(() => JOINTS.find(x => lastId?.endsWith(x.name))?.id || 'wrist');
+  const [show, setShow] = useState<Routine | null>(null);
+  const quest = st.quests.find(q => q.id === 'stretch');
+  return (
+    <>
+      <div className="seg exp-seg">{JOINTS.map(x => <button key={x.id} className={j === x.id ? 'on' : ''} onClick={() => setJ(x.id)}>{x.name}</button>)}</div>
+      {ROUTINES.filter(r => r.joint === j).map(r => (
+        <div key={r.id} className="li mt8 clickable" role="button" onClick={() => setShow(r)}>
+          <ExThumb ex={getExercise(r.pic, st)} size={52} />
+          <div className="grow"><div className="t">{r.icon} {r.title}</div><div className="s">{routineMin(r)} min · {r.gear || 'bez sprzętu'}</div><div className="s">{r.when}</div></div>
+          <button className="btn or round jn-go" onClick={e => { e.stopPropagation(); onRun(r); }} aria-label={'Zacznij: ' + r.title}>▶</button>
+        </div>
+      ))}
+      <p className="small exp-warn">⚠️ {JOINTS.find(x => x.id === j)!.note}</p>
+      {quest && !quest.active && <button className="btn block mt8" onClick={() => { update(s => { const q = s.quests.find(x => x.id === 'stretch'); if (q) q.active = true; }); haptic('success'); toast('Dodane. Minuty z zestawów wpiszą się same.'); }}>+ Dodaj rozciąganie do zadań dnia</button>}
+      {show && <Sheet title={show.icon + ' ' + show.title} onClose={() => setShow(null)}>
+        <p className="small muted">{routineMin(show)} min · {show.gear || 'bez sprzętu'} · {show.when}</p>
+        {show.steps.filter((x, i, a) => !(x.flip && a[i - 1]?.ex === x.ex)).map((x, i) => { const e = getExercise(x.ex!, st), two = show.steps.some(y => y.ex === x.ex && y.flip); return <div key={i} className="li mt8"><ExThumb ex={e} size={52} tap /><div className="grow"><div className="t">{e.name}</div><div className="s">{x.sec} s{two ? ' na stronę' : ''}</div></div></div>; })}
+        <button className="btn or block big mt12" onClick={() => { setShow(null); onRun(show); }}>▶ Zacznij</button>
+      </Sheet>}
+    </>
+  );
+}
+
+export function TechniqueScreen({ tool, onClose }: { tool: 'stretch' | 'strength' | 'recovery'; onClose: () => void }) {
   const st = useStore(s => s);
   const mine = savedTips(st, tool);
-  const [run, setRun] = useState<ExpertTip | null>(null);
-  const [done, setDone] = useState<{ tip: ExpertTip; id: string } | null>(null);
+  const [run, setRun] = useState<ExpertTip | Routine | null>(null);
+  const [done, setDone] = useState<{ tip: ExpertTip | Routine; id: string } | null>(null);
   const [hist, setHist] = useState(false);
-  if (run) return <RoutinePlayer tip={run} onEnd={(min, ok) => { if (ok || min >= 1) setDone({ tip: run, id: logTool('stretch', Math.max(1, min), run.title) }); setRun(null); }} />;
-  if (done) return <SessionDone tool="stretch" sessionId={done.id} line={done.tip.title + '. Wstań powoli i zrób kilka spokojnych oddechów.'} onAgain={() => { setRun(done.tip); setDone(null); }} onClose={onClose} />;
+  if (run) return <RoutinePlayer tip={run} onEnd={(min, ok) => { if (ok || min >= 1) setDone({ tip: run, id: logTool('stretch', Math.max(1, min), 'joint' in run ? run.title + ' · ' + JOINTS.find(j => j.id === run.joint)!.name : run.title) }); setRun(null); }} />;
+  if (done) return <SessionDone tool="stretch" sessionId={done.id} line={done.tip.title + ('joint' in done.tip ? '. Dobra robota dla stawów.' : '. Wstań powoli i zrób kilka spokojnych oddechów.')} onAgain={() => { setRun(done.tip); setDone(null); }} onClose={onClose} />;
   return (
-    <Full title={TOOL_INFO[tool].name} onClose={onClose}>
-      <div className="row"><div className="sec-title">{tool === 'stretch' ? 'Twoje zestawy' : 'Twoje techniki'}</div>{tool === 'stretch' && <HistBtn onClick={() => setHist(true)} />}</div>
+    <Full title={tool === 'stretch' ? 'Rozciąganie i stawy' : TOOL_INFO[tool].name} onClose={onClose}>
+      {tool === 'stretch' && <><div className="row"><div className="sec-title">Nadgarstki, biodra, kolana</div><HistBtn onClick={() => setHist(true)} /></div><JointSection onRun={setRun} /></>}
+      <div className="sec-title">{tool === 'stretch' ? 'Twoje zestawy od specjalistów' : 'Twoje techniki'}</div>
       {hist && <HistorySheet tool="stretch" onClose={() => setHist(false)} />}
       {!mine.length && <div className="card tight small muted">{pendingTips(st, tool).length ? <>Jeszcze pusto. Dodaj propozycję poniżej, a {tool === 'stretch' ? 'poprowadzi Cię głos i odliczanie' : 'wskazówki zostaną tu pod ręką'}.</> : 'Jeszcze pusto. Wklej link do filmu na ten temat w dymku na górze Narzędzi, a AI przygotuje propozycje.'}</div>}
       {mine.map(t => <TipCard key={t.id} tip={t} state="ok" onStart={tool === 'stretch' ? () => setRun(t) : undefined} />)}
