@@ -112,9 +112,13 @@ export interface Profile {
 export type DietGoal = 'redukcja_mocna' | 'redukcja' | 'rekompozycja' | 'utrzymanie' | 'lekka_masa' | 'masa';
 export type MealSlot = 'sniadanie' | 'obiad' | 'kolacja' | 'przekaska';
 
+/** Trening na pasku ekranu Dziś: plan i dzień. lock = stoi na początku i nie da się go ruszyć, daily = także w zadaniach dnia. */
+export interface BarItem { p: string; d: string; lock?: boolean; daily?: boolean }
+
 export interface Settings {
   restSec: number;
   homePlanId?: string; // drugi plan obok głównego, np. trening w domu
+  bar?: BarItem[];     // układ paska treningów na Dziś (src/logic/bar.ts); brak = same plany główne
   geminiKey?: string;
   macroOverride?: { kcal: number; protein: number; carbs: number; fat: number }; // własne cele diety
   ttsVoice?: number;

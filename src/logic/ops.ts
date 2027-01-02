@@ -4,6 +4,7 @@ import { getExercise, getPlan, getState, migrateLegacy, replaceState, freshState
 import { getIdea, ideaDay, type Idea } from '../data/ideas';
 import { migrateCreatine } from './creatine';
 import { applyBudget, comparableHistory } from './training';
+import { isMainPlan } from './bar';
 import { isSmart, smartDay } from './ladders';
 import { copySupersets, link, supersetsAllowed } from './superset';
 import { autoBackup, cancelNotifications, N_REST, N_WORKOUT, notifyOngoing, scheduleReminders, N_REMIND } from '../native';
@@ -41,9 +42,8 @@ export function startWorkout(planId: string | undefined, planDay: PlanDay | unde
 }
 
 /** Jeden dzień z dowolnego planu, bez zmiany planu głównego. Gdy to nie jest plan główny ani domowy, trening ma osobne podpowiedzi. */
-export function startPlanDay(planId: string, day: PlanDay) {
-  const st = getState();
-  startWorkout(planId, day, Infinity, false, undefined, planId !== st.activePlanId && planId !== st.settings.homePlanId);
+export function startPlanDay(planId: string, day: PlanDay, minutes = Infinity, light = false) {
+  startWorkout(planId, day, minutes, light, undefined, !isMainPlan(getState(), planId));
 }
 
 /** Start dodatku z pomysłów. Bez planId i dayId, więc nie przesuwa rotacji własnego planu. */

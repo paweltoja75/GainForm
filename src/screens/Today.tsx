@@ -7,7 +7,8 @@ import { ExPic } from '../ui/Move';
 import { missionProgress } from '../logic/missions';
 import { checkUpdate, isNewer, APK_URL, type UpdateInfo } from '../logic/update';
 import { applyBudget, estimateMinutes, fmtTon, nextDay, recoveryMap } from '../logic/training';
-import { startWorkout } from '../logic/ops';
+import { startPlanDay, startWorkout } from '../logic/ops';
+import { barEntries } from '../logic/bar';
 import { Art, Emblem, I, NumInput, Segs, Sheet, toast } from '../ui/common';
 import { haptic } from '../native';
 import { useOnRefresh } from '../ui/PullRefresh';
@@ -25,6 +26,7 @@ import { HealthScreen, ReadinessCard } from './Health';
 import Ranks from './Ranks';
 import LaddersSheet from './Ladders';
 import MiniCard from './Mini';
+import TodayBar from './TodayBar';
 import { isSmart, smartDay } from '../logic/ladders';
 import { rankName } from '../data/ranks';
 import RankBadge from '../ui/RankBadge';
@@ -48,8 +50,10 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
   const home = st.settings.homePlanId && st.settings.homePlanId !== plan?.id ? getPlan(st.settings.homePlanId, st) : undefined;
   const homeNext = home ? nextDay(st, home) : undefined;
   const [pick, setPick] = useState<{ p: string; d: string } | undefined>(undefined);
-  const curPlan = (pick && getPlan(pick.p, st)) || plan;
-  const day = curPlan?.days.find(d => d.id === pick?.d) || suggested;
+  const bar = useMemo(() => barEntries(st), [st]);
+  const [barOpen, setBarOpen] = useState(false);
+  const curPlan = (pick && bar.some(x => x.p === pick.p && x.d === pick.d) && getPlan(pick.p, st)) || plan;
+  const day = (curPlan?.id === pick?.p && curPlan?.days.find(d => d.id === pick?.d)) || suggested;
   const smart = isSmart(day); // domowy dzień z ćwiczeniami dobieranymi na dziś
   const [gymMinutes, setGymMinutes] = useState(st.profile.minutes || 75);
   const minutes = smart ? st.settings.homeMinutes || 40 : gymMinutes;
@@ -86,6 +90,9 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
   const doneTodayW = st.workouts.filter(w => w.date === today && w.finishedAt);
   const trainedToday = doneTodayW.length > 0;
   const thisDayDone = !!day && doneTodayW.some(w => w.planId === curPlan?.id && w.dayId === day.id);
+  // Przypięte jako zadanie dnia. Gdy dziś była już siłownia, niezrobione znikają: to treningi na dni pomiędzy.
+  const gymToday = doneTodayW.some(w => w.planId === st.activePlanId && !w.variant);
+  const dailyWo = bar.filter(x => x.daily && !x.main).map(x => ({ ...x, done: doneTodayW.some(w => w.planId === x.p && w.dayId === x.d) })).filter(x => x.done || !gymToday);
   const rec = useMemo(() => recoveryMap(st), [st]);
   const tired = day ? Array.from(new Set(exs.map(e => getExercise(e.exerciseId, st).muscle))).filter(m => rec[m] < 60) : [];
   const hello = (() => { const h = new Date().getHours(); return h < 5 ? 'Dobranoc' : h < 12 ? 'Dzień dobry' : h < 18 ? 'Cześć' : 'Dobry wieczór'; })();
@@ -139,20 +146,19 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
 
       <ReadinessCard onOpen={() => setHealthOpen(true)} onLight={() => { setLight(true); toast('Słabszy dzień: same obowiązkowe ćwiczenia, o serię mniej'); }} />
 
-      <div className="sec-title">Trening na dziś</div>
+      <div className="seg" id="trening-na-dzis" style={{ marginTop: 20 }}><span className="sec-title" style={{ margin: '0 2px' }}>Trening na dziś</span>{plan && <button className="ml-auto" onClick={() => setBarOpen(true)}>+ Dodaj / ułóż</button>}</div>
       {plan && day ? (
         <>
           <div className="pills mb8">
-            {plan.days.map(d => <button key={d.id} className={'pill' + (curPlan?.id === plan.id && d.id === day.id ? ' on' : '')} onClick={() => setPick({ p: plan.id, d: d.id })}>{d.name}{d.id === suggested?.id ? ' ★' : ''}</button>)}
-            {home && home.days.map(d => <button key={'h' + d.id} className={'pill' + (curPlan?.id === home.id && d.id === day.id ? ' on' : '')} onClick={() => setPick({ p: home.id, d: d.id })}>{I.home} {d.name}{d.id === homeNext?.id ? ' ★' : ''}</button>)}
+            {bar.map(x => <button key={x.p + x.d} className={'pill bar-pill' + (curPlan?.id === x.p && x.d === day.id ? ' on' : '')} onClick={() => setPick({ p: x.p, d: x.d })}>{x.main === 'home' && <>{I.home} </>}{x.label}{(x.main === 'gym' && x.d === suggested?.id) || (x.main === 'home' && x.d === homeNext?.id) ? ' ★' : ''}</button>)}
             {!home && <button className="pill" onClick={() => go('plans')}>+ {I.home} Plan domowy</button>}
           </div>
           {trainedToday && !thisDayDone && <div className="small mb8" style={{ color: 'var(--green)' }}>✓ Dziś zrobione: {doneTodayW.map(w => w.name).join(', ')}. Poniżej następny trening.</div>}
-          <div className={'task big ' + (thisDayDone ? 'done' : '')} onClick={() => { if (!st.activeWorkoutId) { startWorkout(curPlan!.id, day, minutes, light); haptic('medium'); } }}>
+          <div className={'task big ' + (thisDayDone ? 'done' : '')} onClick={() => { if (!st.activeWorkoutId) { startPlanDay(curPlan!.id, day, minutes, light); haptic('medium'); } }}>
             <div className="bg g-orange wo-bg" /><div className="art stk-art">{exs[0] && <ExPic ex={getExercise(exs[0].exerciseId, st)} />}</div><div className="shade" />
             <span className="tag or">{thisDayDone ? 'ZROBIONE ✓' : trainedToday ? 'NASTĘPNY ▶' : 'START ▶'}</span>
             <div className="body">
-              <div className="mono tiny" style={{ color: 'var(--or2)' }}>{curPlan?.name}</div>
+              <div className="mono tiny" style={{ color: 'var(--or2)' }}>{curPlan?.name === day.name ? 'Własny trening' : curPlan?.name}</div>
               <h3>{day.name}</h3>
               <div className="meta"><span>{I.barbell} {exs.length} ćwiczeń</span><span>{I.timer} ~{estimateMinutes(exs)} min</span><span>{I.rows} {exs.filter(e => e.priority === 'req').length} obowiązkowe</span></div>
             </div>
@@ -175,6 +181,7 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
           </div>
         </>
       ) : <button className="btn block" onClick={() => go('plans')}>Wybierz plan treningowy</button>}
+      {barOpen && <TodayBar onClose={() => setBarOpen(false)} />}
       {laddersOpen && <LaddersSheet onClose={() => setLaddersOpen(false)} />}
       <IdeaRow onOpen={() => setIdeasOpen(true)} />
 
@@ -202,6 +209,13 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
         <button className="ml-auto" onClick={() => setExtraOpen(true)} aria-label="Dodaj dodatkowe zadanie">＋</button>
       </div>
       {qTab !== 'skip' && <MiniCard tab={qTab} />}
+      {qTab !== 'skip' && dailyWo.filter(x => x.done === (qTab === 'done')).map(x => (
+        <div key={x.p + x.d} className={'li' + (x.done ? ' done' : '')} onClick={() => { setPick({ p: x.p, d: x.d }); document.getElementById('trening-na-dzis')?.scrollIntoView({ behavior: 'smooth' }); }}>
+          <div className="ico" style={{ background: x.done ? '#123d25' : 'var(--or-dim)' }}>🏋️</div>
+          <div className="grow"><div className="t">{x.label}</div><div className="s">{x.done ? 'zrobione' : 'trening między dniami siłowni'} · {x.day.exercises.length} ćw.</div></div>
+          {!x.done && <button className="btn" disabled={!!st.activeWorkoutId} onClick={e => { e.stopPropagation(); startPlanDay(x.p, x.day); haptic('medium'); }}>Start</button>}
+        </div>
+      ))}
       {qTab === 'todo' && !qTodo.length && <div className="card tight center small muted">Wszystko na dziś zrobione albo pominięte. 💪</div>}
       {qTab === 'done' && !qDone.length && !extrasToday.length && <div className="card tight center small muted">Jeszcze nic. Zrób pierwsze zadanie, a pojawi się tutaj.</div>}
       {qTab === 'skip' && !qSkip.length && <div className="card tight center small muted">Nic nie pominięte.</div>}
