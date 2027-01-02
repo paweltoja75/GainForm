@@ -55,7 +55,8 @@ lat_pulldown_under|Chwyć drążek wnętrzem dłoni do siebie. Ściągnij go do 
 lat_pulldown_m|Usiądź, zablokuj uda i chwyć uchwyty. Ściągnij je w dół, prowadząc łokcie do boków, i wolno wróć.
 row_bb|Pochyl tułów z prostymi plecami, sztanga w wyprostowanych rękach. Przyciągnij ją do brzucha i wolno opuść.
 row_pendlay|Tułów prawie równolegle do podłogi, sztanga leży na ziemi. Przyciągnij ją energicznie do klatki i za każdym razem odłóż.
-row_tbar|Stań okrakiem nad sztangą, pochyl się z prostymi plecami. Przyciągnij uchwyt do brzucha i wolno opuść.
+row_tbar|Stań na podeście i połóż klatkę na poduszce. Chwyć uchwyty nachwytem, przyciągnij je do siebie, ściągnij łopatki i wolno opuść. Klatka zostaje na poduszce.
+row_tbar_bb|Stań okrakiem nad sztangą, pochyl się z prostymi plecami. Przyciągnij uchwyt do brzucha i wolno opuść.
 row_db|Oprzyj kolano i dłoń na ławce, plecy proste. Przyciągnij hantel do biodra, łokieć przy ciele, i wolno opuść.
 row_db_chest|Połóż się klatką na skośnej ławce, hantle zwisają. Przyciągnij je do boków, ściągnij łopatki i wolno opuść.
 row_cable|Usiądź z ugiętymi kolanami i prostymi plecami. Przyciągnij uchwyt do brzucha, ściągnij łopatki i wolno wróć.
@@ -553,7 +554,7 @@ row_kb|Pochyl tułów z prostymi plecami, wolną rękę oprzyj. Przyciągnij ket
 row_cable_one|Siedząc lub stojąc przodem do wyciągu, przyciągnij uchwyt jedną ręką do biodra i wolno wróć.
 row_cable_wide|Usiądź z prostymi plecami, chwyć drążek szeroko. Przyciągnij go do klatki, łokcie na boki, i wolno wróć.
 row_m_high|Usiądź i chwyć uchwyty nad sobą. Ściągnij je w dół i w tył do klatki i wolno wróć.
-row_m_tbar|Połóż klatkę na podpórce maszyny. Przyciągnij uchwyty do siebie, ściągnij łopatki i wolno opuść.
+row_m_tbar|Stań na podeście i połóż klatkę na poduszce. Chwyć uchwyty tak, żeby dłonie patrzyły na siebie. Przyciągnij je do siebie, ściągnij łopatki i wolno opuść.
 row_band|Zaczep gumę przed sobą lub o stopy. Przyciągnij końce do brzucha, ściągnij łopatki i wolno wróć.
 lat_pulldown_wide|Usiądź, uda pod wałkiem, chwyć końce drążka. Ściągnij go do górnej klatki i wolno puść.
 lat_pulldown_neutral|Chwyć uchwyt dłońmi zwróconymi do siebie. Ściągnij go do górnej klatki i wolno puść.
