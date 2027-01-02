@@ -58,6 +58,7 @@ jobs:
       - name: Install dependencies, build app & create Android project
         run: |
           npm install
+          npm test
           npm run build
           npx cap add android
           # Health Connect wymaga Androida 8.0+ (API 26)

@@ -73,6 +73,20 @@ export function initNotifications(onTap: (id: number) => void): Promise<boolean>
   return notifReady;
 }
 
+/** Zgoda na powiadomienia teraz, bez pytania. */
+export async function notificationsOn(): Promise<boolean> {
+  if (!isNative()) return false;
+  try { return (await LocalNotifications.checkPermissions()).display === 'granted'; } catch { return false; }
+}
+/** Pyta jeszcze raz, także gdy przy starcie aplikacji nie było zgody. */
+export function turnOnNotifications(): Promise<boolean> { notifReady = null; return initNotifications(() => {}); }
+/** Zgoda „Alarmy i przypomnienia” (Android 12+). null = nie da się sprawdzić. */
+export async function exactAlarms(): Promise<boolean | null> {
+  if (!isNative()) return null;
+  try { return (await LocalNotifications.checkExactNotificationSetting()).exact_alarm === 'granted'; } catch { return null; }
+}
+export function openExactAlarms() { LocalNotifications.changeExactNotificationSetting().catch(() => {}); }
+
 async function ok() { return notifReady ? notifReady : false; }
 
 export async function notifyOngoing(title: string, body: string) {

@@ -14,6 +14,7 @@ import { HEALTH_PERMS_V, healthAvailable, healthConnect, healthOpenSettings } fr
 import CreatineDose from '../ui/CreatineDose';
 import { testWatch } from '../logic/water';
 import { setLive } from '../logic/live';
+import { BackupRow } from './Backup';
 import { ThemesRow } from './Themes';
 import { HealthScreen } from './Health';
 import { ConnectGuide } from '../ui/ConnectGuide';
@@ -115,8 +116,9 @@ export default function Profile() {
       </div>
 
       <div className="sec-title">Twoje dane</div>
+      <BackupRow />
       <div className="card small">
-        <b>Dane są tylko na tym telefonie.</b> Aktualizacje aplikacji ich nie kasują. Po każdym treningu GainForm zapisuje też kopię w Dokumentach (GainForm/gainform-kopia.json){s.lastBackupAt ? `, ostatnio ${new Date(s.lastBackupAt).toLocaleString('pl-PL')}` : ''}. Treningi nigdy nie są usuwane automatycznie.
+        <b>Dane są tylko na tym telefonie.</b> Aktualizacje aplikacji ich nie kasują. Po każdym treningu GainForm zapisuje też zwykłą kopię, bez hasła, w Dokumentach (GainForm/gainform-kopia.json){s.lastBackupAt ? `, ostatnio ${new Date(s.lastBackupAt).toLocaleString('pl-PL')}` : ''}. Treningi nigdy nie są usuwane automatycznie.
       </div>
       <div className="stats2">
         <button className="btn" onClick={() => saveOrShare(`gainform-kopia-${date}.json`, exportJson(), 'application/json')}>💾 Zapisz kopię</button>
@@ -125,7 +127,7 @@ export default function Profile() {
         <button className="btn" onClick={() => setSheet('paste')}>📥 Wklej tekst</button>
         <button className="btn" onClick={() => saveOrShare(`gainform-treningi-${date}.csv`, csvExport(getState()), 'text/csv')}>📊 Eksport CSV</button>
         <button className="btn" onClick={() => saveOrShare(`gainform-analiza-${date}.md`, aiExport(getState()), 'text/markdown')}>🤖 Do analizy AI</button>
-        {isNative() && <button className="btn" onClick={async () => { await backupNow(); toast('Zapisano kopię w Dokumentach'); }}>🔄 Kopia teraz</button>}
+        {isNative() && <button className="btn" onClick={async () => { await backupNow(); toast('Zapisano kopię w Dokumentach'); }}>🔄 Zapisz w Dokumentach</button>}
       </div>
       <input ref={file} type="file" accept=".json,application/json,text/plain" hidden onChange={e => onFile(e.target.files?.[0])} />
       <p className="tiny muted mt8">Wczytanie kopii łączy dane: treningi z kopii i z telefonu zostają. Obsługuje też pliki ze starej wersji aplikacji.</p>

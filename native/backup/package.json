@@ -1,0 +1,8 @@
+{
+  "name": "gainform-backup",
+  "version": "1.0.0",
+  "description": "Zapis zaszyfrowanej kopii w wybranym folderze telefonu, także co tydzień w tle (wtyczka tylko dla GainForm)",
+  "private": true,
+  "files": ["android"],
+  "capacitor": { "android": { "src": "android" } }
+}
