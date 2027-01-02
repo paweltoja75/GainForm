@@ -108,7 +108,8 @@ export const EXERCISES: Exercise[] = [
     ['lat_pulldown_m', 'Ściąganie na maszynie (lat pulldown)', 'plecy', 'maszyna', 'weight', ['biceps'], 1],
     ['row_bb', 'Wiosłowanie sztangą w opadzie', 'plecy', 'sztanga', 'weight', ['biceps', 'dwuglowe'], 2],
     ['row_pendlay', 'Wiosłowanie Pendlay', 'plecy', 'sztanga', 'weight', ['biceps'], 2],
-    ['row_tbar', 'T-bar', 'plecy', 'sztanga', 'weight', ['biceps'], 1, { aka: 'wiosłowanie t-bar row końcem sztangi' }],
+    ['row_tbar', 'T-bar maszyna', 'plecy', 'maszyna', 'weight', ['biceps'], 1, { aka: 'wiosłowanie t-bar z podparciem klatki na maszynie chest supported t-bar row' }],
+    ['row_tbar_bb', 'T-bar sztanga', 'plecy', 'sztanga', 'weight', ['biceps'], 1, { aka: 'wiosłowanie t-bar row końcem sztangi w opadzie landmine' }],
     ['row_db', 'Wiosłowanie hantlem jednorącz', 'plecy', 'hantle', 'weight', ['biceps'], 1],
     ['row_db_chest', 'Wiosłowanie hantlami na ławce skośnej', 'plecy', 'hantle', 'weight', ['biceps'], 1],
     ['row_cable', 'Wiosłowanie siedząc na wyciągu', 'plecy', 'wyciag', 'weight', ['biceps'], 1],
@@ -710,7 +711,7 @@ export const EXERCISES: Exercise[] = [
     ['row_cable_one', 'Wiosłowanie jednorącz na wyciągu', 'plecy', 'wyciag', 'weight', ['biceps'], 1, { aka: 'single arm cable row' }],
     ['row_cable_wide', 'Wiosłowanie na wyciągu szerokim chwytem', 'plecy', 'wyciag', 'weight', ['barki', 'biceps'], 1, { aka: 'wide grip cable row' }],
     ['row_m_high', 'Wiosłowanie z góry na maszynie (high row)', 'plecy', 'maszyna', 'weight', ['biceps'], 1, { aka: 'high row hammer' }],
-    ['row_m_tbar', 'T-bar z podparciem klatki', 'plecy', 'maszyna', 'weight', ['biceps'], 1, { aka: 'wiosłowanie chest supported t-bar row' }],
+    ['row_m_tbar', 'T-bar maszyna, chwyt neutralny', 'plecy', 'maszyna', 'weight', ['biceps'], 1, { aka: 'wiosłowanie t-bar z podparciem klatki chwyt młotkowy chest supported neutral grip t-bar row' }],
     ['row_band', 'Wiosłowanie z gumą', 'plecy', 'gumy', 'bodyweight', ['biceps'], 1, { aka: 'band row' }],
     ['lat_pulldown_wide', 'Ściąganie drążka bardzo szeroko', 'plecy', 'wyciag', 'weight', ['biceps'], 1, { aka: 'wide grip lat pulldown' }],
     ['lat_pulldown_neutral', 'Ściąganie chwytem neutralnym', 'plecy', 'wyciag', 'weight', ['biceps'], 1, { aka: 'neutral grip lat pulldown' }],
@@ -1168,7 +1169,7 @@ const AKA: Record<string, string> = {
 };
 
 /** Zamiana jednym dotknięciem w treningu, bez szukania na liście. Działa w obie strony. */
-export const QUICK_SWAP: Record<string, string> = { row_tbar: 'row_bb', row_bb: 'row_tbar' };
+export const QUICK_SWAP: Record<string, string> = { row_tbar: 'row_bb', row_bb: 'row_tbar', row_tbar_bb: 'row_tbar' };
 
 export const usesEquip = (e: Exercise, q: Equip) => e.equip === q || !!e.also?.includes(q);
 export const equipLabel = (e: Exercise) => [e.equip, ...(e.also || [])].map(k => EQUIP_LABEL[k]).join(', ');

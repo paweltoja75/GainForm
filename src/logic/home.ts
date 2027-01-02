@@ -13,7 +13,7 @@ const SWAP: Record<string, string> = {
   dips_chest: 'dips_weighted', dips_assisted: 'dips_chest',
   ohp: 'ez_ohp', ohp_db: 'ez_ohp', lateral_db: 'band_lateral',
   deadlift: 'ez_rdl', rdl: 'ez_rdl', rdl_db: 'ez_rdl', single_leg_rdl: 'ez_rdl',
-  row_tbar: 'ez_row', row_bb: 'ez_row', row_db: 'ez_row', row_cable: 'ez_row', row_m: 'ez_row', australian_row: 'ez_row',
+  row_tbar: 'ez_row', row_tbar_bb: 'ez_row', row_bb: 'ez_row', row_db: 'ez_row', row_cable: 'ez_row', row_m: 'ez_row', australian_row: 'ez_row',
   lat_pulldown: 'pullup', pullup_weighted: 'pullup_plate_band', chinup_weighted: 'pullup_plate_band', pullup_band: 'pullup',
   curl_db: 'curl_ez', curl_bb: 'curl_ez', curl_band: 'curl_ez',
   pushdown_rope: 'band_pushdown', skullcrusher: 'ez_overhead_ext',
