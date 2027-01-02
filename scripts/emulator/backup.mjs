@@ -72,7 +72,7 @@ async function install() {
 try {
   sh(`rm -rf ${DIR}; mkdir -p ${DIR}`);
   // Emulator bez karty graficznej wywraca się na WebGL (postać 3D). Kopia go nie potrzebuje.
-  sh(`echo '_ --disable-webgl --disable-webgl2 --disable-gpu' > /data/local/tmp/webview-command-line`);
+  sh(`echo '_ --disable-3d-apis' > /data/local/tmp/webview-command-line`);
   await install();
   await sees('Przywróć z kopii');
 
@@ -165,6 +165,7 @@ try {
   try { console.log('Ekran systemu:', nodes().map(x => x.text || x.desc).filter(Boolean).join(' | ')); } catch { /* tylko diagnostyka */ }
   try { console.log('Aplikacja:', (await js('document.body.innerText')).slice(0, 1500)); } catch { /* tylko diagnostyka */ }
   try { writeFileSync(out + '/ui.xml', sh('cat /sdcard/ui.xml')); writeFileSync(out + '/logcat.txt', adb('logcat', '-d', '-t', '3000')); console.log(files().join('\n')); console.log(conf()); } catch { /* tylko diagnostyka */ }
+  try { console.log(adb('logcat', '-d', '-b', 'crash', '-t', '60')); } catch { /* tylko diagnostyka */ }
   console.error(e); process.exit(1);
 }
 process.exit(0);
