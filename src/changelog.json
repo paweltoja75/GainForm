@@ -1,5 +1,18 @@
 [
   {
+    "version": "3.47.0",
+    "date": "2027-01-02",
+    "title": "Własne treningi na ekranie Dziś",
+    "changes": [
+      "Do paska „Trening na dziś” dodasz tyle treningów, ile chcesz: własne albo pojedyncze dni z gotowych programów. Przewijasz w prawo, dotykasz i trening podmienia się pod przyciskiem Start.",
+      "Twoje główne treningi (siłownia A i B, dom A i B) są zablokowane 🔒 na początku. Kolejne stają za nimi.",
+      "„+ Dodaj / ułóż” nad paskiem: dodawanie, zmiana kolejności, blokowanie i zdejmowanie treningów.",
+      "Przypięty trening możesz włączyć też jako zadanie dnia, np. na dni między siłownią. Gdy zrobisz danego dnia główny trening z siłowni, zadanie samo znika.",
+      "Przypięte treningi mają osobne podpowiedzi ciężaru, więc nie zmieniają ich w Twoim głównym planie.",
+      "Zapisanie nowego lub poprawionego planu nie podmienia już głównego planu. Sam wybierasz: przypnij, zrób głównym albo tylko zapisz."
+    ]
+  },
+  {
     "version": "3.46.0",
     "date": "2027-01-02",
     "title": "T-bar maszyna i T-bar sztanga",

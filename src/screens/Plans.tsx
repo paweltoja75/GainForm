@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { ExThumb } from '../ui/Move';
 import { useStore, update, uid, getExercise } from '../store';
-import type { Plan, PlanDay, PlanExercise } from '../types';
+import type { Plan } from '../types';
 import { estimateMinutes } from '../logic/training';
-import { EXERCISES, MUSCLE_LABEL, equipLabel, type Exercise } from '../data/exercises';
-import { PRESET_GROUPS } from '../data/presets';
+import { EXERCISES } from '../data/exercises';
+import { barEntries, isMainPlan, lockedOut, pinDays, planGroups, setMain } from '../logic/bar';
 import { startPlanDay } from '../logic/ops';
 import { haptic } from '../native';
-import { I, NumInput, Sheet, toast } from '../ui/common';
+import { I, Sheet, toast } from '../ui/common';
 import Picker from './Picker';
+import PlanEditor, { emptyPlan } from './PlanEditor';
+import TodayBar from './TodayBar';
 import { adaptToHome } from '../logic/home';
 import { IdeasSheet } from './Ideas';
 import LaddersSheet from './Ladders';
@@ -30,30 +31,32 @@ export default function Plans() {
   const [hist, setHist] = useState<string | null>(null);
   const [slot, setSlot] = useState<null | 'gym' | 'home'>(null);
   const gym = plans.find(p => p.id === activeId), homeP = homeId && homeId !== activeId ? plans.find(p => p.id === homeId) : undefined;
-  const pickSlot = (id?: string) => {
-    update(s => {
-      if (slot === 'gym' && id) { s.activePlanId = id; if (s.settings.homePlanId === id) s.settings.homePlanId = undefined; }
-      if (slot === 'home') s.settings.homePlanId = id;
-    });
-    const n = plans.find(p => p.id === id)?.name;
-    toast(slot === 'gym' ? '🏋️ Siłownia: ' + n : id ? '🏠 Dom: ' + n : 'Bez planu domowego');
-    setSlot(null);
+  const [bar, setBar] = useState(false);
+  const [ask, setAsk] = useState<null | { slot: 'gym' | 'home'; plan: Plan; old: Plan }>(null);
+  const extra = barEntries(all).filter(x => !x.main);
+  const applyMain = (where: 'gym' | 'home', p: Plan | undefined, keep = false) => {
+    update(s => setMain(s, where, p?.id, keep));
+    toast(where === 'gym' ? '🏋️ Siłownia: ' + p?.name : p ? '🏠 Dom: ' + p.name : 'Bez planu domowego');
+    setAsk(null); setSlot(null);
+  };
+  // Zablokowane treningi nie znikają z paska bez pytania.
+  const chooseMain = (where: 'gym' | 'home', p: Plan) => {
+    const old = lockedOut(all, where, p.id);
+    if (old) { setSlot(null); setAsk({ slot: where, plan: p, old }); } else applyMain(where, p);
   };
   const busy = useStore(s => !!s.activeWorkoutId);
   const inUse = (p: Plan) => p.id === activeId || p.id === homeId;
   // Programy, których używasz, są na górze razem z własnymi. Reszta jest zwinięta w grupach.
   const own = plans.filter(p => !p.preset || inUse(p)).sort((a, b) => Number(inUse(b)) - Number(inUse(a)));
   const presets = plans.filter(p => p.preset && !inUse(p));
-  const grouped = new Set(PRESET_GROUPS.flatMap(g => g.ids));
-  const groups = [...PRESET_GROUPS.map(g => ({ name: g.name, note: g.note, list: g.ids.map(id => presets.find(p => p.id === id)).filter((p): p is Plan => !!p) })),
-    { name: 'Pozostałe', note: undefined, list: presets.filter(p => !grouped.has(p.id)) }].filter(g => g.list.length);
+  const groups = planGroups(presets);
 
-  const newPlan = () => setEdit({ id: 'plan_' + uid(), name: 'Mój plan', days: [{ id: 'D1', name: 'Dzień 1', exercises: [] }] });
+  const newPlan = () => setEdit(emptyPlan());
   const copy = (p: Plan) => setEdit({ ...structuredClone(p), id: 'plan_' + uid(), name: p.name + ' (moja wersja)', preset: false, days: p.days.map(d => { const { notes: _, ...x } = smartDay({ ...all, settings: { ...all.settings, homeMode: 'sets' } }, d); return structuredClone(x); }) });
 
   const slotRow = (p: Plan) => {
     const on = p.id === (slot === 'gym' ? activeId : homeId);
-    return <button key={p.id} className="li" style={{ width: '100%', textAlign: 'left', ...(on ? { borderColor: 'var(--or)' } : {}) }} onClick={() => pickSlot(p.id)}><div className="grow"><div className="t">{p.name}{on ? ' ✓' : ''}</div><div className="s">{p.days.map(d => d.name).join(' · ')}</div></div></button>;
+    return <button key={p.id} className="li" style={{ width: '100%', textAlign: 'left', ...(on ? { borderColor: 'var(--or)' } : {}) }} onClick={() => chooseMain(slot!, p)}><div className="grow"><div className="t">{p.name}{on ? ' ✓' : ''}</div><div className="s">{p.days.map(d => d.name).join(' · ')}</div></div></button>;
   };
 
   const card = (p: Plan) => (
@@ -65,15 +68,19 @@ export default function Plans() {
       </div>
       {p.description && <p className="small muted">{p.description}</p>}
       <div className="row mt8 wrap">
-        {p.id !== activeId && <button className="btn or" onClick={() => { update(s => { s.activePlanId = p.id; if (s.settings.homePlanId === p.id) s.settings.homePlanId = undefined; }); toast('🏋️ Główny plan (siłownia): ' + p.name); }}>🏋️ Główny siłownia</button>}
+        {p.id !== activeId && <button className="btn or" onClick={() => chooseMain('gym', p)}>🏋️ Główny siłownia</button>}
         {p.id !== activeId && (p.id === homeId
-          ? <button className="btn" onClick={() => { update(s => { s.settings.homePlanId = undefined; }); toast('Usunięto plan domowy z ekranu Dziś'); }}>🏠 Zdejmij z Dziś</button>
-          : <button className="btn" onClick={() => { update(s => { s.settings.homePlanId = p.id; }); toast('🏠 Główny plan domowy: ' + p.name + '. Jego dni są na ekranie Dziś obok siłowni.'); }}>🏠 Główny dom</button>)}
+          ? <button className="btn" onClick={() => applyMain('home', undefined)}>🏠 Zdejmij z Dziś</button>
+          : <button className="btn" onClick={() => chooseMain('home', p)}>🏠 Główny dom</button>)}
         {!NO_HOME_VERSION.test(p.id) && !p.name.endsWith(' (dom)') && <button className="btn" onClick={() => {
           const { plan, swapped } = adaptToHome(p, 'plan_' + uid());
-          update(s => { s.plans.push(plan); s.settings.homePlanId = plan.id; });
-          toast(`🏠 Utworzono „${plan.name}”: ${swapped} ćwiczeń podmienionych na domowe. Jest na ekranie Dziś; możesz go edytować.`, 5000);
+          update(s => { s.plans.push(plan); });
+          chooseMain('home', plan);
+          toast(`🏠 Utworzono „${plan.name}”: ${swapped} ćwiczeń podmienionych na domowe. Możesz go edytować.`, 5000);
         }}>🏠 Dopasuj do domu</button>}
+        {!isMainPlan(all, p.id) && (extra.some(x => x.p === p.id)
+          ? <button className="btn" onClick={() => setBar(true)}>📌 Na Dziś: {extra.filter(x => x.p === p.id).length}</button>
+          : <button className="btn" onClick={() => { update(s => pinDays(s, p.id, p.days.filter(d => d.exercises.length).map(d => d.id))); toast('📌 Przypięto na ekranie Dziś: ' + p.name); }}>📌 Przypnij na Dziś</button>)}
         {p.preset ? <button className="btn" onClick={() => copy(p)}>Kopiuj i edytuj</button> : <button className="btn" onClick={() => setEdit(structuredClone(p))}>Edytuj</button>}
         <details style={{ flexBasis: '100%' }}><summary className="small muted" style={{ padding: '10px 4px' }}>Ćwiczenia i start</summary>
           {p.days.map(d => smartDay(all, d)).map(d => <div key={d.id} className="mt8"><b className="small">{d.name}</b> <span className="muted tiny">~{estimateMinutes(d.exercises)} min</span>
@@ -92,12 +99,13 @@ export default function Plans() {
       <div className="card tight">
         <div className="between tap-row" style={{ padding: '6px 0' }} onClick={() => setSlot('gym')}><span>🏋️ <b>Główny · siłownia</b><div className="small muted">{gym ? gym.name + ' · ' + gym.days.map(d => d.name).join(', ') : 'nie wybrano'}</div></span><span className="chip">Zmień</span></div>
         <div className="between tap-row" style={{ padding: '6px 0', borderTop: '1px solid var(--line)' }} onClick={() => setSlot('home')}><span>🏠 <b>Główny · dom</b><div className="small muted">{homeP ? homeP.name + ' · ' + homeP.days.map(d => d.name).join(', ') : 'brak · dotknij, żeby dodać'}</div></span><span className="chip">{homeP ? 'Zmień' : '+ Dodaj'}</span></div>
+        <div className="between tap-row" style={{ padding: '6px 0', borderTop: '1px solid var(--line)' }} onClick={() => setBar(true)}><span>📌 <b>Dodatkowe</b><div className="small muted">{extra.length ? extra.map(x => x.label).join(', ') : 'brak · dodaj ile chcesz, głównych to nie rusza'}</div></span><span className="chip">{extra.length ? 'Ułóż' : '+ Dodaj'}</span></div>
         <div className="tiny muted mt8">Na ekranie Dziś wybierasz wtedy dzień z obu planów, np. Trening A, Trening B, 🏠 Dom A, 🏠 Dom B. ★ to podpowiedź, który dzień teraz. „🏠 Dopasuj do domu” przy planie robi jego domową wersję pod Twój sprzęt.</div>
       </div>
       {slot && <Sheet onClose={() => setSlot(null)} title={slot === 'gym' ? '🏋️ Główny plan · siłownia' : '🏠 Główny plan · dom'}>
         {own.filter(p => slot === 'gym' || p.id !== activeId).map(slotRow)}
         {groups.map(g => <details key={g.name} className="plan-group"><summary><b>{g.name}</b><span className="muted small">{g.list.length}</span></summary>{g.list.map(slotRow)}</details>)}
-        {slot === 'home' && homeP && <button className="btn block mt8" onClick={() => pickSlot(undefined)}>Bez planu domowego</button>}
+        {slot === 'home' && homeP && <button className="btn block mt8" onClick={() => applyMain('home', undefined)}>Bez planu domowego</button>}
       </Sheet>}
       <button className="btn block" onClick={() => setIdeas(true)}>💡 Pomysły treningowe: nogi, góra, core, chwyt</button>
       <button className="btn block mt8" onClick={() => setLadders(true)}>🪜 Ścieżki kalisteniki: pompki, muscle up, stanie na rękach</button>
@@ -110,86 +118,15 @@ export default function Plans() {
       {groups.map(g => <details key={g.name} className="plan-group"><summary><b>{g.name}</b><span className="muted small">{g.list.length}</span></summary>{g.note && <div className="card tight small">{g.note}</div>}{g.list.map(card)}</details>)}
       <div className="sec-title">Baza ćwiczeń</div>
       <button className="btn block" onClick={() => setBrowse(true)}>{I.search} Przeglądaj {EXERCISES.length} ćwiczeń i swoje wyniki</button>
-      {edit && <PlanEditor plan={edit} onClose={() => setEdit(null)} />}
+      {edit && <PlanEditor plan={edit} onClose={() => setEdit(null)} onMain={p => chooseMain('gym', p)} />}
+      {bar && <TodayBar onClose={() => setBar(false)} />}
+      {ask && <Sheet onClose={() => setAsk(null)} title="🔒 Zablokowane treningi">
+        <p className="small">„{ask.plan.name}” będzie głównym planem ({ask.slot === 'gym' ? 'siłownia' : 'dom'}). Co zrobić z treningami {ask.old.days.map(d => d.name).join(', ')}, które są zablokowane na ekranie Dziś?</p>
+        <button className="btn or block mt12" onClick={() => applyMain(ask.slot, ask.plan, true)}>Zostaw je na swoich miejscach</button>
+        <button className="btn block mt8" onClick={() => applyMain(ask.slot, ask.plan)}>Zamień na nowy plan</button>
+      </Sheet>}
       {browse && <Picker title="Baza ćwiczeń" onClose={() => setBrowse(false)} onPick={ids => { setBrowse(false); setHist(ids[0]); }} />}
       {hist && <ExerciseHistory id={hist} onClose={() => setHist(null)} />}
     </>
-  );
-}
-
-/** Zakres na start: trudne umiejętności (np. planche, front lever, muscle up) dostają mniej powtórzeń i krótszy czas. */
-function defaultRange(x: Exercise): { repMin: number; repMax: number } {
-  const [repMin, repMax] = x.kind === 'time' ? (x.level === 3 ? [5, 15] : x.level === 2 ? [10, 30] : [30, 60])
-    : x.level === 3 && x.kind === 'bodyweight' ? [2, 5] : x.compound ? [6, 10] : [10, 15];
-  return { repMin, repMax };
-}
-
-function PlanEditor({ plan: initial, onClose }: { plan: Plan; onClose: () => void }) {
-  const [p, setP] = useState<Plan>(initial);
-  const [dayIdx, setDayIdx] = useState(0);
-  const [picker, setPicker] = useState(false);
-  const exists = useStore(s => s.plans.some(x => x.id === initial.id));
-  const day = p.days[Math.min(dayIdx, p.days.length - 1)];
-  const setDay = (fn: (d: PlanDay) => void) => setP(x => { const n = structuredClone(x); fn(n.days[Math.min(dayIdx, n.days.length - 1)]); return n; });
-  const setEx = (i: number, patch: Partial<PlanExercise>) => setDay(d => { Object.assign(d.exercises[i], patch); });
-  const move = (i: number, dir: number) => setDay(d => { const j = i + dir; if (j < 0 || j >= d.exercises.length) return; [d.exercises[i], d.exercises[j]] = [d.exercises[j], d.exercises[i]]; });
-
-  const save = () => {
-    if (!p.name.trim()) { toast('Nazwij plan'); return; }
-    if (!p.days.some(d => d.exercises.length)) { toast('Dodaj przynajmniej jedno ćwiczenie'); return; }
-    update(s => { const i = s.plans.findIndex(x => x.id === p.id); if (i >= 0) s.plans[i] = p; else s.plans.push(p); s.activePlanId = p.id; });
-    toast('Zapisano plan i ustawiono jako aktywny');
-    onClose();
-  };
-  const remove = () => {
-    update(s => { s.plans = s.plans.filter(x => x.id !== p.id); if (s.activePlanId === p.id) s.activePlanId = s.plans[0]?.id || ''; });
-    onClose();
-  };
-
-  return (
-    <Sheet onClose={onClose} title={exists ? 'Edytuj plan' : 'Nowy plan'}>
-      <label className="f">Nazwa planu</label>
-      <input value={p.name} onChange={e => setP({ ...p, name: e.target.value })} />
-      <label className="f">Dni treningowe (rotują się po kolei: A → B → A…)</label>
-      <div className="pills">
-        {p.days.map((d, i) => <button key={d.id} className={'pill' + (i === dayIdx ? ' on' : '')} onClick={() => setDayIdx(i)}>{d.name}</button>)}
-        <button className="pill" onClick={() => { setP({ ...p, days: [...p.days, { id: 'D' + uid(), name: 'Dzień ' + (p.days.length + 1), exercises: [] }] }); setDayIdx(p.days.length); }}>+ Dzień</button>
-      </div>
-      {day && <>
-        <div className="row mt8">
-          <input value={day.name} onChange={e => setDay(d => { d.name = e.target.value; })} />
-          {p.days.length > 1 && <button className="iconbtn" onClick={() => { setP({ ...p, days: p.days.filter(d => d.id !== day.id) }); setDayIdx(0); }} aria-label="Usuń dzień">{I.trash}</button>}
-        </div>
-        <div className="muted small mt8">~{estimateMinutes(day.exercises)} min · obowiązkowe zostają zawsze, opcjonalne dochodzą przy 75 i 90 min.</div>
-        {day.exercises.map((e, i) => {
-          const x = getExercise(e.exerciseId);
-          return (
-            <div key={i} className="card tight mt8">
-              <div className="row">
-                <ExThumb ex={x} size={44} tap />
-                <div className="grow"><div className="t small" style={{ fontWeight: 800 }}>{x.name}</div><div className="tiny muted">{MUSCLE_LABEL[x.muscle]} · {equipLabel(x)}</div></div>
-                <button className="iconbtn" onClick={() => move(i, -1)} aria-label="W górę">{I.up}</button>
-                <button className="iconbtn" onClick={() => move(i, 1)} aria-label="W dół">{I.down}</button>
-                <button className="iconbtn" onClick={() => setDay(d => { d.exercises.splice(i, 1); })} aria-label="Usuń">{I.trash}</button>
-              </div>
-              <div className="row mt8">
-                <div style={{ width: 62 }}><div className="tiny muted">serie</div><NumInput value={e.sets} onChange={v => setEx(i, { sets: Math.max(1, Math.round(v || 1)) })} inputMode="numeric" /></div>
-                <div style={{ width: 62 }}><div className="tiny muted">{x.kind === 'time' ? 'od (s)' : 'powt. od'}</div><NumInput value={e.repMin} onChange={v => setEx(i, { repMin: Math.round(v || 1) })} inputMode="numeric" /></div>
-                <div style={{ width: 62 }}><div className="tiny muted">do</div><NumInput value={e.repMax} onChange={v => setEx(i, { repMax: Math.round(v || 1) })} inputMode="numeric" /></div>
-                <div style={{ width: 70 }}><div className="tiny muted">przerwa s</div><NumInput value={e.restSec} placeholder="120" onChange={v => setEx(i, { restSec: v ? Math.round(v) : undefined })} inputMode="numeric" /></div>
-                <button className={'pill' + (e.priority === 'req' ? ' on' : '')} style={{ marginTop: 14 }} onClick={() => setEx(i, { priority: e.priority === 'req' ? 'opt' : 'req' })}>{e.priority === 'req' ? 'Obow.' : 'Opc.'}</button>
-              </div>
-            </div>
-          );
-        })}
-        <button className="btn block mt8" onClick={() => setPicker(true)}>+ Dodaj ćwiczenia</button>
-      </>}
-      <button className="btn or block big mt16" onClick={save}>Zapisz plan</button>
-      {exists && !p.preset && <button className="btn danger block mt8" onClick={remove}>Usuń plan (treningi zostają w historii)</button>}
-      {picker && <Picker multi onClose={() => setPicker(false)} title="Dodaj do dnia" onPick={ids => {
-        setDay(d => { ids.forEach(id => { const x = getExercise(id); d.exercises.push({ exerciseId: id, sets: 3, ...defaultRange(x), priority: 'req' }); }); });
-        setPicker(false);
-      }} />}
-    </Sheet>
   );
 }

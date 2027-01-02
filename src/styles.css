@@ -47,6 +47,7 @@ input::placeholder, textarea::placeholder { color: var(--faint); }
 .chip svg, .pill svg, .task .meta svg { width: 14px; height: 14px; color: var(--or2); vertical-align: -2.5px; }
 .pill.on svg { color: inherit; }
 .iconbtn { width: 36px; height: 36px; border-radius: 11px; background: var(--card2); border: 1px solid var(--line); display: grid; place-items: center; flex-shrink: 0; }
+.iconbtn:disabled { opacity: .35; }
 .iconbtn svg { width: 18px; height: 18px; }
 .ml-auto { margin-left: auto; }
 .h1 { font-size: 34px; margin: 0; line-height: 1; }
@@ -57,6 +58,7 @@ input::placeholder, textarea::placeholder { color: var(--faint); }
 .card.tight { padding: 10px 12px; }
 .pill { background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 .pill.on { background: var(--cream); color: var(--on-cream); border-color: var(--cream); }
+.bar-pill { max-width: 70vw; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
 .pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
 .pills::-webkit-scrollbar { display: none; }
 .seg3 { display: flex; gap: 6px; }
