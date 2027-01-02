@@ -71,6 +71,8 @@ async function install() {
 
 try {
   sh(`rm -rf ${DIR}; mkdir -p ${DIR}`);
+  // Emulator bez karty graficznej wywraca się na WebGL (postać 3D). Kopia go nie potrzebuje.
+  sh(`echo '_ --disable-webgl --disable-webgl2 --disable-gpu' > /data/local/tmp/webview-command-line`);
   await install();
   await sees('Przywróć z kopii');
 
