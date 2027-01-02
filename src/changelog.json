@@ -1,6 +1,6 @@
 [
   {
-    "version": "3.45.0",
+    "version": "3.46.0",
     "date": "2027-01-02",
     "title": "T-bar maszyna i T-bar sztanga",
     "changes": [
@@ -8,6 +8,15 @@
       "Wersja ze sztangą jest osobnym ćwiczeniem: T-bar sztanga.",
       "T-bar z podparciem klatki nazywa się teraz T-bar maszyna, chwyt neutralny i ma rysunek na tej samej maszynie.",
       "Zamiana jednym dotknięciem między T-bar maszyna a wiosłowaniem sztangą w opadzie działa jak dotąd. Z T-bar sztanga przejdziesz tak samo na maszynę."
+    ]
+  },
+  {
+    "version": "3.45.0",
+    "date": "2027-01-02",
+    "title": "Ruch w treningu, zdjęcia na listach",
+    "changes": [
+      "Animacja ćwiczenia gra teraz tylko w treningu.",
+      "W „Dodaj ćwiczenie”, planach i progresie jest samo zdjęcie poglądowe. Przytrzymaj je, żeby powiększyć."
     ]
   },
   {
