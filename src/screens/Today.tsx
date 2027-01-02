@@ -15,6 +15,7 @@ import { useOnRefresh } from '../ui/PullRefresh';
 import { syncHealth, type Tab } from '../App';
 import { ExerciseHistory } from './Progress';
 import { DietSection, DietScreen } from './Diet';
+import { TechniqueScreen } from './Tools';
 import { EXTRAS, EXTRA_CATS } from '../data/extras';
 import { MinuteDial, hoursLabel } from '../ui/Dial';
 import type { Quest } from '../types';
@@ -41,6 +42,7 @@ const fmtQ = (v: number, unit: string) => (unit === 'kroków' ? Math.round(v).to
 export default function Today({ go }: { go: (t: Tab) => void }) {
   const [qTab, setQTab] = useState<'todo' | 'done' | 'skip'>('todo');
   const [extraOpen, setExtraOpen] = useState(false);
+  const [stretchOpen, setStretchOpen] = useState(false);
   const [dietFull, setDietFull] = useState(false);
   const [healthOpen, setHealthOpen] = useState(false);
   const st = useStore(s => s);
@@ -262,7 +264,8 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
         ? <StepsSheet q={st.quests.find(x => x.id === 'steps') || quest} value={log.steps || 0} connected={st.health.connected} onClose={() => setQuest(null)} onConnect={() => { setQuest(null); go('profile'); }} />
         : quest.id === 'creatine'
         ? <CreatineSheet done={(log.creatine || 0) >= 1} onDone={v => { setQ(quest, v ? 1 : 0); setQuest(null); }} skipped={skipped(quest)} onSkip={sk => skipQ(quest, sk)} onClose={() => setQuest(null)} />
-        : <QuestSheet q={quest} value={log[quest.id] || 0} onSet={v => setQ(quest, v)} onClose={() => setQuest(null)} skipped={skipped(quest)} onSkip={sk => skipQ(quest, sk)} />)}
+        : <QuestSheet q={quest} value={log[quest.id] || 0} onSet={v => setQ(quest, v)} onClose={() => setQuest(null)} skipped={skipped(quest)} onSkip={sk => skipQ(quest, sk)} onRoutines={quest.id === 'stretch' ? () => { setQuest(null); setStretchOpen(true); } : undefined} />)}
+      {stretchOpen && <TechniqueScreen tool="stretch" onClose={() => setStretchOpen(false)} />}
       {extraOpen && <ExtraSheet onClose={() => setExtraOpen(false)} onPlan={() => { setExtraOpen(false); go('profile'); }} />}
     </>
   );
@@ -303,12 +306,13 @@ function ExtraSheet({ onClose, onPlan }: { onClose: () => void; onPlan: () => vo
   );
 }
 
-function QuestSheet({ q, value, onSet, onClose, skipped, onSkip }: { q: Quest; value: number; onSet: (v: number) => void; onClose: () => void; skipped: boolean; onSkip: (skip: boolean) => void }) {
+function QuestSheet({ q, value, onSet, onClose, skipped, onSkip, onRoutines }: { onRoutines?: () => void; q: Quest; value: number; onSet: (v: number) => void; onClose: () => void; skipped: boolean; onSkip: (skip: boolean) => void }) {
   const quick = q.id === 'water' ? [0.25, 0.5, 1] : q.id === 'protein' ? [20, 30, 50] : q.id === 'steps' ? [1000, 2000, 5000] : [q.step, q.step * 2];
   return (
     <Sheet onClose={onClose} title={q.icon + ' ' + q.title}>
       <div className="center display" style={{ fontSize: 40 }}>{fmtQ(value, q.unit)}</div>
       <div className="center muted small">cel: {fmtQ(q.target, q.unit)}</div>
+      {onRoutines && <button className="btn or block mt12" onClick={onRoutines}>▶ Nadgarstki, biodra, kolana: gotowe zestawy</button>}
       <div className="row mt16 wrap" style={{ justifyContent: 'center' }}>
         {quick.map(n => <button key={n} className="btn" onClick={() => onSet(value + n)}>+{fmtQ(n, q.unit)}</button>)}
         <button className="btn ghost" onClick={() => onSet(Math.max(0, value - q.step))}>−{fmtQ(q.step, q.unit)}</button>

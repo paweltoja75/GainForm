@@ -922,6 +922,24 @@ export const EXERCISES: Exercise[] = [
     ['sit_to_stand', 'Wstawanie z krzesła', 'czworoglowe', 'masa', 'bodyweight', ['posladki'], 1, { aka: 'sit to stand chair squat', bw: 0.8 }],
     ['step_down_bw', 'Wolne zejście ze stopnia', 'czworoglowe', 'masa', 'bodyweight', ['posladki'], 1, { aka: 'step down kolano rehabilitacja', bw: 0.88 }]
   ], C),
+  // ---------- nadgarstki, biodra i kolana (3.48.0): zestawy w data/joints.ts ----------
+  ...list([
+    ['wrist_circles', 'Krążenia nadgarstków', 'przedramiona', 'masa', 'bodyweight', [], 1, { aka: 'wrist circles rozgrzewka', bw: 0 }],
+    ['wrist_flexor_stretch', 'Rozciąganie nadgarstka, palce w górę', 'przedramiona', 'masa', 'time', [], 1, { aka: 'wrist flexor stretch zginacze cieśń', bw: 0 }],
+    ['wrist_extensor_stretch', 'Rozciąganie nadgarstka, palce w dół', 'przedramiona', 'masa', 'time', [], 1, { aka: 'wrist extensor stretch prostowniki', bw: 0 }],
+    ['wrist_prayer_stretch', 'Dłonie złożone przed klatką', 'przedramiona', 'masa', 'time', [], 1, { aka: 'prayer stretch nadgarstki cieśń', bw: 0 }],
+    ['tendon_glide', 'Ślizgi ścięgien palców', 'przedramiona', 'masa', 'bodyweight', [], 1, { aka: 'tendon glides cieśń nadgarstka dłoń', bw: 0 }],
+    ['median_glide', 'Ślizg nerwu pośrodkowego', 'przedramiona', 'masa', 'bodyweight', [], 1, { aka: 'median nerve glide cieśń nadgarstka', bw: 0 }],
+    ['hip_circles', 'Krążenia biodra stojąc', 'posladki', 'masa', 'bodyweight', ['brzuch'], 1, { aka: 'standing hip circles cars mobilność', bw: 0 }],
+    ['leg_swing', 'Wymachy nogi w przód i w tył', 'posladki', 'masa', 'bodyweight', ['dwuglowe'], 1, { aka: 'leg swings rozgrzewka biodra', bw: 0 }],
+    ['hip_9090', 'Przekładanie kolan w siadzie (90/90)', 'posladki', 'masa', 'bodyweight', ['brzuch'], 1, { aka: '90/90 hip switches rotacja biodra', bw: 0 }],
+    ['hip_figure4', 'Rozciąganie pośladka leżąc (czwórka)', 'posladki', 'masa', 'time', [], 1, { aka: 'figure four piriformis stretch gruszkowaty', bw: 0 }],
+    ['hip_flexor_standing', 'Rozciąganie przodu biodra stojąc', 'posladki', 'masa', 'time', ['czworoglowe'], 1, { aka: 'standing hip flexor stretch', bw: 0 }],
+    ['quad_stretch_standing', 'Rozciąganie przodu uda stojąc', 'czworoglowe', 'masa', 'time', [], 1, { aka: 'standing quad stretch kolano', bw: 0 }],
+    ['hamstring_stretch', 'Rozciąganie tyłu uda, pięta na podwyższeniu', 'dwuglowe', 'masa', 'time', ['lydki'], 1, { aka: 'hamstring stretch kolano', bw: 0 }],
+    ['calf_stretch_wall', 'Rozciąganie łydki przy ścianie', 'lydki', 'masa', 'time', [], 1, { aka: 'wall calf stretch kolano kostka', bw: 0 }],
+    ['knee_ext_band', 'Dociskanie kolana do wyprostu z gumą', 'czworoglowe', 'gumy', 'bodyweight', [], 1, { aka: 'terminal knee extension tke kolano', bw: 0 }]
+  ]),
   // ---------- kalistenika krok po kroku (3.39.0): kolejność kroków jest w data/skills.ts ----------
   ...list([
     ['wrist_rocks', 'Bujanie na dłoniach (rozgrzewka nadgarstków)', 'przedramiona', 'masa', 'bodyweight', ['barki'], 1, { aka: 'wrist rocks warm up rozgrzewka stanie na rękach', bw: 0 }],

@@ -11,6 +11,9 @@ import { bell } from '../logic/ambient';
 import { haptic } from '../native';
 import { I, Sheet, Toggle, toast } from '../ui/common';
 import { KeySheet } from './Diet';
+import { ExMotion } from '../ui/Move';
+import { builtinExercise } from '../data/exercises';
+import type { RoutineStep } from '../data/joints';
 
 const day = (t: number) => { const d = new Date(t); return d.getDate() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
 const bubble = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9h8M8 12h5" /></svg>;
@@ -205,7 +208,7 @@ export function ExpertInbox({ onClose }: { onClose: () => void }) {
 }
 
 /** Prowadzi przez pozycje rozciągania: odliczanie, głos i dzwonek przy zmianie. */
-export function RoutinePlayer({ tip, onEnd }: { tip: ExpertTip; onEnd: (minutes: number, completed: boolean) => void }) {
+export function RoutinePlayer({ tip, onEnd }: { tip: { title: string; steps: RoutineStep[] }; onEnd: (minutes: number, completed: boolean) => void }) {
   const steps = tip.steps, voice = useStore(s => s.settings.ttsVoice);
   const [i, setI] = useState(0), [left, setLeft] = useState(steps[0].sec), [paused, setPaused] = useState(false), [mute, setMute] = useState(false);
   const end = useRef(0), active = useRef(0), mark = useRef(Date.now()), ended = useRef(false);
@@ -227,12 +230,13 @@ export function RoutinePlayer({ tip, onEnd }: { tip: ExpertTip; onEnd: (minutes:
     if (paused) { end.current = Date.now() + left * 1000; mark.current = Date.now(); } else { active.current += Date.now() - mark.current; stopSpeaking(); }
     setPaused(!paused);
   };
-  const R = 110, C = 2 * Math.PI * R;
+  const R = 110, C = 2 * Math.PI * R, ex = steps[i].ex ? builtinExercise(steps[i].ex!) : undefined;
   return (
     <div className="full med">
       <div className="full-head"><button className="btn ghost" onClick={() => finish(false)} aria-label="Zakończ">‹</button><div className="grow" style={{ textAlign: 'center' }}><div className="tiny muted" style={{ letterSpacing: 2 }}>ROZCIĄGANIE</div><div className="small">{tip.title}</div></div><button className="chip" onClick={() => { if (!mute) stopSpeaking(); setMute(!mute); }} aria-label={mute ? 'Włącz głos' : 'Wycisz głos'}>{mute ? '🔇' : '🔊'}</button></div>
       <div className="breath-wrap">
-        <div className="exp-ring"><svg width="250" height="250" viewBox="0 0 250 250"><circle cx="125" cy="125" r={R} fill="none" stroke="#26262a" strokeWidth="10" /><circle cx="125" cy="125" r={R} fill="none" stroke="var(--or)" strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - left / Math.max(1, steps[i].sec))} transform="rotate(-90 125 125)" /></svg><div className="display">{left}</div></div>
+        {ex ? <><div className={'jn-stage' + (steps[i].flip ? ' flip' : '')}><ExMotion key={ex.id} ex={ex} always /></div><div className="jn-time display">{left}</div><div className="jn-bar"><i style={{ width: 100 * (1 - left / Math.max(1, steps[i].sec)) + '%' }} /></div></>
+          : <div className="exp-ring"><svg width="250" height="250" viewBox="0 0 250 250"><circle cx="125" cy="125" r={R} fill="none" stroke="#26262a" strokeWidth="10" /><circle cx="125" cy="125" r={R} fill="none" stroke="var(--or)" strokeWidth="10" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - left / Math.max(1, steps[i].sec))} transform="rotate(-90 125 125)" /></svg><div className="display">{left}</div></div>}
         <p className="exp-step">{steps[i].t}</p>
         <div className="small muted">{i + 1 < steps.length ? 'Dalej: ' + steps[i + 1].t : 'To ostatnia pozycja'}</div>
       </div>

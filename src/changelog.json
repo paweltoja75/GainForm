@@ -1,5 +1,17 @@
 [
   {
+    "version": "3.48.0",
+    "date": "2027-01-02",
+    "title": "Nadgarstki, biodra i kolana",
+    "changes": [
+      "Narzędzia → Rozciąganie i stawy: 13 krótkich zestawów na nadgarstki, biodra i kolana. Prowadzi Cię głos, odliczanie i postać, która pokazuje ruch.",
+      "Do każdego stawu jest rozgrzewka przed treningiem, przerwa w pracy na stojąco, ulga na wieczór i wzmacnianie ze sprzętem. Na kolana są też codzienne przysiady.",
+      "15 nowych ćwiczeń z opisem i rysunkiem, między innymi ślizgi ścięgien i nerwu, rozciąganie nadgarstków, krążenia bioder i dociskanie kolana z gumą. Dodasz je też do własnego treningu.",
+      "Rozciąganie możesz jednym dotknięciem włączyć do zadań dnia. Minuty z zestawów wpisują się same.",
+      "Plan „Nadgarstki i dłonie” w „Gdy coś boli” nie ma już ściskacza, bo mocne ściskanie może drażnić nadgarstek. Zastąpiły go lekkie obroty z hantlem."
+    ]
+  },
+  {
     "version": "3.47.0",
     "date": "2027-01-02",
     "title": "Własne treningi na ekranie Dziś",

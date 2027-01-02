@@ -281,7 +281,7 @@ export const PRESET_PLANS: Plan[] = [
     id: 'preset_pain_wrist', name: 'Nadgarstki i dłonie', preset: true,
     description: 'Lekkie wzmacnianie i trening bez opierania się na dłoniach. Pompki rób później na uchwytach, z prostym nadgarstkiem.',
     days: [
-      { id: 'T1', name: 'Nadgarstki: wzmocnienie', exercises: [ex('wrist_isometric', 3, 15, 30, 'req', 45), ex('wrist_curl_db', 3, 12, 15, 'req', 60), ex('wrist_curl_reverse', 3, 12, 15, 'req', 60), ex('finger_ext_band', 3, 15, 20, 'req', 45), ex('gripper', 2, 10, 15, 'opt', 45)] },
+      { id: 'T1', name: 'Nadgarstki: wzmocnienie', exercises: [ex('wrist_isometric', 3, 15, 30, 'req', 45), ex('wrist_curl_db', 3, 12, 15, 'req', 60), ex('wrist_curl_reverse', 3, 12, 15, 'req', 60), ex('finger_ext_band', 3, 15, 20, 'req', 45), ex('wrist_curl_pronation', 2, 10, 12, 'opt', 45)] },
       { id: 'T2', name: 'Nadgarstki: trening bez nacisku na dłonie', exercises: [ex('squat_bw', 3, 12, 20, 'req', 60), ex('lunge_reverse_bw', 3, 8, 12, 'req', 60), ex('glute_bridge', 3, 12, 20, 'req', 45), ex('plank', 3, 20, 45, 'req', 45), ex('crunch_reverse', 3, 8, 15, 'req', 45), ex('calf_single', 3, 10, 15, 'opt', 30)] }
     ]
   },
@@ -332,7 +332,7 @@ export const PRESET_GROUPS: { name: string; ids: string[]; note?: string }[] = [
   { name: '🎒 Na to, co masz: dom i sprzęt', ids: ['preset_home', 'preset_bands', 'preset_bar_only', 'preset_home_ab', 'preset_paralettes', 'preset_dumbbells', 'preset_kettlebell', 'preset_barbell', 'preset_machines', 'preset_planks'] },
   {
     name: '🩹 Gdy coś boli', ids: ['preset_pain_knee', 'preset_pain_hip', 'preset_pain_back', 'preset_pain_shoulder', 'preset_pain_elbow', 'preset_pain_wrist', 'preset_pain_neck', 'preset_pain_ankle', 'preset_pain_no_arm', 'preset_pain_no_leg', 'preset_easy_start'],
-    note: 'To ogólne propozycje, nie leczenie. Lekki dyskomfort, który mija w ok. 30 minut, jest w porządku. Gdy ból rośnie albo zostaje, przerwij i skróć ruch. Idź do lekarza lub fizjoterapeuty po urazie, przy opuchliźnie, gorączce, drętwieniu lub słabnącej sile. Drętwienie krocza albo nagły kłopot z oddawaniem moczu przy bólu pleców to pilna sprawa: jedź na SOR.'
+    note: 'Krótkie rozgrzewki i ulga na nadgarstki, biodra i kolana są w Narzędziach → Rozciąganie i stawy. To ogólne propozycje, nie leczenie. Lekki dyskomfort, który mija w ok. 30 minut, jest w porządku. Gdy ból rośnie albo zostaje, przerwij i skróć ruch. Idź do lekarza lub fizjoterapeuty po urazie, przy opuchliźnie, gorączce, drętwieniu lub słabnącej sile. Drętwienie krocza albo nagły kłopot z oddawaniem moczu przy bólu pleców to pilna sprawa: jedź na SOR.'
   },
   { name: '🤸 Kalistenika', ids: ['preset_cali_start', 'preset_cali', 'preset_muscle_up', 'preset_levers', 'preset_planche', 'preset_rings', 'preset_street'] },
   { name: '🏋️ Siłownia i kulturystyka', ids: ['preset_ab', 'preset_fbw', 'preset_ul', 'preset_ppl', 'preset_split5', 'preset_arms', 'preset_glutes'] }

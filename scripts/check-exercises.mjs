@@ -40,6 +40,8 @@ const noEx = named.filter(id => !equip.has(id));
 if (noEx.length) fail('nieznane ćwiczenie w ścieżce: ' + noEx.join(', '));
 const noGear = steps.filter(s => !/\bgear\b/.test(s[2]) && equip.get(s[1]) !== 'masa').map(s => s[1]);
 if (noGear.length) fail('krok wymaga sprzętu, a nie ma znacznika gear: ' + noGear.join(', '));
+const joints = [...read('joints.ts').matchAll(/\b(?:s|both)\('(\w+)', \d+/g)].map(m => m[1]), noJoint = joints.filter(id => !equip.has(id));
+if (joints.length < 40 || noJoint.length) fail('zestawy na stawy: ' + (noJoint.join(', ') || 'nieczytelna lista'));
 // Ruch i miniaturka każdego ćwiczenia (src/motion, public/cw). Miniaturki robi: node scripts/motion/render.mjs thumbs id
 const moves = readdirSync(new URL('../src/motion/moves/', import.meta.url)).map(f => readFileSync(new URL('../src/motion/moves/' + f, import.meta.url), 'utf8')).join('\n');
 const moving = new Set([...moves.matchAll(/(?<![\w.])([a-z]\w*): (?:\(\)|[a-zA-Z_]\w*[,\s(])/g)].map(m => m[1]));

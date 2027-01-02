@@ -727,6 +727,21 @@ neck_chin_tuck|Usiądź prosto i patrz przed siebie. Cofnij głowę, jakbyś rob
 neck_isometric|Oprzyj dłoń na czole i lekko naciskaj głową, a dłonią nie pozwól jej się ruszyć. W kolejnych seriach zrób tył i boki głowy.
 wrist_isometric|Oprzyj przedramię na stole, dłoń wierzchem do góry. Drugą ręką naciskaj na nią z góry i nie pozwól jej opaść. Trzymaj, potem zmień rękę.
 single_leg_balance|Stań na jednej nodze przy ścianie lub krześle. Trzymaj równowagę bez podpierania, potem zmień nogę. Trudniej jest z zamkniętymi oczami.
+wrist_circles|Zegnij łokcie, dłonie luźno zaciśnij. Rysuj nadgarstkami wolne, duże koła w jedną stronę, a potem w drugą.
+wrist_flexor_stretch|Wyprostuj rękę przed sobą, palce w górę. Drugą dłonią lekko przyciągnij palce do siebie, aż poczujesz ciągnięcie od spodu przedramienia.
+wrist_extensor_stretch|Wyprostuj rękę przed sobą, palce w dół. Drugą dłonią lekko przyciągnij grzbiet dłoni do siebie, aż poczujesz ciągnięcie na wierzchu przedramienia.
+wrist_prayer_stretch|Złóż dłonie pod brodą, palce w górę. Opuszczaj złączone dłonie w stronę pasa, aż poczujesz lekkie ciągnięcie w przedramionach. Nie rozłączaj nasad dłoni.
+tendon_glide|Zacznij od prostych palców. Zegnij same końce palców w haczyk, wyprostuj, zaciśnij luźną pięść i znów wyprostuj. Ruch wolny, bez ściskania.
+median_glide|Zegnij łokieć i zaciśnij luźną pięść. Wyprostuj palce, odegnij dłoń lekko do tyłu, a potem obróć ją wnętrzem w górę. Wróć tą samą drogą. Przy mrowieniu zmniejsz ruch.
+hip_circles|Stań na jednej nodze, w razie potrzeby przytrzymaj się ściany. Unieś kolano w przód, odprowadź je w bok i opuść. Tułów stoi nieruchomo.
+leg_swing|Przytrzymaj się ściany. Wymachuj luźną nogą w przód i w tył, najpierw nisko, potem trochę wyżej. Plecy zostają proste.
+hip_9090|Usiądź z ugiętymi kolanami, stopy szeroko, ręce oparte za sobą. Opuść oba kolana w jedną stronę, wróć i opuść w drugą.
+hip_figure4|Połóż się na plecach. Oprzyj kostkę na kolanie drugiej nogi i przyciągnij do siebie dolne udo, aż poczujesz ciągnięcie w pośladku.
+hip_flexor_standing|Zrób krok w tył i unieś tylną piętę. Napnij pośladek tylnej nogi, podwiń miednicę i przesuń biodra lekko w przód.
+quad_stretch_standing|Stań na jednej nodze, przytrzymaj się ściany. Chwyć kostkę drugiej nogi i przyciągnij piętę w stronę pośladka. Kolana trzymaj blisko siebie.
+hamstring_stretch|Oprzyj piętę na niskim podwyższeniu, kolano prawie proste. Pochyl się z bioder z prostymi plecami, aż poczujesz ciągnięcie z tyłu uda.
+calf_stretch_wall|Oprzyj dłonie o ścianę, jedną nogę odstaw daleko w tył. Tylne kolano proste, pięta na ziemi. Przesuń biodra w stronę ściany.
+knee_ext_band|Zaczep gumę nisko przed sobą i załóż ją za kolano. Ugnij lekko kolano, a potem wyprostuj je, napinając udo. Zatrzymaj na sekundę.
 ankle_circles|Usiądź i unieś jedną stopę. Rób nią wolne, duże koła w obie strony. Potem druga stopa.
 towel_scrunch|Usiądź boso, ręcznik pod stopą. Palcami stopy przyciągaj go do siebie, pięta zostaje na ziemi. Potem druga stopa.
 calf_slow|Trzymając się ściany, wspnij się na palce obu nóg. Przenieś ciężar na jedną i opuszczaj piętę przez 3–5 sekund.

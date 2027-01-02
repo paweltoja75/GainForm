@@ -13,6 +13,7 @@ export interface Arm {
   f?: V3;                         // kierunek palców, gdy dłoń leży płasko; bez tego dłoń jest przedłużeniem przedramienia
   fist?: number; lift?: number; fwd?: number; bend?: number; // zaciśnięcie, uniesienie i wysunięcie barku, zgięcie nadgarstka (+ w stronę dłoni)
   mix?: [Arm, Arm, number];       // przejście między dwoma różnymi opisami
+  curl?: V3;                      // zgięcie kolejnych stawów palców w stopniach (zamiast fist)
   c?: number;                     // 1 = współrzędne względem klatki (od środka barków)
 }
 export interface Leg {
@@ -90,7 +91,7 @@ export function solveFrame(f: Frame, J0: V3[], out?: Float32Array): Body {
     const tw = 2 * Math.atan2(dot([rel[7] - rel[5], rel[2] - rel[6], rel[3] - rel[1]], d2), 1 + rel[0] + rel[4] + rel[8]) * 180 / Math.PI;
     set(fa, mm(rot(d2, Math.max(-100, Math.min(100, tw > 180 ? tw - 360 : tw < -180 ? tw + 360 : tw)) * .5), Rf0)); set(ha, Rh);
     const fdir = norm(sub(J[b('middle_02')], J[b('middle_01')])), palm = norm(cross(sub(J[b('pinky_01')], J[b('index_01')]), fdir)), curl = mul(cross(fdir, palm), m);
-    for (const q of ['index', 'middle', 'ring', 'pinky']) [1, 2, 3].forEach(k => set(b(`${q}_0${k}`), mm(R[k > 1 ? b(`${q}_0${k - 1}`) : ha], rot(curl, fist * [78, 96, 66][k - 1]))));
+    for (const q of ['index', 'middle', 'ring', 'pinky']) [1, 2, 3].forEach(k => set(b(`${q}_0${k}`), mm(R[k > 1 ? b(`${q}_0${k - 1}`) : ha], rot(curl, a.curl ? a.curl[k - 1] : fist * [78, 96, 66][k - 1]))));
     [1, 2, 3].forEach(k => set(b(`thumb_0${k}`), mm(R[k > 1 ? b(`thumb_0${k - 1}`) : ha], k === 1 ? mm(rot(fdir, fist * THUMB[0] * m), rot(curl, fist * THUMB[1])) : rot(add(mul(palm, THUMB[2]), mul(curl, THUMB[3])), fist * [0, THUMB[4], THUMB[5]][k - 1]))));
     return { at: add(P[ha], mv(Rh, grip)), thumb, palm: mv(Rh, pal0), dir: mv(Rh, F0), wrist: P[ha], elbow: P[fa], sh: P[ua], miss };
   };
