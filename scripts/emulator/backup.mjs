@@ -78,7 +78,7 @@ try {
   await js(`(() => { const w = Array.from({ length: 30 }, (_, i) => ({ id: 'w' + i, date: '2026-12-' + String(i + 1).padStart(2, '0'), name: 'Trening A', finishedAt: 1, exercises: [{ id: 'e' + i, exerciseId: 'bench_bb', sets: [{ id: 's' + i, w: 80, reps: 5, type: 'work', done: true }] }] }));
     window.__d = { version: 3, onboarded: true, profile: { name: 'Żaneta', weight: 61.5 }, settings: { restSec: 95, geminiKey: 'AIzaTAJNE' }, workouts: w, plans: [], quests: [], questLog: { '2026-12-30': { water: 2 } }, journal: [{ id: 'j', date: '2026-12-30', at: 1, text: 'Dobry dzień' }] };
     // Aplikacja zapisuje swój stan przy zamykaniu strony, więc dane podmieniamy tuż po tym zapisie.
-    window.addEventListener('pagehide', () => localStorage.setItem('setbook_v3', JSON.stringify(window.__d))); location.reload(); })()`).catch(() => {});
+    const put = () => localStorage.setItem('setbook_v3', JSON.stringify(window.__d)); window.addEventListener('pagehide', put); document.addEventListener('visibilitychange', put); location.reload(); })()`).catch(() => {});
   await sleep(3000); await attach();
   await until('dane starego telefonu', async () => (await store()).profile.name === 'Żaneta');
   const closePopups = () => js(`document.querySelectorAll('.sheet-bg').forEach(b => b.click())`);
@@ -160,6 +160,8 @@ try {
   ok('czysta instalacja i przywrócenie: dane takie same');
 } catch (e) {
   shot('blad');
+  try { console.log('Ekran systemu:', nodes().map(x => x.text || x.desc).filter(Boolean).join(' | ')); } catch { /* tylko diagnostyka */ }
+  try { console.log('Aplikacja:', (await js('document.body.innerText')).slice(0, 1500)); } catch { /* tylko diagnostyka */ }
   try { writeFileSync(out + '/ui.xml', sh('cat /sdcard/ui.xml')); writeFileSync(out + '/logcat.txt', adb('logcat', '-d', '-t', '3000')); console.log(files().join('\n')); console.log(conf()); } catch { /* tylko diagnostyka */ }
   console.error(e); process.exit(1);
 }
