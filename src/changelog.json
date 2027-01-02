@@ -1,5 +1,14 @@
 [
   {
+    "version": "3.45.0",
+    "date": "2027-01-02",
+    "title": "Ruch w treningu, zdjęcia na listach",
+    "changes": [
+      "Animacja ćwiczenia gra teraz tylko w treningu.",
+      "W „Dodaj ćwiczenie”, planach i progresie jest samo zdjęcie poglądowe. Przytrzymaj je, żeby powiększyć."
+    ]
+  },
+  {
     "version": "3.44.0",
     "date": "2027-01-01",
     "title": "T-bar i szybka zamiana",

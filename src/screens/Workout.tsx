@@ -123,7 +123,7 @@ export default function WorkoutScreen({ id, onFinished }: { id: string; onFinish
           const x = getExercise(e.exerciseId);
           const d = e.sets.filter(s => s.done);
           return <div key={e.id} className="li" onClick={() => setIdx(i)} style={i === idx ? { borderColor: 'var(--or)' } : undefined}>
-            <ExThumb ex={x} />
+            <ExThumb ex={x} live />
             <div className="grow"><div className="t">{x.name}</div><div className="s">{d.length ? d.map(s => taggedSetLabel(x, s)).join(' · ') : `${e.sets.length} serii do zrobienia`}</div></div>
             <span className="muted small">{d.length}/{e.sets.length}</span>
           </div>;
@@ -160,7 +160,7 @@ export default function WorkoutScreen({ id, onFinished }: { id: string; onFinish
       {pairing && cur && ex && <Sheet onClose={() => setPairing(false)} title="Superseria">
         <p className="small muted">{ex.name} na przemian z drugim ćwiczeniem. Przerwa włącza się dopiero po obu.</p>
         {w.exercises.filter(e => e.id !== cur.id).map(e => { const x = getExercise(e.exerciseId); return <button key={e.id} className="li" style={{ width: '100%', textAlign: 'left', ...(e.id === partner?.id ? { borderColor: 'var(--or)' } : {}) }} onClick={() => { editWorkout(w.id, y => link(y, cur.id, e.id)); setPairing(false); }}>
-          <ExThumb ex={x} /><div className="grow"><div className="t">{x.name}{e.id === partner?.id ? ' ✓' : ''}</div><div className="s">{MUSCLE_LABEL[x.muscle]} · {e.sets.filter(s => s.done).length}/{e.sets.length} serii</div></div></button>; })}
+          <ExThumb ex={x} live /><div className="grow"><div className="t">{x.name}{e.id === partner?.id ? ' ✓' : ''}</div><div className="s">{MUSCLE_LABEL[x.muscle]} · {e.sets.filter(s => s.done).length}/{e.sets.length} serii</div></div></button>; })}
         {w.exercises.length < 2 && <div className="muted small">Dodaj do treningu drugie ćwiczenie, żeby je połączyć.</div>}
         {partner && <button className="btn block mt8" onClick={() => { editWorkout(w.id, y => unlink(y, cur.id)); setPairing(false); }}>Rozłącz superserię</button>}
       </Sheet>}
