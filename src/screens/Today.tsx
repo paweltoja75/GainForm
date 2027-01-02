@@ -5,6 +5,7 @@ import { computeGame, dni, weekKey } from '../logic/game';
 import { WeekDots, streakHint, LEGEND } from '../ui/StreakWeek';
 import { ExPic } from '../ui/Move';
 import { missionProgress } from '../logic/missions';
+import { BackupWarning } from './Backup';
 import { checkUpdate, isNewer, APK_URL, type UpdateInfo } from '../logic/update';
 import { applyBudget, estimateMinutes, fmtTon, nextDay, recoveryMap } from '../logic/training';
 import { startPlanDay, startWorkout } from '../logic/ops';
@@ -138,6 +139,7 @@ export default function Today({ go }: { go: (t: Tab) => void }) {
         <div className="grow"><div className="t">NOWA WERSJA GAINFORM</div><div className="s">Wersja {upd!.version || 'nowa'} (build {upd!.build}) jest gotowa. Dotknij, aby pobrać i zainstalować na obecną wersję. Dane zostają. Co nowego: Profil → Co nowego.</div></div>
       </div>}
 
+      <BackupWarning />
       <FeastCards />
 
       <div className="arc season" onClick={() => go('badges')}>

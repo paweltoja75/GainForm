@@ -102,20 +102,24 @@ export function migrateLegacy(legacy: LegacyState, base: AppState): { state: App
   return { state: st, days };
 }
 
+/** Dane z dowolnej wcześniejszej wersji 3.x (z telefonu albo z kopii): uzupełnia brakujące pola i odświeża gotowe plany. */
+export function normalizeState(parsed: AppState): AppState {
+  const def = defaultState();
+  // uzupełnij brakujące pola po aktualizacjach
+  const st: AppState = { ...def, ...parsed, profile: { ...def.profile, ...parsed.profile }, settings: { ...def.settings, ...parsed.settings }, game: { ...def.game, ...parsed.game }, health: { ...def.health, ...parsed.health } };
+  DEFAULT_QUESTS.forEach(dq => { if (!st.quests.some(q => q.id === dq.id)) st.quests.push({ ...dq }); });
+  PRESET_PLANS.forEach(pp => { if (!st.plans.some(p => p.id === pp.id)) st.plans.push(structuredClone(pp)); });
+  // „Dom bez sprzętu” miał kiedyś podciąganie. Gotowych planów nie da się edytować, więc zapisaną kopię można bezpiecznie odświeżyć.
+  // Dom A/B dostał ćwiczenia dobierane ze ścieżek, więc też bierze świeżą wersję.
+  st.plans = st.plans.map(p => (p.id === 'preset_home' || p.id === 'preset_home_ab') && p.preset ? structuredClone(PRESET_PLANS.find(x => x.id === p.id)!) : p);
+  return migrateCreatine(st);
+}
+
 function load(): AppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as AppState;
-      const def = defaultState();
-      // uzupełnij brakujące pola po aktualizacjach
-      const st: AppState = { ...def, ...parsed, profile: { ...def.profile, ...parsed.profile }, settings: { ...def.settings, ...parsed.settings }, game: { ...def.game, ...parsed.game }, health: { ...def.health, ...parsed.health } };
-      DEFAULT_QUESTS.forEach(dq => { if (!st.quests.some(q => q.id === dq.id)) st.quests.push({ ...dq }); });
-      PRESET_PLANS.forEach(pp => { if (!st.plans.some(p => p.id === pp.id)) st.plans.push(structuredClone(pp)); });
-      // „Dom bez sprzętu” miał kiedyś podciąganie. Gotowych planów nie da się edytować, więc zapisaną kopię można bezpiecznie odświeżyć.
-      // Dom A/B dostał ćwiczenia dobierane ze ścieżek, więc też bierze świeżą wersję.
-      st.plans = st.plans.map(p => (p.id === 'preset_home' || p.id === 'preset_home_ab') && p.preset ? structuredClone(PRESET_PLANS.find(x => x.id === p.id)!) : p);
-      return migrateCreatine(st);
+      return normalizeState(JSON.parse(raw) as AppState);
     }
     const legacyRaw = localStorage.getItem(LEGACY_KEY);
     if (legacyRaw && !localStorage.getItem('setbook_legacy_migrated')) {

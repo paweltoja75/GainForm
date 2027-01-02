@@ -1,5 +1,17 @@
 [
   {
+    "version": "3.49.0",
+    "date": "2027-01-02",
+    "title": "Kopia z hasłem i nowy telefon",
+    "changes": [
+      "Profil → Twoje dane → Kopia z hasłem i nowy telefon: wszystkie dane w jednym zaszyfrowanym pliku. Domyślnie wyłączona i nic nie wysyła do internetu.",
+      "Wybierasz folder w telefonie, a kopia zapisuje się raz w tygodniu, także przy zamkniętej aplikacji, albo po naciśnięciu „Zrób kopię teraz”. Zostaje 5 ostatnich.",
+      "„Przywróć z kopii” najpierw pokazuje datę i zawartość. Obecne dane są odkładane, więc przywracanie da się cofnąć. Starsze kopie .json też działają.",
+      "Na nowym telefonie lista pokazuje, co włączyć od nowa: powiadomienia, Health Connect, klucz Gemini, kody ligi i kopię.",
+      "Gdy kopia się nie uda, ostrzeże Cię ekran Dziś i powiadomienie."
+    ]
+  },
+  {
     "version": "3.48.0",
     "date": "2027-01-02",
     "title": "Nadgarstki, biodra i kolana",

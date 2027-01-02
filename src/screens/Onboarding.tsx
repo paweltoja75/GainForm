@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { update, useStore } from '../store';
 import type { Profile } from '../types';
-import { importText } from '../logic/ops';
 import { dailyTargets } from '../logic/nutrition';
-import { Logo, NumInput, toast } from '../ui/common';
+import { Logo, NumInput } from '../ui/common';
+import { RestoreSheet } from './Backup';
 import { PRESET_PLANS } from '../data/presets';
 
 export function recommendPlan(p: Profile): string {
@@ -29,7 +29,7 @@ export default function Onboarding() {
   const profile = useStore(s => s.profile);
   const [step, setStep] = useState(0);
   const [p, setP] = useState<Profile>(profile);
-  const file = useRef<HTMLInputElement>(null);
+  const [rest, setRest] = useState(false);
   const set = <K extends keyof Profile>(k: K, v: Profile[K]) => setP(x => ({ ...x, [k]: v }));
   const toggle = (k: 'equipment' | 'injuries' | 'priorities', v: string) => setP(x => ({ ...x, [k]: x[k].includes(v) ? x[k].filter(i => i !== v) : [...x[k], v] }));
   const total = 7;
@@ -48,11 +48,6 @@ export default function Onboarding() {
       if (p.weight) st.body.push({ date: new Date().toISOString().slice(0, 10), weight: p.weight });
     });
   };
-  const onFile = async (f: File | undefined) => {
-    if (!f) return;
-    const r = importText(await f.text());
-    toast(r.msg, 4000);
-  };
 
   const steps = [
     <>
@@ -60,10 +55,10 @@ export default function Onboarding() {
       <h1 className="h1 display mt8">Twój trening.<br />Twoja gra.</h1>
       <p className="muted mt12">Plan, który sam podpowiada ciężar, seria tygodni, poziomy, zadania dnia i liga ze znajomymi. Najpierw kilka pytań, żeby dopasować aplikację do Ciebie.</p>
       <div className="card mt16">
-        <b>Masz dane ze starej wersji?</b>
-        <p className="muted small">Wczytaj plik kopii (np. kopia-danych-….json). Treningi zostaną przeniesione, puste serie pominięte.</p>
-        <button className="btn block" onClick={() => file.current?.click()}>Wczytaj kopię danych</button>
-        <input ref={file} type="file" accept=".json,application/json,text/plain" hidden onChange={e => onFile(e.target.files?.[0])} />
+        <b>Masz kopię danych?</b>
+        <p className="muted small">Przenieś dane z poprzedniego telefonu albo ze starej wersji. Przyjmuje pliki .backup i .json.</p>
+        <button className="btn block" onClick={() => setRest(true)}>Przywróć z kopii</button>
+        {rest && <RestoreSheet onClose={() => setRest(false)} />}
       </div>
     </>,
     <>

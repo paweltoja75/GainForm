@@ -25,6 +25,9 @@ import { refreshUpdate } from './logic/update';
 import { noteVisit } from './logic/events';
 import { loadFeed } from './logic/experts';
 import { pullLive, startLive } from './logic/live';
+import { startBackup } from './logic/backup';
+import { afterRestore } from './logic/restore';
+import { AfterRestore } from './screens/Backup';
 import { PullRefresh } from './ui/PullRefresh';
 
 export type Tab = 'today' | 'plans' | 'progress' | 'tools' | 'badges' | 'profile';
@@ -159,6 +162,8 @@ export default function App() {
   }, []);
 
   useEffect(startLive, []);
+  useEffect(startBackup, []);
+  const [restored, setRestored] = useState(() => !!afterRestore());
 
   useEffect(() => { window.scrollTo(0, 0); }, [tab]);
 
@@ -184,7 +189,8 @@ export default function App() {
       </nav>
       {activeId && <WorkoutScreen id={activeId} onFinished={w => { setSummary(w); refreshReminders(); syncWorkoutHr(w.id); }} />}
       {summary && <Summary workout={summary} onClose={() => { setSummary(null); setTab('today'); }} />}
-      {!activeId && !summary && <Unlocks />}
+      {!activeId && !summary && !restored && <Unlocks />}
+      {restored && !activeId && <AfterRestore onClose={() => setRestored(false)} />}
       <MovePopup />
       <Toast />
     </>
